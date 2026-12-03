@@ -135,69 +135,71 @@ function flame(c,x,y,ux,uy,R,L,wob,col,al){if(!(al>0.01))return;const px=-uy,py=
 function vinePts(v,tp,fr,n){const nx=-Math.sin(v.a),ny=Math.cos(v.a),L=Math.hypot(tp.x-v.x,tp.y-v.y),cx=(v.x+tp.x)/2+nx*v.curl*L*0.22,cy=(v.y+tp.y)/2+ny*v.curl*L*0.22,P=[];
   for(let i=0;i<=n;i++)P.push(qpt(v.x,v.y,cx,cy,tp.x,tp.y,fr*i/n));return P;}
 function qpt(x0,y0,cx,cy,x1,y1,u){const a=(1-u)*(1-u),b=2*(1-u)*u,d=u*u;return[a*x0+b*cx+d*x1,a*y0+b*cy+d*y1];}
+/* 부드러운 꽃 한 송이 (덩굴 장식) */
+function softBloom(c,x,y,R,rot,al,col){if(!(R>0.4)||!(al>0.01))return;c.globalCompositeOperation='source-over';petals(c,x,y,5,R,R*0.55,rot,col||'#fff3f6',0.95*al);
+  c.globalAlpha=al;c.fillStyle='#ffe6a0';c.beginPath();c.arc(x,y,R*0.3,0,TAU);c.fill();c.globalCompositeOperation='lighter';dg('#ffe6f0',x,y,R*2.6,0.32*al);c.globalCompositeOperation='source-over';}
+/* 덩굴: 민트빛 리본이 부드럽게 흔들리며 뻗고, 잎과 작은 꽃이 핀다 */
 function drawVine(c,v,K,t){const tp=vineTip(v),out=v.t-K.grow-K.hold,fr=out>0?1-eOC(out/0.35):1;if(fr<=0.02)return;
-  const n=16,P=vinePts(v,tp,fr,n),N=pnorm(P),w0=11,w1=2.4,W=i=>(w0+(w1-w0)*i/n)/2;
-  /* 그림자 · 몸통 · 결 */
-  c.globalCompositeOperation='source-over';c.save();c.translate(3,5);c.globalAlpha=0.32;c.fillStyle='#020604';ribbon(c,P,w0+2,w1,N);c.restore();
-  c.globalAlpha=0.97;c.fillStyle='#10261a';ribbon(c,P,w0+1.5,w1+0.6,N);c.fillStyle='#2e6a38';ribbon(c,P,w0*0.62,w1*0.6,N);
-  /* 감아 오르는 덩굴손 (앞쪽만 밝게) */
-  c.lineCap='round';c.lineWidth=1.3;c.strokeStyle='#8fd86a';
-  for(let i=1;i<=n;i++){const s0=Math.sin((i-1)*1.25+v.curl*3+t*2),s1=Math.sin(i*1.25+v.curl*3+t*2);if(Math.cos(i*1.25+v.curl*3+t*2)<0)continue;
-    c.globalAlpha=0.85;c.beginPath();c.moveTo(P[i-1][0]+N[i-1][0]*s0*W(i-1)*1.05,P[i-1][1]+N[i-1][1]*s0*W(i-1)*1.05);c.lineTo(P[i][0]+N[i][0]*s1*W(i)*1.05,P[i][1]+N[i][1]*s1*W(i)*1.05);c.stroke();}
-  /* 가시 */
-  c.fillStyle='#0a1a0e';c.globalAlpha=0.95;c.beginPath();
-  for(let i=2;i<n;i+=2){const s=(i/2)%2?1:-1,w=W(i),dx=P[i+1][0]-P[i-1][0],dy=P[i+1][1]-P[i-1][1],d=Math.hypot(dx,dy)||1,tx=dx/d,ty=dy/d,bx=P[i][0]+N[i][0]*w*s,by=P[i][1]+N[i][1]*w*s;
-    c.moveTo(bx-tx*2.4,by-ty*2.4);c.lineTo(bx+N[i][0]*s*6+tx*3.5,by+N[i][1]*s*6+ty*3.5);c.lineTo(bx+tx*2.4,by+ty*2.4);}c.fill();
-  /* 빛 테두리 */
-  c.globalCompositeOperation='lighter';c.strokeStyle='#b8f08a';c.globalAlpha=0.5;c.lineWidth=1;c.beginPath();for(let i=0;i<=n;i++){const w=W(i)*0.55;i?c.lineTo(P[i][0]-N[i][0]*w,P[i][1]-N[i][1]*w):c.moveTo(P[i][0]-N[i][0]*w,P[i][1]-N[i][1]*w);}c.stroke();
-  /* 잎: 덩굴이 자라며 펼쳐진다 */
-  c.globalCompositeOperation='source-over';
-  for(let k=0;k<5;k++){const i=3+k*3;if(i>n)break;const un=clamp((tp.p*fr*n-i)/3,0,1);if(un<=0)continue;const s=k%2?1:-1,dx=P[Math.min(n,i+1)][0]-P[i-1][0],dy=P[Math.min(n,i+1)][1]-P[i-1][1],a=Math.atan2(dy,dx)+s*(1.05-0.25*un)+Math.sin(t*3+k+v.curl)*0.08;
-    leaf(c,P[i][0]+N[i][0]*W(i)*s,P[i][1]+N[i][1]*W(i)*s,a,13*eOC(un),5*eOC(un),'#1f5a2a','#5fbf5a',0.95);}
-  /* 끝: 말린 덩굴손 + 빛나는 봉오리 · 다 뻗는 순간 번쩍 */
-  const e=P[n],ea=Math.atan2(P[n][1]-P[n-1][1],P[n][0]-P[n-1][0]),cr=4.5;c.strokeStyle='#5fbf5a';c.lineWidth=1.4;c.globalAlpha=0.9;c.beginPath();
-  for(let k=0;k<=10;k++){const u=k/10,an=ea+Math.PI/2+u*TAU*0.9*(v.curl>0?1:-1),rr=cr*(1-u*0.7);const x=e[0]+Math.cos(ea)*cr+Math.cos(an)*rr,y=e[1]+Math.sin(ea)*cr+Math.sin(an)*rr;k?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
-  c.globalCompositeOperation='lighter';dg('#c8ff9a',e[0],e[1],14,0.7*fr);dg('#ffffff',e[0],e[1],4,0.8*fr);
-  const sn=v.t-K.grow;if(sn>=0&&sn<0.16){const k=1-sn/0.16;dg('#e8ffc8',e[0],e[1],30*(1.4-k*0.4),0.8*k);c.strokeStyle='#e8ffc8';c.globalAlpha=0.7*k;c.lineWidth=1.5;c.beginPath();c.arc(e[0],e[1],8+22*(1-k),ea-1.1,ea+1.1);c.stroke();}
-  c.lineCap='butt';}
-/* 시전 자리: 땅이 갈라지며 초록빛이 샌다 */
-function drawVineOrigin(c,v,t){const u=v.t,f=clamp(1-(u-0.5)/0.55,0,1)*clamp(u/0.06,0,1);if(f<=0)return;const x=v.x,y=v.y,R=26+30*eOC(u/0.25);
-  c.globalCompositeOperation='source-over';c.globalAlpha=0.55*f;c.fillStyle='#030805';c.beginPath();c.ellipse(x,y,R*0.55,R*0.42,0,0,TAU);c.fill();
-  c.lineCap='round';for(let k=0;k<9;k++){const a=v.a+k*TAU/9+Math.sin(k*7.3)*0.25,l=R*(0.8+0.5*Math.abs(Math.sin(k*3.7))),m=a+Math.sin(k*5.1)*0.35;
-    const x1=x+Math.cos(a)*l*0.5,y1=y+Math.sin(a)*l*0.5,x2=x+Math.cos(m)*l,y2=y+Math.sin(m)*l;
-    c.globalCompositeOperation='source-over';c.strokeStyle='#050c07';c.globalAlpha=0.8*f;c.lineWidth=2.6;c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.lineTo(x2,y2);c.stroke();
-    c.globalCompositeOperation='lighter';c.strokeStyle='#7fe07a';c.globalAlpha=0.55*f;c.lineWidth=0.9;c.stroke();}
-  c.lineCap='butt';dg('#6fd07a',x,y,R*1.6,0.4*f);dg('#e8ffc8',x,y,R*0.35,0.7*f);}
-/* 묶인 몬스터: 덩굴 두 줄기가 감아 오른다 */
-function drawRootCoil(c,o,t){const r=o.r+3,a=Math.min(1,o.root*3),gr=eOC(clamp((o.rootT0!=null?run.clock-o.rootT0:1)/0.25,0,1));
-  c.globalCompositeOperation='source-over';c.globalAlpha=0.35*a;c.fillStyle='#030805';c.beginPath();c.ellipse(o.x,o.y+r*0.85,r*1.15,r*0.32,0,0,TAU);c.fill();
+  const n=18,P=vinePts(v,tp,fr,n),N=pnorm(P),w0=10,w1=2.2,W=i=>(w0+(w1-w0)*i/n)/2,al=out>0?Math.max(0.15,1-out/0.35):1;
+  for(let i=1;i<=n;i++){const s=Math.sin(i*0.55-t*4+v.curl*5)*1.8*i/n;P[i][0]+=N[i][0]*s;P[i][1]+=N[i][1]*s;}
   c.lineCap='round';
-  for(let k=0;k<2;k++){const P=[];for(let q=0;q<=12;q++){const u=q/12*gr,an=u*TAU*1.25+k*Math.PI+o.ph;P.push([o.x+Math.cos(an)*r,o.y+r*0.9-u*r*1.85+Math.sin(an)*r*0.3]);}
-    c.strokeStyle='#0d2212';c.globalAlpha=0.9*a;c.lineWidth=3.4;polyline(c,P);c.stroke();c.strokeStyle='#4f9a4a';c.lineWidth=1.6;c.stroke();
-    c.globalCompositeOperation='lighter';c.strokeStyle='#a8f08a';c.globalAlpha=0.35*a;c.lineWidth=0.8;c.stroke();c.globalCompositeOperation='source-over';
-    const e=P[12];if(gr>=1)leaf(c,e[0],e[1],-Math.PI/2+(k?0.7:-0.7)+Math.sin(t*3+o.ph)*0.15,8,3.2,'#1f5a2a','#6fcf6a',0.9*a);}
+  /* 은은한 빛무리 · 몸통 · 속살 · 하이라이트 */
+  c.globalCompositeOperation='lighter';c.fillStyle='#5fd6a0';c.globalAlpha=0.14*al;ribbon(c,P,w0+12,w1+7,N);
+  c.globalCompositeOperation='source-over';c.globalAlpha=0.9*al;c.fillStyle='#3f9c7a';ribbon(c,P,w0,w1,N);
+  c.globalAlpha=0.95*al;c.fillStyle='#8fe0b4';ribbon(c,P,w0*0.62,w1*0.6,N);
+  c.globalCompositeOperation='lighter';c.fillStyle='#effff5';c.globalAlpha=0.4*al;ribbon(c,P,w0*0.22,w1*0.3,N);
+  /* 감아 도는 빛실 */
+  c.lineWidth=1.1;c.strokeStyle='#f4fff8';c.globalAlpha=0.5*al;c.beginPath();
+  for(let i=0;i<=n;i++){const s=Math.sin(i*1.05-t*5+v.curl*3)*W(i)*1.3,x=P[i][0]+N[i][0]*s,y=P[i][1]+N[i][1]*s;i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+  /* 잎 */
+  c.globalCompositeOperation='source-over';
+  for(let k=0;k<5;k++){const i=3+k*3;if(i>n)break;const un=clamp((tp.p*fr*n-i)/3,0,1);if(un<=0)continue;const s=k%2?1:-1,dx=P[Math.min(n,i+1)][0]-P[i-1][0],dy=P[Math.min(n,i+1)][1]-P[i-1][1],a=Math.atan2(dy,dx)+s*(1.0-0.25*un)+Math.sin(t*3+k+v.curl)*0.12;
+    leaf(c,P[i][0]+N[i][0]*W(i)*s,P[i][1]+N[i][1]*W(i)*s,a,12*eOC(un),5.5*eOC(un),'#4fb488','#bff4d4',0.95*al);}
+  /* 작은 꽃 */
+  for(let k=0;k<3;k++){const i=5+k*5;if(i>n)break;const un=clamp((tp.p*fr*n-i)/2,0,1);if(un<=0)continue;const s=k%2?-1:1;
+    softBloom(c,P[i][0]+N[i][0]*W(i)*s*0.7,P[i][1]+N[i][1]*W(i)*s*0.7,4.6*eOC(un),t*0.6+k*1.3,al,k%2?'#ffd8e8':'#fff4ee');}
+  /* 끝: 동그랗게 말린 덩굴손 + 꽃봉오리 */
+  const e=P[n],ea=Math.atan2(P[n][1]-P[n-1][1],P[n][0]-P[n-1][0]),cr=5;c.strokeStyle='#8fe0b4';c.lineWidth=1.5;c.globalAlpha=0.9*al;c.beginPath();
+  for(let k=0;k<=12;k++){const u=k/12,an=ea+Math.PI/2+u*TAU*0.9*(v.curl>0?1:-1),rr=cr*(1-u*0.65);const x=e[0]+Math.cos(ea)*cr+Math.cos(an)*rr,y=e[1]+Math.sin(ea)*cr+Math.sin(an)*rr;k?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+  c.globalCompositeOperation='lighter';dg('#c8ffe0',e[0],e[1],16,0.55*fr);dg('#ffffff',e[0],e[1],4,0.7*fr);
+  const sn=v.t-K.grow;if(sn>=0&&sn<0.2){const k=1-sn/0.2;dg('#f0fff6',e[0],e[1],26*(1.4-k*0.4),0.55*k);c.strokeStyle='#e8fff2';c.globalAlpha=0.5*k;c.lineWidth=1.2;c.beginPath();c.arc(e[0],e[1],6+20*(1-k),0,TAU);c.stroke();
+    for(let q=0;q<5;q++){const a=q*TAU/5+v.curl*4,d=6+18*(1-k);c.fillStyle=q%2?'#ffd8e8':'#fff4ee';c.globalAlpha=0.7*k;c.beginPath();c.arc(e[0]+Math.cos(a)*d,e[1]+Math.sin(a)*d,1.6,0,TAU);c.fill();}}
   c.lineCap='butt';}
-/* 가시밭: 두 줄기가 꼬인 가시덤불 · 피해를 줄 때마다 빛이 지나간다 */
+/* 시전 자리: 땅에서 민트빛 새싹이 동그랗게 피어난다 */
+function drawVineOrigin(c,v,t){const u=v.t,f=clamp(1-(u-0.5)/0.55,0,1)*clamp(u/0.06,0,1);if(f<=0)return;const x=v.x,y=v.y,R=26+30*eOC(u/0.25);
+  c.globalCompositeOperation='lighter';dg('#7fe0b0',x,y,R*1.5,0.32*f);c.lineCap='round';
+  for(let k=0;k<7;k++){const a=v.a+k*TAU/7,r0=R*0.22,r1=R*(0.75+0.2*Math.sin(k*2.3)),b=a+0.45;
+    c.strokeStyle='#bff5d6';c.globalAlpha=0.5*f;c.lineWidth=1.5;c.beginPath();c.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);c.quadraticCurveTo(x+Math.cos(b)*r1*0.8,y+Math.sin(b)*r1*0.8,x+Math.cos(a+0.25)*r1,y+Math.sin(a+0.25)*r1);c.stroke();
+    leaf(c,x+Math.cos(a+0.25)*r1,y+Math.sin(a+0.25)*r1,a+0.9,7*f,3*f,'#4fb488','#bff4d4',0.75*f);c.globalCompositeOperation='lighter';}
+  c.globalAlpha=0.35*f;c.strokeStyle='#e8fff2';c.lineWidth=1.2;c.beginPath();c.arc(x,y,R*0.95,0,TAU);c.stroke();
+  petals(c,x,y,6,R*0.42,R*0.15,v.a+u*1.2,'#d8ffe8',0.3*f);dg('#fff6e0',x,y,R*0.4,0.55*f);c.lineCap='butt';}
+/* 묶인 몬스터: 부드러운 덩굴 두 줄기가 감싸 오르고 꼭대기에 꽃 */
+function drawRootCoil(c,o,t){const r=o.r+3,a=Math.min(1,o.root*3),gr=eOC(clamp((o.rootT0!=null?run.clock-o.rootT0:1)/0.25,0,1));
+  c.globalCompositeOperation='lighter';dg('#7fe0b0',o.x,o.y,r*2,0.18*a);c.lineCap='round';
+  for(let k=0;k<2;k++){const P=[];for(let q=0;q<=12;q++){const u=q/12*gr,an=u*TAU*1.25+k*Math.PI+o.ph;P.push([o.x+Math.cos(an)*r,o.y+r*0.9-u*r*1.85+Math.sin(an)*r*0.3]);}
+    c.globalCompositeOperation='source-over';c.strokeStyle='#3f9c7a';c.globalAlpha=0.85*a;c.lineWidth=3.2;polyline(c,P);c.stroke();c.strokeStyle='#9fe8c0';c.lineWidth=1.7;c.stroke();
+    c.globalCompositeOperation='lighter';c.strokeStyle='#f0fff6';c.globalAlpha=0.35*a;c.lineWidth=0.8;c.stroke();c.globalCompositeOperation='source-over';
+    const e=P[12];if(gr>=1){leaf(c,e[0],e[1],-Math.PI/2+(k?0.7:-0.7)+Math.sin(t*3+o.ph)*0.15,8,3.4,'#4fb488','#bff4d4',0.9*a);if(k)softBloom(c,e[0],e[1]-2,3.6,t+o.ph,a,'#ffd8e8');}}
+  c.lineCap='butt';}
+/* 꽃덩굴길: 두 줄기가 느슨하게 꼬인 덩굴과 작은 꽃들 · 피해를 줄 때마다 빛이 흐른다 */
 function drawBriar(c,b,K,t){const age=K.briarT-b.t,gi=eOC(clamp(age/0.3,0,1)),fo=clamp(b.t/0.5,0,1),L=Math.hypot(b.x2-b.x1,b.y2-b.y1)*gi;if(L<4)return;
   const ux=(b.x2-b.x1)/(L/gi),uy=(b.y2-b.y1)/(L/gi),nx=-uy,ny=ux,n=Math.max(4,L/12|0),pl=1-clamp(b.tick/K.briarTick,0,1);
-  c.globalCompositeOperation='lighter';c.strokeStyle='#7fe07a';c.globalAlpha=0.18*fo*(0.4+0.6*pl);c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(b.x1,b.y1);c.lineTo(b.x1+ux*L,b.y1+uy*L);c.stroke();
+  c.globalCompositeOperation='lighter';c.strokeStyle='#7fe0b0';c.globalAlpha=0.12*fo*(0.5+0.5*pl);c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(b.x1,b.y1);c.lineTo(b.x1+ux*L,b.y1+uy*L);c.stroke();
+  for(let k=0;k<2;k++){const P=[];for(let i=0;i<=n;i++){const d=L*i/n,o=Math.sin(i*0.7+k*Math.PI+b.x1*0.01+t*1.5)*4;P.push([b.x1+ux*d+nx*o,b.y1+uy*d+ny*o]);}
+    c.globalCompositeOperation='source-over';c.strokeStyle='#3f9c7a';c.globalAlpha=0.8*fo;c.lineWidth=3;polyline(c,P);c.stroke();c.strokeStyle=k?'#a8ecc8':'#8fe0b4';c.lineWidth=1.5;c.stroke();}
   c.globalCompositeOperation='source-over';
-  for(let k=0;k<2;k++){const P=[];for(let i=0;i<=n;i++){const d=L*i/n,o=Math.sin(i*0.85+k*Math.PI+b.x1*0.01)*4;P.push([b.x1+ux*d+nx*o,b.y1+uy*d+ny*o]);}
-    c.strokeStyle='#0b170d';c.globalAlpha=0.85*fo;c.lineWidth=3.2;polyline(c,P);c.stroke();c.strokeStyle=k?'#5a8f3a':'#3f7a3a';c.lineWidth=1.4;c.stroke();}
-  c.strokeStyle='#d8eab0';c.globalAlpha=0.7*fo;c.lineWidth=1;c.beginPath();
-  for(let i=1;i<n;i++){const d=L*i/n,s=i%2?1:-1,px=b.x1+ux*d,py=b.y1+uy*d,o=Math.sin(i*0.85+b.x1*0.01)*4;c.moveTo(px+nx*o,py+ny*o);c.lineTo(px+nx*(o+s*7)+ux*3,py+ny*(o+s*7)+uy*3);}c.stroke();
-  c.globalCompositeOperation='lighter';for(let i=2;i<n;i+=3){const d=L*i/n,o=Math.sin(i*1.7)*5,px=b.x1+ux*d+nx*o,py=b.y1+uy*d+ny*o;c.fillStyle='#ff6a8a';c.globalAlpha=0.85*fo;c.beginPath();c.arc(px,py,1.8,0,TAU);c.fill();dg('#ff8aa8',px,py,6+4*pl,0.35*fo);}
-  if(pl>0.6){const d=L*((t*3+b.x1*0.003)%1);dg('#d8ffb0',b.x1+ux*d,b.y1+uy*d,16,0.45*fo*(pl-0.6)/0.4);}
+  for(let i=1;i<n;i+=2){const d=L*i/n,s=i%4<2?1:-1,o=Math.sin(i*0.7+b.x1*0.01+t*1.5)*4,px=b.x1+ux*d+nx*(o+s*3),py=b.y1+uy*d+ny*(o+s*3);
+    if(i%4===1)leaf(c,px,py,Math.atan2(uy,ux)+s*1.1,7,3,'#4fb488','#bff4d4',0.85*fo);else softBloom(c,px,py,3.2+pl*0.8,t*0.5+i,fo,i%8===3?'#ffd8e8':'#fff4ee');}
+  c.globalCompositeOperation='lighter';if(pl>0.5){const d=L*((t*2.4+b.x1*0.003)%1);dg('#e8fff2',b.x1+ux*d,b.y1+uy*d,18,0.4*fo*(pl-0.5)/0.5);}
   c.lineCap='butt';}
-/* 세계수의 뿌리: 굵은 뿌리가 뻗고, 빛의 물결이 뿌리를 타고 바깥으로 흐른다 */
+/* 세계수의 뿌리: 민트빛 뿌리 그물이 퍼지고, 빛의 물결이 부드럽게 흐른다 */
 function drawWorldRoot(c,r,t){const sp=900,fo=r.t>r.dur-0.6?(r.dur-r.t)/0.6:1;
-  c.globalCompositeOperation='lighter';dg('#6fd07a',r.x,r.y,220,0.3*fo*(1-0.5*clamp(r.t/1.5,0,1)));
-  c.globalCompositeOperation='source-over';c.globalAlpha=0.5*fo;c.fillStyle='#030805';c.beginPath();c.ellipse(r.x,r.y,46,34,0,0,TAU);c.fill();c.lineCap='round';
-  for(const g of r.segs){const d0=Math.hypot(g[0]-r.x,g[1]-r.y),gr=clamp((r.t*sp-d0)/70,0,1);if(gr<=0)continue;const ex=g[0]+(g[2]-g[0])*gr,ey=g[1]+(g[3]-g[1])*gr,w=Math.max(1.6,11-g[4]*1.1);
-    c.globalCompositeOperation='source-over';c.strokeStyle='#020503';c.globalAlpha=0.35*fo;c.lineWidth=w+2;c.beginPath();c.moveTo(g[0]+3,g[1]+4);c.lineTo(ex+3,ey+4);c.stroke();
-    c.strokeStyle='#18160c';c.globalAlpha=0.92*fo;c.lineWidth=w+1.5;c.beginPath();c.moveTo(g[0],g[1]);c.lineTo(ex,ey);c.stroke();
-    c.strokeStyle='#3f5a2a';c.lineWidth=w*0.55;c.stroke();
-    const wave=0.5+0.5*Math.sin(d0*0.018-r.t*10);c.globalCompositeOperation='lighter';c.strokeStyle='#a8ff8a';c.globalAlpha=(0.18+0.55*wave*wave)*fo;c.lineWidth=Math.max(0.8,w*0.28);c.stroke();}
+  c.globalCompositeOperation='lighter';dg('#7fe0b0',r.x,r.y,220,0.26*fo*(1-0.5*clamp(r.t/1.5,0,1)));dg('#fff6e0',r.x,r.y,50,0.4*fo);c.lineCap='round';
+  for(const g of r.segs){const d0=Math.hypot(g[0]-r.x,g[1]-r.y),gr=clamp((r.t*sp-d0)/70,0,1);if(gr<=0)continue;const ex=g[0]+(g[2]-g[0])*gr,ey=g[1]+(g[3]-g[1])*gr,w=Math.max(1.6,10-g[4]*1.1);
+    c.globalCompositeOperation='lighter';c.strokeStyle='#5fd6a0';c.globalAlpha=0.12*fo;c.lineWidth=w+8;c.beginPath();c.moveTo(g[0],g[1]);c.lineTo(ex,ey);c.stroke();
+    c.globalCompositeOperation='source-over';c.strokeStyle='#357f66';c.globalAlpha=0.85*fo;c.lineWidth=w+1;c.stroke();
+    c.strokeStyle='#8fe0b4';c.lineWidth=w*0.55;c.stroke();
+    const wave=0.5+0.5*Math.sin(d0*0.018-r.t*8);c.globalCompositeOperation='lighter';c.strokeStyle='#f0fff6';c.globalAlpha=(0.15+0.5*wave*wave)*fo;c.lineWidth=Math.max(0.8,w*0.3);c.stroke();}
   c.lineCap='butt';}
 /* 꽃 (개화 · 뿌리 끝 · 꽃잠) */
 function drawBloom(c,f){const u=clamp(f.t/0.35,0,1),fo=f.t>0.8?1-(f.t-0.8)/0.4:1,R=(f.sleep?10:Math.min(26,f.r*0.25))*(0.3+0.7*eOC(u)),rot=f.x*0.013+u*0.7;
