@@ -109,7 +109,7 @@ function dropMeteor(x,y){const SP=CONFIG.SPACE,a=Math.PI*0.28+rnd(-0.12,0.12);sp
 function spaceKill(c,src){if(run.title)return;
   if(run.syn.pulsar&&c.irrU>run.clock){const SP=CONFIG.SPACE,near=[];inCircle(c.x,c.y,SP.pulsarR,(o,dx,dy)=>{if(o!==c&&!(o.irrU>run.clock))near.push({o:o,d:dx*dx+dy*dy});});near.sort((a,b)=>a.d-b.d);
     for(let i=0;i<Math.min(SP.pulsarN,near.length);i++){const o=near[i].o;irradiate(o);run.rays.push({w:1.2,glow:true,x1:c.x,y1:c.y,x2:o.x,y2:o.y,t:0.2,max:0.2,col:'#ffe6a0',dead:false});}}}
-function spaceBossDie(){if(run.title||!elOpen('star'))return;const SP=CONFIG.SPACE,n=spaceMap()?SP.dustBoss:SP.dustOther;meta.stardust=(meta.stardust||0)+n;run.dustGot+=n;saveMeta();toast('별가루 +'+n);}
+function spaceBossDie(){if(run.title||!elOpen('star'))return;const SP=CONFIG.SPACE,n=Math.round((spaceMap()?SP.dustBoss:SP.dustOther)*abRew());meta.stardust=(meta.stardust||0)+n;run.dustGot+=n;saveMeta();toast('별가루 +'+n);}
 
 /* ================= 중력장 (우주 맵) ================= */
 const GP_LOOK=[{c0:'#ffe2b0',c1:'#e0954a',c2:'#7a3a1a',band:1,ring:1},{c0:'#d8f2ff',c1:'#6aaed8',c2:'#1a3a6a',band:1,ring:0},{c0:'#f0d8ff',c1:'#a07ad8',c2:'#3a2060',band:0,ring:1},{c0:'#ffd0b0',c1:'#c8603a',c2:'#4a1a10',band:0,ring:0}];
@@ -155,8 +155,8 @@ function updCst(dt){const c=run.cst;if(!c)return;const SP=CONFIG.SPACE;c.t+=dt;
 function cstWin(){const c=run.cst,SP=CONFIG.SPACE,d=c.d,T0=SP.cstT*spaceEvMul();run.buffs.cst=T0;run.buffMax.cst=T0;run.cstId=d.id;spaceSfx('cst');flash(0.1);shake(0.12);
   const el=$('bf_cst');if(el)el.firstChild.textContent=d.name+' '+d.en+' · '+d.fx;
   if(d.id==='ursa'){run.lantern=Math.min(run.lanternMax,run.lantern+SP.ursaHeal);}
-  if(elOpen('star')){meta.stardust=(meta.stardust||0)+SP.dust;run.dustGot+=SP.dust;saveMeta();}
-  banner('별자리 완성 · '+d.name+' '+d.en,d.fx+' ('+Math.round(T0)+'초)'+(elOpen('star')?' · 별가루 +'+SP.dust:''),2.4);
+  const dn=Math.round(SP.dust*abRew());if(elOpen('star')){meta.stardust=(meta.stardust||0)+dn;run.dustGot+=dn;saveMeta();}
+  banner('별자리 완성 · '+d.name+' '+d.en,d.fx+' ('+Math.round(T0)+'초)'+(elOpen('star')?' · 별가루 +'+dn:''),2.4);
   for(const p of c.pts){ring(p.x,p.y,6,70,0.6,'#ffe9a8',2,{a:1});burst(p.x,p.y,'#fff4d0',8,160,0.6,1.6);}}
 
 /* ================= 런 시작 · 매 프레임 ================= */
@@ -275,9 +275,10 @@ const KEY_ORD={Q:0,E:1,R:2};
 function sortSkills(){run.skills.sort((a,b)=>(KEY_ORD[a.key]||0)-(KEY_ORD[b.key]||0));}
 function freeKey(){for(const k of['E','Q','R'])if(!run.skills.some(s=>s.key===k)&&(k!=='R'||slot3()))return k;return'';}
 /* VI가 된 두 스킬 중 융합 표에 있는 쌍 — 최근에 VI가 된 쌍이 앞 */
-function fusePairs(){const vi=run.skills.filter(s=>s.evo>=EVO_MAX),out=[];
-  for(let i=0;i<vi.length;i++)for(let j=i+1;j<vi.length;j++){const k=[vi[i].id,vi[j].id].sort().join('+');if(FUSIONS[k])out.push({k:k,t:Math.min(vi[i].viAt||0,vi[j].viAt||0)});}
-  out.sort((a,b)=>b.t-a.t);return out.map(o=>o.k);}
+function fusePairs(){const vi=run.skills.filter(s=>s.evo>=EVO_MAX),m={};
+  for(let i=0;i<vi.length;i++)for(let j=i+1;j<vi.length;j++){let k=[vi[i].id,vi[j].id].sort().join('+');if(!FUSIONS[k])k=elKey(SKILLS[vi[i].id].el,SKILLS[vi[j].id].el);if(!FUSIONS[k])continue;
+    const t=Math.min(vi[i].viAt||0,vi[j].viAt||0);if(m[k]===undefined||t>m[k])m[k]=t;}
+  return Object.keys(m).sort((a,b)=>m[b]-m[a]);}
 function fusePause(){const ps=fusePairs();if(ps.length<2)return'';const cur=fusionKey();
   return'<h3>융합 쌍 FUSION PAIR</h3><div class="dev"><div class="dvr">'+ps.map(k=>'<button class="btn sm'+(k===cur?' on':'')+'" data-a="fuse:'+k+'">'+FUSIONS[k].name+'</button>').join('')+'</div></div>';}
 function fuseAct(a){const k=a.slice(5);if(!fusePairs().includes(k))return;run.fusePick=k;if(run.fusion){run.fusion.id=k;buildSkillHud();}renderPause();}

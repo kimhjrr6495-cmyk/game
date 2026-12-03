@@ -33,18 +33,19 @@ function rollLevel(techOnly){const L=CONFIG.LEVEL,C=CONFIG.CURSE,N=(run.relics.c
 function relicOpt(r){return{key:'relic:'+r.id,cls:'relic',tag:'유물 RELIC',ic:'relic:'+r.id,icol:RELIC_COL,name:r.name,en:r.en,desc:r.desc,delta:'이번 잠수 동안 유지',color:RELIC_COL,apply(){run.relics[r.id]=true;discover('relic',r.id);if(r.on)r.on();schedule(0.05,()=>{for(let i=0;i<3;i++)ring(S.mx,S.my,12,100+i*45,0.55,i%2?COL.white:RELIC_COL,2,{delay:i*0.07,a:1});sfx('chord');});}};}
 function rollCards(kind){const keys=Object.keys(SKILLS).filter(id=>skillOpen(id)&&!cardOff('skill:'+id)),wk=a=>wshuffle(a,id=>homeW(SKILLS[id].el));
   if(kind==='rope')return ropeOpts();
+  if(kind==='curse')return abCurseCards();
   if(kind==='relic')return shuffle(RELICS.filter(r=>!run.relics[r.id]&&elOpen(r.el)&&!cardOff('relic:'+r.id))).slice(0,3).map(relicOpt);
   if(kind==='skill1')return wk(keys).slice(0,3).map(id=>skillOpt(id,'E'));
   if(kind==='skill2')return wk(keys.filter(id=>!run.skills.some(s=>s.id===id))).slice(0,3).map(id=>skillOpt(id,'Q'));
   if(kind==='evolve'){const ev0=run.skills.filter(s=>s.evo<EVO_MAX);if(slot3()&&run.skills.length===2&&(!ev0.length||Math.random()<0.5)){const nw=wk(keys.filter(id=>!run.skills.some(s=>s.id===id))).slice(0,3);if(nw.length)return nw.map(id=>skillOpt(id,'R'));}if(run.skills.length<2)return wk(keys.filter(id=>!run.skills.some(s=>s.id===id))).slice(0,3).map(id=>skillOpt(id,run.skills.length?'Q':'E'));const ev=run.skills.filter(s=>s.evo<EVO_MAX).map(evoOpt);return ev.length?ev:rollLevel(true);}
   return rollLevel(kind==='prism');}
-const CARD_TITLE={level:'레벨 업',evolve:'보물상자',prism:'프리즘 보상',relic:'유물 선택',skill1:'스킬 선택',skill2:'스킬 선택',rope:'달빛 교신'};
+const CARD_TITLE={level:'레벨 업',evolve:'보물상자',prism:'프리즘 보상',relic:'유물 선택',skill1:'스킬 선택',skill2:'스킬 선택',rope:'달빛 교신',curse:'심연의 저주'};
 function openCard(kind){if(kind==='skill2'&&run.skills.length>=2)kind='level';const opts=rollCards(kind);
   if(!opts.length){nextCard();return;}
   if(kind==='level'&&arcOn('fool')){foolPick(opts);nextCard();return;}
   S.cardKind=kind;S.cardOpts=opts;S.sealMode=false;S.down=false;S.click=false;setState(kind==='skill1'?'SKILL_PICK':'CARD');renderCards();}
 function renderCards(){const k=S.cardKind,row=$('cRow');$('cTitle').textContent=CARD_TITLE[k];
-  $('cSub').textContent=k==='level'?'LV '+run.level+' — 카드 한 장을 고르세요':k==='evolve'?(S.cardOpts[0]&&S.cardOpts[0].tag.indexOf('스킬')===0?'새 스킬을 고르세요':S.cardOpts[0]&&S.cardOpts[0].cls==='skill'?'스킬을 한 단계 강화한다':'모든 스킬이 정점 — 기술 카드 한 장'):k==='relic'?Z().name+' 진입 — 유물 하나를 고르세요':k==='rope'?'하늘 너머에서 신호가 닿았다 — 응답 하나를 고르세요':'기술 카드 한 장';
+  $('cSub').textContent=k==='level'?'LV '+run.level+' — 카드 한 장을 고르세요':k==='evolve'?(S.cardOpts[0]&&S.cardOpts[0].tag.indexOf('스킬')===0?'새 스킬을 고르세요':S.cardOpts[0]&&S.cardOpts[0].cls==='skill'?'스킬을 한 단계 강화한다':'모든 스킬이 정점 — 기술 카드 한 장'):k==='relic'?Z().name+' 진입 — 유물 하나를 고르세요':k==='curse'?'심연 등급 '+abG()+' — 저주 하나를 반드시 받아야 한다':k==='rope'?'하늘 너머에서 신호가 닿았다 — 응답 하나를 고르세요':'기술 카드 한 장';
   row.innerHTML='';row.classList.remove('sealing');row.classList.toggle('n4',S.cardOpts.length>=4);
   S.picking=false;S.sealMode=false;
   S.cardOpts.forEach((o,i)=>{const el=document.createElement('div');el.className='card ui '+o.cls;el.style.animationDelay=(i*CONFIG.CARD_STAGGER)+'ms';if(o.color)el.style.setProperty('--cc',o.color);

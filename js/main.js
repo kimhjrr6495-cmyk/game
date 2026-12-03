@@ -28,7 +28,7 @@ function update(dt){run.clock+=dt;const live=!run.title&&!run.ended&&run.dying<0
   if(run.noteT>0){run.noteT-=dt;if(run.noteT<=0)run.noteIdx=0;}
   for(const k in run.buffs)if(run.buffs[k]>0)run.buffs[k]-=dt;
   compact(run.creatures);compact(run.parts);compact(run.rings);compact(run.motes);compact(run.nums);compact(run.sparks);compact(run.bolts);compact(run.rays);
-  compact(run.beams);compact(run.pillars);compact(run.glows);compact(run.marks);compact(run.shards);compact(run.slines);compact(run.suns);compact(run.vortex);compact(run.zones);compact(run.flares);compact(run.charges);compact(run.bites);compact(run.waves);compact(run.sonars);compact(run.whales);compact(run.baits);
+  compact(run.beams);compact(run.pillars);compact(run.glows);compact(run.marks);compact(run.shards);compact(run.slines);compact(run.suns);compact(run.efx);compact(run.vortex);compact(run.zones);compact(run.flares);compact(run.charges);compact(run.bites);compact(run.waves);compact(run.sonars);compact(run.whales);compact(run.baits);
   for(const L of[run.vines,run.briars,run.vblooms,run.vroots,run.seeds,run.sproj,run.wisps,run.lflowers,run.tornados,run.tfall,run.hail,run.storms,run.smarks,run.sbolts,run.scorch,run.feathers,run.srays,run.blades,run.mtrails,run.glades,run.dews,run.refls,run.moths,run.mdust,run.mgrains,run.shades,run.novas,run.nebulae,run.neutrons,run.orbits,run.orbitG,run.worms,run.crays,run.sbirths,run.meteors])compact(L);
   if(!Number.isFinite(run.lumens))run.lumens=0;if(!Number.isFinite(run.lantern))run.lantern=run.lanternMax;
   audioLow(live&&run.lantern/run.lanternMax<=CONFIG.LANTERN.low);
@@ -102,6 +102,7 @@ function init(){cv=$('cv');ctx=cv.getContext('2d');resize();scnInit();S.map=meta
     else if(a.indexOf('fuse:')===0)fuseAct(a);
     else if(a.indexOf('arc:')===0)arcAct(a);
     else if(a.indexOf('tarot:')===0)tarotAct(a);
+    else if(a.indexOf('ab:')===0)abAct(a);
     else if(a.indexOf('card:')===0)cardAct(a);});
   S.last=performance.now();requestAnimationFrame(frame);
 }

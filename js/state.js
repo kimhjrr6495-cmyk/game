@@ -22,7 +22,7 @@ function resetRun(title){
     depthT:T.depthCd[0],beaconA:0,beaconT:0,trail:[],chainSeq:1,normalCount:0,infected:0,moteFrame:0,lastMote:null,
     sil:{t:rnd(6,14),on:false,x:0,y:0,dir:1,sc:1},vign:0,hurtFx:0,bannerHold:0
   };
-  spaceRunInit(run);
+  spaceRunInit(run);efRunInit(run);
   for(let i=0;i<30;i++)run.dmgLog.push({});
   useMap(clamp(S.map||0,0,MAPS.length-1));run.wIdx=0;const n=title?CONFIG.SPAWN.title:CONFIG.WAVES.on?CONFIG.WAVES.list[0].n:CONFIG.SPAWN.base;for(let i=0;i<n;i++)spawnNormal(true);
 }

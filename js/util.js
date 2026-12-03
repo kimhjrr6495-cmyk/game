@@ -25,7 +25,7 @@ function setW(el,p){const s=(clamp(fin(p),0,1)*100).toFixed(1)+'%';if(el._w!==s)
 function show(el,on){el.classList.toggle('hide',!on);}
 
 /* ============ 3. 메타 저장 ============ */
-function metaDefault(){return{pearls:0,up:{flame:0,wick:0,absorb:0,reroll:0,eye:0,seal:0},best:{depth:0,level:0,clears:0},mute:false,shake:1,music:1,codex:{fusion:{},syn:{},relic:{},curse:{},guard:{},boss:{}},ach:{},totalKills:0,mapClear:{},lastMap:0,arc:{offS:{},offT:{}},arcana:{sel:'',sel2:'',un:{},wh:{}},stardust:0,chart:{deep:0,forest:0,sky:0,moon:0,star:0}};}
+function metaDefault(){return{pearls:0,up:{flame:0,wick:0,absorb:0,reroll:0,eye:0,seal:0},best:{depth:0,level:0,clears:0},mute:false,shake:1,music:1,codex:{fusion:{},syn:{},relic:{},curse:{},guard:{},boss:{}},ach:{},totalKills:0,mapClear:{},lastMap:0,arc:{offS:{},offT:{}},arcana:{sel:'',sel2:'',un:{},wh:{}},stardust:0,chart:{deep:0,forest:0,sky:0,moon:0,star:0},abyss:{best:0,sel:0,lamp:'gold',lamps:{}}};}
 function loadMeta(){const m=metaDefault();try{const s=JSON.parse(localStorage.getItem(CONFIG.SAVE_KEY));if(s&&typeof s==='object'){m.pearls=Math.max(0,Math.floor(fin(+s.pearls)));
   if(s.up)for(const k in m.up)m.up[k]=clamp(Math.floor(fin(+s.up[k])),0,5);
   if(s.best)for(const k in m.best)m.best[k]=Math.max(0,fin(+s.best[k]));
@@ -35,6 +35,7 @@ function loadMeta(){const m=metaDefault();try{const s=JSON.parse(localStorage.ge
   if(s.mapClear&&typeof s.mapClear==='object')for(const k in s.mapClear)m.mapClear[k]=Math.max(0,Math.floor(fin(+s.mapClear[k])));m.lastMap=clamp(Math.floor(fin(+s.lastMap)),0,4);
   if(s.arc&&typeof s.arc==='object')for(const k of['offS','offT']){const o=s.arc[k];if(o&&typeof o==='object')for(const id in o)if(o[id])m.arc[k][id]=1;}
   if(s.arcana&&typeof s.arcana==='object'){if(typeof s.arcana.sel==='string')m.arcana.sel=s.arcana.sel;if(typeof s.arcana.sel2==='string')m.arcana.sel2=s.arcana.sel2;for(const k of['un','wh']){const o=s.arcana[k];if(o&&typeof o==='object')for(const id in o)if(o[id])m.arcana[k][id]=1;}}
-  m.stardust=Math.max(0,Math.floor(fin(+s.stardust)));if(s.chart&&typeof s.chart==='object')for(const k in m.chart)m.chart[k]=clamp(Math.floor(fin(+s.chart[k])),0,5);}}catch(e){}return m;}
+  m.stardust=Math.max(0,Math.floor(fin(+s.stardust)));if(s.chart&&typeof s.chart==='object')for(const k in m.chart)m.chart[k]=clamp(Math.floor(fin(+s.chart[k])),0,5);
+  if(s.abyss&&typeof s.abyss==='object'){const A=s.abyss;m.abyss.best=clamp(Math.floor(fin(+A.best)),0,10);m.abyss.sel=clamp(Math.floor(fin(+A.sel)),0,10);if(A.lamp==='gold'||A.lamp==='blue'||A.lamp==='violet')m.abyss.lamp=A.lamp;if(A.lamps&&typeof A.lamps==='object')for(const k of['blue','violet'])if(A.lamps[k])m.abyss.lamps[k]=1;}}}catch(e){}return m;}
 function saveMeta(){try{localStorage.setItem(CONFIG.SAVE_KEY,JSON.stringify(meta));}catch(e){}}
 let meta=loadMeta();

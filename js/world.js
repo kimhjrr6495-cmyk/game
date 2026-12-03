@@ -25,6 +25,7 @@ function mk(type,x,y,set){if(run.creatures.length>=CONFIG.CAP.creatures)return n
     inf:0,infT:0,lensN:0,lensAt:-9,chain:0,dead:false,ev:false,life:-1,out:-1,cap:d.cap||0,sp:d.sp||0,tm:0,lead:null,ox:0,oy:0,noEdge:false,flee:false};
   const sk=skinOf(type);if(sk){if(sk.c)c.color=sk.c;if(sk.d)c.dr=sk.d;}
   if(set)for(const k in set)c[k]=set[k];
+  if(!c.ev){c.hp*=abMobHp();c.spd*=abMobSpd();}
   c.maxHp=c.hp;c.vx=Math.cos(c.ang)*c.spd;c.vy=Math.sin(c.ang)*c.spd;run.creatures.push(c);return c;}
 const W1={t:0,n:0,hp:1,lum:1};
 function wave(){const Wv=CONFIG.WAVES;if(!Wv.on||run.title)return W1;
@@ -109,9 +110,10 @@ function damage(c,amt,src,e){
   if(tgt.cryst>0)amt*=CONFIG.SKILL.prism.crystMul;
   if(tgt.snr>0)amt*=1+CONFIG.SKILL.sonar.markMul;
   amt*=forestDmg(c,tgt);amt*=skyDmg(c,tgt);amt*=moonPassive(src);amt*=spaceDmg(c,tgt);
+  {const ee=eclDmg(amt,e);if(ee){amt*=critMul();e=ee;}}
   if(run.shK!==1){if(run.syn.lucky&&(e&&e.crit||!(e&&e.mc)&&Math.random()<critCh()+CONFIG.MOON.luckyCrit)){if(!(e&&e.crit)){amt*=critMul();e=Object.assign({},e,{crit:true});}}else amt*=run.shK;}
   if(tgt.cap)amt=Math.min(amt,tgt.maxHp*tgt.cap);
-  const real=Math.min(amt,tgt.hp);tgt.hp-=amt;tgt.flash=0.06;tgt.pop=0.12;logDmg(run.shK!==1?'shadow':src,real);
+  const real=Math.min(amt,tgt.hp);tgt.hp-=amt;if(run.ecl)run.ecl.sum+=real;tgt.flash=0.06;tgt.pop=0.12;logDmg(run.shK!==1?'shadow':src,real);
   if(e&&e.x!==undefined&&!e.click&&e.src!=='after'&&e.src!=='relic'&&!tgt.isBoss&&!c.sp){const dx=c.x-e.x,dy=c.y-e.y,l=Math.hypot(dx,dy)||1;c.ix+=dx/l*CONFIG.PULSE.knock;c.iy+=dy/l*CONFIG.PULSE.knock;}
   if(!((src==='spore'||src==='beacon'||src==='burn')&&run.nums.length>70))dmgNum(c.x,c.y-c.r-2,amt,e&&e.crit,weak);
   if(e&&e.crit)moonCrit(c,tgt,amt,src);
@@ -203,7 +205,7 @@ function updMotes(dt){const ms=run.motes,lx=S.mx,ly=S.my;
 function absorb(m){run.absorbPulse=1;run.noteT=1.2;sfx('mote',run.noteIdx);run.noteIdx=run.noteIdx>=14?10:run.noteIdx+1;gainLumens(m.val);}
 function gainLumens(v){if(run.title||run.ended||run.dying>=0||!(v>0))return;run.lumens=fin(run.lumens+v);let guard=0;
   while(run.lumens>=need(run.level)&&guard++<20){run.lumens-=need(run.level);run.level++;run.lastLevelAt=run.time;
-    if(!run.curses.greed)run.lantern=Math.min(run.lanternMax,run.lantern+CONFIG.LANTERN.levelHeal+(run.relics.heart?CONFIG.RELIC.heartHeal:0)+(run.relics.wseed?CONFIG.FOREST.seedHeal:0));run.lumFlash=0.25;spaceLevel();
+    if(!run.curses.greed)run.lantern=Math.min(run.lanternMax,run.lantern+(CONFIG.LANTERN.levelHeal+(run.relics.heart?CONFIG.RELIC.heartHeal:0)+(run.relics.wseed?CONFIG.FOREST.seedHeal:0))*abHeal());run.lumFlash=0.25;spaceLevel();
     ring(S.mx,S.my,10,180,0.5,COL.gold,2.5,{a:1});ring(S.mx,S.my,6,110,0.4,COL.white,1.5,{a:0.8,delay:0.06});burst(S.mx,S.my,COL.gold,16,240,0.55,2.2);sfx('level');
     queueCard('level');}}
 function queueCard(kind){if(run.ended||run.dying>=0)return;run.cardQ.push(kind);if(run.cardDelay<0)run.cardDelay=CONFIG.LEVEL.slow;}
@@ -218,8 +220,8 @@ function checkLantern(){if(run.lantern>0)return;const L=CONFIG.LANTERN;
 
 /* ============ 11. 특수 개체 / 이벤트 / 타임라인 ============ */
 function spawnDevourer(){const D=CONFIG.DEVOURER,z=Z(),r=Math.random();let tier=1;
-  if(run.fusionReady&&!run.fusion)tier=4;else if(r<D.rainbow)tier=3;else if(r<D.rainbow+D.gold)tier=2;
-  const hp=Math.max(D.floor*z.hp,stDps()*D.focus)*D.hpMul[tier-1]*(run.curses.pred?CONFIG.CURSE.predHp:1),tm=D.time+(tier-1)*D.extraTime;
+  if(run.fusionReady&&!run.fusion)tier=4;else if(r<D.rainbow*abRainbow())tier=3;else if(r<D.rainbow*abRainbow()+D.gold)tier=2;
+  const hp=Math.max(D.floor*z.hp,stDps()*D.focus)*D.hpMul[tier-1]*(tier===3?abRbHp():1)*(run.curses.pred?CONFIG.CURSE.predHp:1),tm=D.time+(tier-1)*D.extraTime;
   const c=mk('devourer',rnd(130,Math.max(131,W-130)),rnd(130,Math.max(131,H-150)),{ev:true,fade:D.appear,tm:tm,tm0:tm,hp:hp,tier:tier,color:DEV_COL[tier-1]});if(!c)return;sfx('buff');
   entrance(c.x,c.y,c.color,{r:c.r*1.4,rainbow:tier===3,coins:tier<=2,rings:tier+1,shake:0.1+0.06*tier});if(!run.chestSeen){run.chestSeen=true;banner('보물상자 TREASURE','열면 스킬을 얻거나 강화한다',2.2);}}
 function devourerFail(c){c.dead=true;burst(c.x,c.y,c.color,12,90,0.5,2);ring(c.x,c.y,c.r,c.r*2,0.4,c.color,1.2,{a:0.6});}
@@ -236,7 +238,7 @@ function devourerKilled(c){const D=CONFIG.DEVOURER;run.hitstop=Math.max(run.hits
   ring(c.x,c.y,c.r,220,0.6,COL.white,2.5,{a:1});ring(c.x,c.y,c.r,150,0.5,COL.gold,2,{a:0.9,delay:0.06});burst(c.x,c.y,COL.pale,40,260,0.7,2.5);
   rewardMotes(c.x,c.y,Z().lum*D.lum*lumMul(),COL.pale);if(run.relics.eye)run.lantern=Math.min(run.lanternMax,run.lantern+CONFIG.RELIC.eyeHeal);
   if(c.tier===4)checkFusion();else for(let i=0;i<(c.tier||1);i++)queueCard('evolve');}
-function spawnGuardian(k){const G=CONFIG.GUARD,z=Z(),hp=Math.max(G.floor*z.hp,stDps()*G.focus+dps30()*G.aoeShare);
+function spawnGuardian(k){const G=CONFIG.GUARD,z=Z(),hp=Math.max(G.floor*z.hp,stDps()*G.focus+dps30()*G.aoeShare)*abRbHp();
   const gd=MAP().guards[k],c=mk('guardian',W/2+rnd(-120,120),H*0.4+rnd(-60,60),{ev:true,fade:1,gk:k,gs:gd.s,color:gd.c,hp:hp,t:3,tm:G.summonEvery});if(!c)return;if(MAP().id!=='abyss')c.dr='g_'+MAP().id;run.guard=c;entrance(c.x,c.y,gd.c,{r:70,rings:5,n:44,w:150,dur:1.6,shake:0.45});run.vign=Math.max(run.vign,0.6);sfx('devour');banner('수호자 · '+gd.n,'구역의 끝을 지키는 존재',2.2);}
 function guardianKilled(c){const G=CONFIG.GUARD;run.guard=null;run.guardKills++;discover('guard',gkey(run.map,c.gk));run.hitstop=Math.max(run.hitstop,G.stop);shake(0.6);flash(0.22);sfx('chord');
   for(let i=0;i<5;i++)ring(c.x,c.y,c.r,120+i*50,0.6,i%2?COL.white:c.color,2.2,{a:1,delay:i*0.06});burst(c.x,c.y,c.color,50,300,0.8,2.5);
@@ -273,7 +275,7 @@ function spawnPace(){const Pc=CONFIG.PACE,z=Z(),cx=rnd(160,Math.max(161,W-160)),
   for(let i=0;i<Pc.count;i++)mk('gold',cx+rnd(-110,110),cy+rnd(-80,80),{ev:true,life:25,hp:Math.max(0.5,z.hp*0.5),lumAbs:v,ang:a+rnd(-0.5,0.5)});}
 function timeline(dt){if(run.ended)return;const t=run.time,B=CONFIG.BOSS,E=CONFIG.EVENT,ev=run.ev,G=CONFIG.GUARD;
   let z=0;for(let i=0;i<ZONES.length;i++)if(t>=ZONES[i].t)z=i;
-  if(z!==run.zone){run.prevZone=run.zone;run.zone=z;run.zoneT=0;banner(ZONES[z].name+' '+ZONES[z].en,MAP().depth(t*CONFIG.DEPTH_RATE),1.8);sfx('zone');queueCard('relic');}
+  if(z!==run.zone){run.prevZone=run.zone;run.zone=z;run.zoneT=0;banner(ZONES[z].name+' '+ZONES[z].en,MAP().depth(t*CONFIG.DEPTH_RATE),1.8);sfx('zone');queueCard('relic');abZone();}
   if(run.endless){const En=CONFIG.ENDLESS,tier=Math.floor((t-run.endT0)/En.tier),k=1+En.hpStep*tier;ENDZ.hp=ZONES[3].hp*k;ENDZ.lum=ZONES[3].lum*k;ENDZ.en='ENDLESS · 압력 '+tier;
     if(tier>0&&run.dying<0){run.lantern-=En.pressure*tier*dt*(run.relics.ward?CONFIG.RELIC.ward:1);checkLantern();if(run.dying>=0)return;}}
   while(run.mobIdx<MOB_INTRO.length&&t>=MOB_INTRO[run.mobIdx][1]){introMob(MOB_INTRO[run.mobIdx][0]);run.mobIdx++;}
@@ -281,7 +283,7 @@ function timeline(dt){if(run.ended)return;const t=run.time,B=CONFIG.BOSS,E=CONFI
   if(CONFIG.WAVES.on){const w=wave();if(w!==run.wCur){const first=!run.wCur;run.wCur=w;if(!first&&w.swarm&&!run.boss)spawnSwarm(w.swarm);}}
   if(t>=ev.clam){ev.clam=t+rnd(E.clam[1],E.clam[2]);spawnClam();}
   if(!run.boss){
-    if(t>=ev.dev){ev.dev=t+(run.skills.length<2?CONFIG.DEVOURER.early:rnd(E.dev[1],E.dev[2]))*(run.curses.pred?CONFIG.CURSE.predInt:1)*(run.relics.horn?CONFIG.FOREST.hornMul:1)*moonChestMul();spawnDevourer();}
+    if(t>=ev.dev){ev.dev=t+(run.skills.length<2?CONFIG.DEVOURER.early:rnd(E.dev[1],E.dev[2]))*(run.curses.pred?CONFIG.CURSE.predInt:1)*(run.relics.horn?CONFIG.FOREST.hornMul:1)*moonChestMul()*abChest();spawnDevourer();}
     if(t>=ev.prism){ev.prism=t+rnd(E.prism[2],E.prism[3])*(run.relics.horn?CONFIG.FOREST.hornMul:1)*skyPrismMul();spawnPrism();}
     forestTimeline(t);moonTimeline(t);cstTimeline(t);
     if(t>=ev.group){ev.group=t+rnd(E.group[1],E.group[2]);if(run.groupAlt++%2===0)spawnSchool();else spawnGold();}

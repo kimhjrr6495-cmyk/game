@@ -14,15 +14,15 @@ function renderMaps(){const row=$('mRow');row.innerHTML='';$('mSub').textContent
   MAPS.forEach((M,i)=>{const open=mapUnlocked(i),cl=meta.mapClear[i]||0,el=document.createElement('div'),rg=hexRgb(M.col);el.className='card ui mapc'+(open?'':' lock');el.style.animationDelay=(i*CONFIG.CARD_STAGGER)+'ms';el.style.setProperty('--cc',M.col);el.style.setProperty('--ic',M.col);el.style.setProperty('--ig','rgba('+rg.join(',')+',.22)');
     if(open)el.dataset.a='map:'+i;
     el.innerHTML='<div class="tag">MAP '+(i+1)+'</div><div class="kn num">'+(i+1)+'</div><div class="art">'+icon('map:'+M.id)+'</div><div class="nm">'+M.name+'</div><div class="en">'+M.en+'</div><div class="ds">'+M.sub+'</div><div class="bdl">'+elBadge(M.el)+'<br>'+bundleText(i)+'</div><div class="dl num">'+(open?(cl?'클리어 '+cl+'회':'처음 도전'):'이전 맵을 깨면 열림')+'</div>';
-    el.addEventListener('pointerenter',()=>{if(!open)return;sfx('hover');previewMap(i);});row.appendChild(el);});renderArcana();}
+    el.addEventListener('pointerenter',()=>{if(!open)return;sfx('hover');previewMap(i);});row.appendChild(el);});renderArcana();renderAbyss();}
 function previewMap(i){if(S.map===i&&run&&run.title)return;S.map=i;resetRun(true);}
-function startDive(i){if(typeof i==='number'&&i>=0&&i<MAPS.length)S.map=i;meta.lastMap=S.map||0;saveMeta();audioInit();resetRun(false);moonStart();spaceStart();HD.depth=0;HD.kills=0;HD.lum=0;buildSkillHud();audioLow(false);setState('PLAYING');}
+function startDive(i){if(typeof i==='number'&&i>=0&&i<MAPS.length)S.map=i;meta.lastMap=S.map||0;saveMeta();audioInit();resetRun(false);abStart();moonStart();spaceStart();HD.depth=0;HD.kills=0;HD.lum=0;buildSkillHud();audioLow(false);setState('PLAYING');}
 function openPause(){if(S.state!=='PLAYING')return;renderPause();setState('PAUSE');}
 function prow(a,b){return'<div class="row"><span>'+a+'</span><b class="num">'+b+'</b></div>';}
 function renderPause(){let h='<h2>일시정지</h2>'+devPause()+'<h3>스킬 SKILLS</h3>';
   run.skills.forEach(s=>{const d=SKILLS[s.id];h+=prow(elDot(d.el)+'['+s.key+'] '+d.name+' '+d.en,s.evo?ROMAN[s.evo]+' · '+d.evo.slice(0,s.evo).map(e=>e.name).join(', '):'기본');});
-  if(run.fusion){const d=FUSIONS[run.fusion.id];h+=prow('[T] '+d.name+' '+d.en,d.desc);}else if(run.skills.length>=2&&FUSIONS[fusionKey()])h+=prow('[T] 융합 스킬','두 스킬 모두 VI 달성 후 융합의 상자를 열면 해금');
-  h+=fusePause();
+  if(run.fusion){const d=FUSIONS[run.fusion.id];h+=prow('[T] '+d.name+' '+d.en,d.desc);}else if(run.skills.length>=2)h+=prow('[T] 융합 스킬','두 스킬 모두 VI 달성 후 융합의 상자를 열면 해금');
+  h+=fusePause()+abPause();
   h+='<h3>기술 TECHNIQUES</h3>';const ts=TECHS.filter(d=>tl(d.id)>0);h+=ts.length?ts.map(d=>prow(elDot(d.el)+d.name+' '+d.en,'LV '+tl(d.id)+' · '+d.v(tl(d.id)))).join(''):prow('없음','—');
   h+='<h3>유물 RELICS</h3>';const rl=RELICS.filter(r=>run.relics[r.id]);h+=rl.length?rl.map(r=>prow(r.name+' '+r.en,r.desc)).join(''):prow('없음','구역이 바뀔 때 획득');
   const cl=CURSES.filter(d=>run.curses[d.id]);if(cl.length)h+='<h3>저주 CURSES</h3>'+cl.map(d=>prow(d.name+' '+d.en,d.desc)).join('');
@@ -37,7 +37,7 @@ function renderPause(){let h='<h2>일시정지</h2>'+devPause()+'<h3>스킬 SKIL
     +[0,0.5,1].map(v=>'<button class="btn sm'+(meta.music===v?' on':'')+'" data-a="music:'+v+'">'+(v?v*100+'%':'끄기')+'</button>').join('')+'</div>';
   h+='<div class="ctr"><button class="btn pri" data-a="resume">계속하기 [ESC]</button><button class="btn" data-a="title">타이틀로</button></div>';
   $('pPanel').innerHTML=h;}
-function showResult(clear){const firstClear=clear&&!run.endless&&!(meta.mapClear[run.map]>0);if(clear&&!run.endless)meta.mapClear[run.map]=(meta.mapClear[run.map]||0)+1;const depth=curDepth(),Pe=CONFIG.PEARL,total=Math.floor(depth/Pe.depth)+Math.floor(run.level/Pe.level)+Pe.boss*run.bossKills+moonResult(clear),pearls=Math.max(0,total-run.paid);run.paid=total;
+function showResult(clear){const firstClear=clear&&!run.endless&&!(meta.mapClear[run.map]>0);if(clear&&!run.endless){meta.mapClear[run.map]=(meta.mapClear[run.map]||0)+1;const am=abClear();if(am)schedule(0.8,()=>toast(am));}const depth=curDepth(),Pe=CONFIG.PEARL,total=Math.floor((Math.floor(depth/Pe.depth)+Math.floor(run.level/Pe.level)+Pe.boss*run.bossKills+moonResult(clear))*abRew()),pearls=Math.max(0,total-run.paid);run.paid=total;
   meta.pearls+=pearls;meta.best.depth=Math.max(meta.best.depth,Math.round(depth));meta.best.level=Math.max(meta.best.level,run.level);if(clear)meta.best.clears++;
   meta.totalKills+=run.kills-run.killsPaid;run.killsPaid=run.kills;saveMeta();checkAch();
   const cu=(v,f)=>'<b class="num cu" data-v="'+fin(v)+'" data-f="'+f+'">0</b>',win=clear&&!run.endless;
@@ -53,8 +53,8 @@ function showResult(clear){const firstClear=clear&&!run.endless&&!(meta.mapClear
   h+='<div id="rPearl">획득 진주 +'+cu(pearls,'i')+'</div><div class="ctr">'+(win&&run.map<MAPS.length-1?'<button class="btn pri" data-a="next">다음 맵 · '+MAPS[run.map+1].name+' ▶</button>':'')+(win?'<button class="btn'+(run.map<MAPS.length-1?'':' pri')+'" data-a="endless">'+M.endless[0]+' ▶</button>':'')+'<button class="btn'+(win?'':' pri')+'" data-a="dive">다시 도전</button><button class="btn" data-a="maps">맵 선택</button><button class="btn" data-a="shop">진주 상점</button></div>';
   $('rPanel').innerHTML=h;S.resAt=S.rt;S.resDone=false;audioLow(false);setState('RESULT');}
 function openCodex(){const cx=(on,a,b)=>'<div class="cx'+(on?'':' no')+'"><b>'+(on?a:'???')+'</b><span>'+b+'</span></div>',C=meta.codex;
-  let h='<h2>도감</h2><h3>융합 스킬 '+cnt(C.fusion)+' / 6</h3>';
-  for(const id in FUSIONS){const d=FUSIONS[id],pair=id.split('+').map(k=>SKILLS[k].name).join(' + ');h+=cx(C.fusion[id],d.name+' '+d.en,C.fusion[id]?pair+' — '+d.desc:pair+' 을(를) 모두 VI까지 올린 뒤 융합의 상자 열기');}
+  let h='<h2>도감</h2><h3>융합 스킬 '+cnt(C.fusion)+' / '+Object.keys(FUSIONS).length+'</h3>';
+  for(const id in FUSIONS){const d=FUSIONS[id],pair=fusePairText(id);h+=cx(C.fusion[id],d.name+' '+d.en,C.fusion[id]?pair+' — '+d.desc:pair+' 을(를) 모두 VI까지 올린 뒤 융합의 상자 열기');}
   h+='<h3>시너지 '+cnt(C.syn)+' / '+SYNERGY.length+'</h3>'+SYNERGY.map(s=>cx(C.syn[s.id],s.name+' '+s.en,C.syn[s.id]?s.desc:'기술 두 가지의 조합')).join('');
   h+='<h3>유물 '+cnt(C.relic)+' / '+RELICS.length+'</h3>'+RELICS.map(r=>cx(C.relic[r.id],r.name,C.relic[r.id]?r.desc:'구역이 바뀔 때 발견')).join('');
   h+='<h3>저주 '+cnt(C.curse)+' / '+CURSES.length+'</h3>'+CURSES.map(d=>cx(C.curse[d.id],d.name,C.curse[d.id]?d.desc:'레벨업 카드에 드물게 등장')).join('');

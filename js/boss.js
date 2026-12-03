@@ -1,7 +1,7 @@
 'use strict';
 /* ABYSS LANTERN — 보스 */
 /* ============ 14. 보스: 리바이어던 ============ */
-function spawnBoss(){const B=CONFIG.BOSS,bk=1+CONFIG.ENDLESS.bossStep*run.bossKills,hp=clamp((stDps()*B.weak*B.focus+dps30()*B.aoeShare)*bk,B.hpMin,B.hpMax*bk)*MAP().hpMul;
+function spawnBoss(){const B=CONFIG.BOSS,bk=1+CONFIG.ENDLESS.bossStep*run.bossKills,hp=clamp((stDps()*B.weak*B.focus+dps30()*B.aoeShare)*bk,B.hpMin,B.hpMax*bk)*MAP().hpMul*abBossHp();
   {const L=MAP().bosses,bi=L.indexOf(run.bossKind);run.bossKind=bi<0?pick(L):L[(bi+1)%L.length];}const kd=BOSS_KINDS[run.bossKind];discover('boss','b'+run.bossKind);
   run.boss={isBoss:true,active:true,dead:false,kind:run.bossKind,mech:BOSS_KINDS[run.bossKind].mech,x:W/2,y:H+B.ry+60,r:B.ry,sc:1,hp:hp,maxHp:hp,t:0,flash:0,pop:0,biteT:3,sumT:7,wvT:3,ga:rnd(TAU),gt:0,chain:0,enr:false,fade:1,
     lure:{isLure:true,type:'lure',x:W/2,y:H,r:B.lureR,dead:false,inf:0,hp:1,maxHp:1}};
@@ -30,7 +30,7 @@ function updBoss(dt){const b=run.boss;if(!b)return;const B=CONFIG.BOSS;b.t+=dt;i
   if(b.burn>0){const P=CONFIG.SKILL.prism;b.burn-=dt;b.burnT-=dt;if(b.burnT<=0){b.burnT+=P.burnTick;damage(b,skillDmg(P.burnDmg),'burn',null);if(run.boss!==b||b.dead)return;}}
   if(Math.random()<0.5*S.pmul){const hc=b.enr?COL.coral:BOSS_KINDS[b.kind].hue;part(b.x+rnd(-B.rx,B.rx),b.y+rnd(-B.ry*0.6,B.ry*0.6),rnd(-8,8),rnd(-60,-25),rnd(0.9,1.6),hc,rnd(1.5,2.6),0.4,0);}
   if(b.t<B.rise)return;
-  const half=b.hp<=b.maxHp*0.5;
+  dt*=abBossSpd();const half=b.hp<=b.maxHp*0.5||abHalf();
   if(b.mech===0){
     b.biteT-=dt;if(b.biteT<=0){b.biteT=B.biteEvery;addBite();if(half){schedule(B.tripleGap,addBite);schedule(B.tripleGap*2,addBite);}}
     b.sumT-=dt;if(b.sumT<=0){b.sumT=B.summonEvery;for(let i=0;i<B.summonN;i++){const a=i/B.summonN*TAU;mk('darter',b.x+Math.cos(a)*(B.rx+10),b.y+Math.sin(a)*(B.ry+10),{ang:a,fade:0.3});}
@@ -53,7 +53,7 @@ function updBoss(dt){const b=run.boss;if(!b)return;const B=CONFIG.BOSS;b.t+=dt;i
   if(b.t-B.rise>=B.enrageAt){if(!b.enr){b.enr=true;banner('격노 ENRAGE','등불이 타들어 간다',2);sfx('roar');}
     if(!run.ended&&run.dying<0){run.lantern-=CONFIG.LANTERN.enrage*dt*(run.relics.ward?CONFIG.RELIC.ward:1);checkLantern();}}
 }
-function bossDie(){const b=run.boss,B=CONFIG.BOSS;b.dead=true;b.hp=0;run.bossKills++;spaceBossDie();
+function bossDie(){const b=run.boss,B=CONFIG.BOSS;if(abShade(b))return;b.dead=true;b.hp=0;run.bossKills++;spaceBossDie();
   for(let i=0;i<run.bites.length;i++)run.bites[i].dead=true;for(let i=0;i<run.waves.length;i++)run.waves[i].dead=true;shake(1);flash(CONFIG.FLASH.boss,CONFIG.FLASH.boss);sfx('roar');
   if(run.endless){const En=CONFIG.ENDLESS;run.hitstop=B.stop;run.nextBoss=run.time+En.bossEvery;run.lantern=Math.min(run.lanternMax,run.lantern+En.heal);sfx('win');
     for(let i=0;i<6;i++)ring(b.x,b.y,40,Math.max(W,H)*0.6,0.9,i%2?COL.pale:COL.white,2.5,{a:1,delay:i*0.1});rewardMotes(b.x,b.y,need(run.level)*1.5,COL.pale);

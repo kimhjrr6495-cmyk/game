@@ -50,7 +50,7 @@ function updSkills(dt){const K=CONFIG.SKILL,sk=hudSkills(),rate=(run.buffs.rapid
   shPass(updFlareZones,['flares','zones'],dt);
   const ss=run.skills.find(s=>s.id==='sonar');run.snrEvo=ss?ss.evo:-1;
   const vs=run.skills.find(s=>s.id==='vine'),ws=run.skills.find(s=>s.id==='wisp');run.vineEvo=vs?vs.evo:-1;run.wispEvo=ws?ws.evo:-1;
-  updSuns(dt);shPass(updVortex,['vortex'],dt);shPass(updBeams,['beams'],dt);shPass(updShards,['shards','slines'],dt);shPass(updSonar,['sonars','whales'],dt);shPass(updLure,['baits'],dt);
+  updSuns(dt);updElFx(dt);shPass(updVortex,['vortex'],dt);shPass(updBeams,['beams'],dt);shPass(updShards,['shards','slines'],dt);shPass(updSonar,['sonars','whales'],dt);shPass(updLure,['baits'],dt);
   shPass(updForestSk,['vines','briars','vblooms','vroots','seeds','sproj'],dt);shPass(updWisps,['wisps'],dt);shPass(updStormSk,['tornados','tfall','hail','storms','smarks','sbolts','scorch'],dt);
   shPass(updBlades,['blades','mtrails'],dt);shPass(updGlades,['glades','dews','refls'],dt);shPass(updMoths,['moths','mdust','mgrains'],dt);shPass(updSpaceSk,['novas','nebulae','neutrons','orbits','orbitG','worms'],dt);
 }

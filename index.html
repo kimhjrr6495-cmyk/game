@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>ABYSS LANTERN — 심연의 등불</title>
-<link rel="stylesheet" href="css/style.css?v=20261205g">
+<link rel="stylesheet" href="css/style.css?v=20261205k">
 </head>
 <body class="play">
 <canvas id="cv"></canvas>
@@ -34,7 +34,7 @@
   <div id="tKeys"><kbd>클릭</kbd>빛 펄스 (누르고 있으면 연속) &nbsp; <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd>스킬 (초신성은 누르고 있다가 떼기) &nbsp; <kbd>T</kbd>융합 &nbsp; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>카드 &nbsp; <kbd>B</kbd><kbd>N</kbd><kbd>X</kbd>봉인·다시 뽑기·건너뛰기 &nbsp; <kbd>ESC</kbd>일시정지 &nbsp; <kbd>M</kbd>음소거</div>
   <div id="tBest" class="num"></div>
 </div>
-<div id="maps" class="screen dim hide"><h2>여정 선택</h2><div id="mSub"></div><div id="mRow"></div><div id="arcRow" class="hide"></div><div id="arcDesc" class="hide"></div><div class="ctr"><button class="btn ui" data-a="title">타이틀로</button></div></div>
+<div id="maps" class="screen dim hide"><h2>여정 선택</h2><div id="mSub"></div><div id="mRow"></div><div id="arcRow" class="hide"></div><div id="arcDesc" class="hide"></div><div id="abRow" class="hide"></div><div class="ctr"><button class="btn ui" data-a="title">타이틀로</button></div></div>
 <div id="cards" class="screen dim hide"><h2 id="cTitle"></h2><div id="cSub"></div><div id="cRow"></div><div id="cFoot"></div></div>
 <div id="pause" class="screen dim2 hide"><div class="panel ui" id="pPanel"></div></div>
 <div id="result" class="screen dim2 hide"><div class="panel ui" id="rPanel"></div></div>
@@ -45,35 +45,37 @@
 <div id="err" class="hide"></div>
 <script>/* 스크립트를 불러오는 중 오류가 나면 화면에 표시 (main.js가 더 자세한 처리기로 바꾼다) */
 window.onerror=function(m,s,l){var e=document.getElementById('err');if(e){e.textContent='오류가 발생했습니다 — 새로고침(F5)해 주세요.\n\n'+m+' @'+String(s||'').split('/').pop()+':'+l;e.classList.remove('hide');}};</script>
-<script src="js/config.js?v=20261205g"></script>
-<script src="js/data.js?v=20261205g"></script>
-<script src="js/icons.js?v=20261205g"></script>
-<script src="js/maps.js?v=20261205g"></script>
-<script src="js/elements.js?v=20261205g"></script>
-<script src="js/util.js?v=20261205g"></script>
-<script src="js/audio.js?v=20261205g"></script>
-<script src="js/state.js?v=20261205g"></script>
-<script src="js/fx.js?v=20261205g"></script>
-<script src="js/world.js?v=20261205g"></script>
-<script src="js/passives.js?v=20261205g"></script>
-<script src="js/skills.js?v=20261205g"></script>
-<script src="js/skills-abyss.js?v=20261205g"></script>
-<script src="js/skills-sky.js?v=20261205g"></script>
-<script src="js/skills-space.js?v=20261205g"></script>
-<script src="js/skills-forest.js?v=20261205g"></script>
-<script src="js/skills-storm.js?v=20261205g"></script>
-<script src="js/skills-moon.js?v=20261205g"></script>
-<script src="js/forest.js?v=20261205g"></script>
-<script src="js/sky.js?v=20261205g"></script>
-<script src="js/moon.js?v=20261205g"></script>
-<script src="js/space.js?v=20261205g"></script>
-<script src="js/boss.js?v=20261205g"></script>
-<script src="js/cards.js?v=20261205g"></script>
-<script src="js/screens.js?v=20261205g"></script>
-<script src="js/render.js?v=20261205g"></script>
-<script src="js/scenery.js?v=20261205g"></script>
-<script src="js/mobs.js?v=20261205g"></script>
-<script src="js/bossdraw.js?v=20261205g"></script>
-<script src="js/main.js?v=20261205g"></script>
+<script src="js/config.js?v=20261205k"></script>
+<script src="js/data.js?v=20261205k"></script>
+<script src="js/icons.js?v=20261205k"></script>
+<script src="js/maps.js?v=20261205k"></script>
+<script src="js/elements.js?v=20261205k"></script>
+<script src="js/util.js?v=20261205k"></script>
+<script src="js/audio.js?v=20261205k"></script>
+<script src="js/state.js?v=20261205k"></script>
+<script src="js/fx.js?v=20261205k"></script>
+<script src="js/world.js?v=20261205k"></script>
+<script src="js/passives.js?v=20261205k"></script>
+<script src="js/skills.js?v=20261205k"></script>
+<script src="js/skills-abyss.js?v=20261205k"></script>
+<script src="js/skills-sky.js?v=20261205k"></script>
+<script src="js/skills-space.js?v=20261205k"></script>
+<script src="js/skills-forest.js?v=20261205k"></script>
+<script src="js/skills-storm.js?v=20261205k"></script>
+<script src="js/skills-moon.js?v=20261205k"></script>
+<script src="js/forest.js?v=20261205k"></script>
+<script src="js/sky.js?v=20261205k"></script>
+<script src="js/moon.js?v=20261205k"></script>
+<script src="js/space.js?v=20261205k"></script>
+<script src="js/fusions-el.js?v=20261205k"></script>
+<script src="js/abyss.js?v=20261205k"></script>
+<script src="js/boss.js?v=20261205k"></script>
+<script src="js/cards.js?v=20261205k"></script>
+<script src="js/screens.js?v=20261205k"></script>
+<script src="js/render.js?v=20261205k"></script>
+<script src="js/scenery.js?v=20261205k"></script>
+<script src="js/mobs.js?v=20261205k"></script>
+<script src="js/bossdraw.js?v=20261205k"></script>
+<script src="js/main.js?v=20261205k"></script>
 </body>
 </html>

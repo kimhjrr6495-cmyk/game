@@ -264,3 +264,20 @@ h2{font-size:24px;font-weight:300;letter-spacing:8px}
 #chDesc{min-height:40px;margin:6px auto 10px;max-width:560px;font-size:13px;color:#cfd8e8;line-height:1.5}
 #chDesc i{color:#9fb0c8;font-style:normal}
 .chNote{margin-top:10px;font-size:11px;color:#8090a8}
+/* 심연 등급 ABYSS GRADE */
+#abRow{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#abRow.hide{display:none}
+.abH{font-size:11px;letter-spacing:4px;color:#b9a8ff}
+.abG{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.abB{width:34px;height:34px;border-radius:8px;border:1px solid rgba(185,168,255,.25);background:rgba(20,14,40,.5);color:#cfc6f0;font:600 13px ui-monospace,Menlo,monospace;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}
+.abB:hover{border-color:rgba(185,168,255,.6)}
+.abB.on{border-color:#b9a8ff;background:rgba(122,74,255,.3);color:#fff;box-shadow:0 0 12px rgba(150,110,255,.45)}
+.abB.lock{opacity:.28;cursor:default}
+.abD{max-width:660px;text-align:center;font-size:12px;line-height:1.6;color:#b9c3dc;min-height:38px}
+.abD b{color:#e8e4ff;font-weight:600}.abD i{color:#ffe9a8;font-style:normal}.abP{color:#8f9ab8;font-size:11px}
+.abL{display:flex;gap:10px;align-items:center;font-size:11px;color:#9fb3c9}
+.abS{width:20px;height:20px;border-radius:50%;border:2px solid transparent;background:var(--lc);box-shadow:0 0 10px var(--lc);cursor:pointer;padding:0}
+.abS.on{border-color:#fff}
+.abS.lock{opacity:.22;box-shadow:none;cursor:default}
+.abN{color:#cfc6f0}
+@media (max-width:520px){.abB{width:28px;height:28px;font-size:12px}}
