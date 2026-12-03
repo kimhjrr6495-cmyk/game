@@ -10,7 +10,7 @@ function densest(n){const cs=run.creatures,cand=[];if(cs.length){const tries=Mat
   if(bossUp())cand.push({x:run.boss.lure.x,y:run.boss.lure.y,k:999});
   cand.sort((a,b)=>b.k-a.k);const out=[];for(let i=0;i<cand.length&&out.length<n;i++){const s=cand[i];if(out.every(o=>Math.hypot(o.x-s.x,o.y-s.y)>80))out.push(s);}return out;}
 function spawnSpark(x,y){if(run.sparks.length>=CONFIG.CAP.sparks)return;const a=rnd(TAU);run.sparks.push({x:x,y:y,vx:Math.cos(a)*220,vy:Math.sin(a)*220,life:T.sparkLife*skyRange(),tgt:null,rt:0,trail:[],dead:false});}
-function updTechs(dt){const P=calcP(),lx=S.mx,ly=S.my;updForest(dt);updSky(dt);
+function updTechs(dt){const P=calcP(),lx=S.mx,ly=S.my;updForest(dt);updSky(dt);updMoon(dt);updSpace(dt);
   if(run.relics.star){run.starT-=dt;if(run.starT<=0){const RL=CONFIG.RELIC;run.starT=RL.starCd;const pool=run.creatures.filter(c=>!c.dead&&onScreen(c));if(bossUp())pool.push(run.boss.lure);
     for(let i=0;i<RL.starN&&pool.length;i++){const t=pool.splice(Math.floor(Math.random()*pool.length),1)[0],x=t.x,y=t.y;ring(x,y,RL.starR,6,0.35,RELIC_COL,1.2,{a:0.8});
       schedule(0.35,()=>{part(x,y,0,0,0.1,COL.white,10,0,0);ring(x,y,6,RL.starR,0.3,RELIC_COL,2,{a:1});burst(x,y,RELIC_COL,10,160,0.4,2);aoe(x,y,RL.starR,RL.starDmg*calcP(),'relic',null);});}}}

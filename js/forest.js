@@ -9,9 +9,9 @@ const HARM={
   forest:['등불 초당 +0.3','씨앗·도깨비불 피해 +30%','묶임 시간 +50% · 처치 시 2% 확률로 생명의 꽃']
 };
 const HARM_AT=[2,4,6];
-function elCount(el){let n=0;for(const s of run.skills)if(SKILLS[s.id].el===el)n++;for(const d of TECHS)if(d.el===el&&tl(d.id)>0)n++;return n;}
+function elCount(el){let n=0;for(const s of run.skills)if(SKILLS[s.id].el===el)n++;for(const d of TECHS)if(d.el===el&&tl(d.id)>0)n++;return n>=1?n+spaceElAdd(el):n;}
 function harmTier(el){return run&&run.harm&&run.harm[el]||0;}
-function updHarmony(){for(const el in HARM){const n=elCount(el);let t=0;for(let i=0;i<3;i++)if(n>=HARM_AT[i])t=i+1;const was=run.harm[el]||0;run.harm[el]=t;
+function updHarmony(){for(const el in HARM){const n=elCount(el);let t=0;for(let i=0;i<3;i++)if(n>=harmAt(i))t=i+1;const was=run.harm[el]||0;run.harm[el]=t;
     if(t>was&&!run.title){const col=ELEMENTS[el].col;sfx('syn');for(let i=0;i<t+1;i++)ring(S.mx,S.my,12,90+i*40,0.55,i%2?COL.white:col,2,{a:1,delay:i*0.07});}}}
 
 /* ================= 정령 ================= */
@@ -115,8 +115,8 @@ function drawForest(c){const t=run.clock;c.globalCompositeOperation='lighter';
 
 /* ================= HUD · 일시정지 ================= */
 function harmHud(){let h='';for(const el in HARM){const t=harmTier(el);if(!t)continue;const E=ELEMENTS[el];h+='<span class="hm" style="--ec:'+E.col+'">'+E.name+' 조화 '+'●'.repeat(t)+'○'.repeat(3-t)+'</span>';}
-  for(const p of run.spirits){const S0=SPIRITS[p.k];h+='<span class="hm sp" style="--ec:'+S0.col+'">'+S0.name+(p.lv>=2?' II':'')+'</span>';}return h;}
+  for(const p of run.spirits){const S0=SPIRITS[p.k];h+='<span class="hm sp" style="--ec:'+S0.col+'">'+S0.name+(p.lv>=2?' II':'')+'</span>';}return h+moonHud();}
 function harmPause(){let h='';for(const el in HARM){const n=elCount(el);if(!n)continue;const E=ELEMENTS[el],t=harmTier(el);
-    h+=HARM[el].map((d,i)=>'<div class="row'+(i<t?'':' off')+'"><span>'+elDot(el)+E.name+' '+HARM_AT[i]+'개</span><b>'+d+'</b></div>').join('');}
+    h+=HARM[el].map((d,i)=>'<div class="row'+(i<t?'':' off')+'"><span>'+elDot(el)+E.name+' '+harmAt(i)+'개</span><b>'+d+'</b></div>').join('');}
   if(run.spirits.length)h+=run.spirits.map(p=>{const S0=SPIRITS[p.k];return'<div class="row"><span><i class="eld" style="--ec:'+S0.col+'"></i>'+S0.name+(p.lv>=2?' II':'')+'</span><b>'+S0.desc+(p.lv>=2?' (×1.6)':'')+'</b></div>';}).join('');
   return h?'<h3>원소 조화 HARMONY</h3>'+h:'';}

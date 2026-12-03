@@ -210,3 +210,57 @@ h2{font-size:24px;font-weight:300;letter-spacing:8px}
 .arcI.off{opacity:.38;background:rgba(10,14,22,.5)}
 .arcI.off .an{text-decoration:line-through}
 .arcMsg{min-height:18px;font-size:12px;color:#ff9aa8;margin-top:6px}
+
+/* ---- 달 묶음: 아르카나 · 카드 4장 · 태양 코어 버프 ---- */
+#maps{overflow-y:auto;justify-content:flex-start}
+#maps>h2{margin-top:auto}
+#maps>.ctr{margin-bottom:auto}
+#cRow.n4{gap:12px}
+#cRow.n4 .card{width:min(205px,22vw)}
+.chip.sun{border-color:rgba(255,210,122,.6);color:#ffd27a}
+.chip.sun .bar i{background:#ffd27a}
+#arcRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#arcRow.hide,#arcDesc.hide{display:none}
+.tarot{pointer-events:auto;cursor:pointer;position:relative;width:74px;height:118px;padding:7px 4px 6px;border:1px solid rgba(223,228,246,.45);border-radius:8px;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(circle at 50% 42%,rgba(140,120,220,.22),transparent 62%),linear-gradient(180deg,rgba(30,26,58,.96),rgba(10,12,28,.96));color:#dfe4f6;
+  transition:transform .22s cubic-bezier(.2,1.4,.4,1),box-shadow .2s,border-color .2s;animation:cin .35s both}
+.tarot::before{content:'';position:absolute;inset:3px;border:1px solid rgba(223,228,246,.16);border-radius:6px;pointer-events:none}
+.tarot:hover{transform:translateY(-5px);box-shadow:0 0 18px rgba(200,190,255,.35);border-color:rgba(232,228,255,.8)}
+.tarot.on{border-color:#ffe9a8;box-shadow:0 0 24px rgba(255,233,168,.5);transform:translateY(-7px)}
+.tarot.on::before{border-color:rgba(255,233,168,.35)}
+.tarot.lock{cursor:default;opacity:.5}
+.tarot.lock:hover{transform:none;box-shadow:none;border-color:rgba(223,228,246,.45)}
+.tarot .tn{font-size:10px;letter-spacing:2px;color:#b8b0e8}
+.tarot .ta{flex:1;display:flex;align-items:center;justify-content:center;color:#e8e4ff}
+.tarot .ta svg{width:46px;height:46px;filter:drop-shadow(0 0 5px rgba(200,190,255,.7))}
+.tarot.on .ta,.tarot.on .tm{color:#ffe9a8}
+.tarot.on .ta svg{filter:drop-shadow(0 0 7px rgba(255,233,168,.8))}
+.tarot .tm{font-size:12px;letter-spacing:1px}
+.tarot .tq{font-size:26px;color:#6f6a96}
+#arcDesc{margin-top:10px;max-width:660px;min-height:42px;text-align:center;font-size:12.5px;line-height:1.6;color:#b9c3dc}
+#arcDesc b{color:#e8e4ff;font-weight:600}
+#arcDesc i{color:#ffe9a8;font-style:normal}
+/* ---- 우주: 별자리 버프 · 성좌 트리 ---- */
+.chip.cst{border-color:rgba(255,226,168,.6);color:#ffe2a8;box-shadow:0 0 10px rgba(255,226,168,.15)}
+.chip.cst .bar i{background:linear-gradient(90deg,#b8a4ff,#ffe2a8)}
+#chPanel{width:min(680px,94vw);text-align:center}
+#chDust{color:#ffe2a8;font-size:13px;letter-spacing:1px;margin:-4px 0 6px}
+#chWrap{width:min(520px,86vw);margin:0 auto;aspect-ratio:600/580}
+#chSvg{width:100%;height:100%;overflow:visible}
+#chSvg .cl{stroke:var(--ec);stroke-width:1;opacity:.18;stroke-dasharray:2 5}
+#chSvg .cl.on{opacity:.75;stroke-dasharray:none;stroke-width:1.6;filter:drop-shadow(0 0 3px var(--ec))}
+#chSvg .cc{fill:rgba(255,226,168,.06);stroke:rgba(255,226,168,.4);stroke-width:1}
+#chSvg .ccs{fill:#ffe9c8;filter:drop-shadow(0 0 6px #ffd27a)}
+#chSvg .cn{cursor:pointer}
+#chSvg .cn .ch{fill:rgba(6,10,24,.9);stroke:var(--ec);stroke-width:1;opacity:.45;transition:opacity .2s}
+#chSvg .cn .cs{fill:var(--ec);opacity:.25;transition:opacity .2s}
+#chSvg .cn.on .ch{opacity:1;stroke-width:1.6;filter:drop-shadow(0 0 5px var(--ec))}
+#chSvg .cn.on .cs{opacity:1;fill:#fff;filter:drop-shadow(0 0 4px var(--ec))}
+#chSvg .cn.can .ch{opacity:.8;stroke-dasharray:3 3}
+#chSvg .cn.can.ok .ch{animation:chPulse 1.6s ease-in-out infinite}
+#chSvg .cn:hover .ch{opacity:1}
+#chSvg .ct{fill:var(--ec);font-size:13px;text-anchor:middle;letter-spacing:.5px;opacity:.9}
+@keyframes chPulse{0%,100%{stroke-opacity:.6}50%{stroke-opacity:1;filter:drop-shadow(0 0 6px var(--ec))}}
+#chDesc{min-height:40px;margin:6px auto 10px;max-width:560px;font-size:13px;color:#cfd8e8;line-height:1.5}
+#chDesc i{color:#9fb0c8;font-style:normal}
+.chNote{margin-top:10px;font-size:11px;color:#8090a8}

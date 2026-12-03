@@ -56,8 +56,28 @@ const CONFIG={
       miniT:3,miniMax:8,miniIv:0.5,miniR:60},
     mael:{cd:15,dur:2.6,r:150,cr:120,dmg:10,bigR:1.3,bigDur:3.6,crushTick:0.3,crushDmg:0.5,crushPer:0.04,crushMax:2,crushBoss:12,twinAt:1.5,twinMul:1.4,pull:520,
       tideSpd:170,tideDur:1,rewPer:0.2,rewMax:0.3,gateWave:0.6,gatePull:900,gateDelay:0.75,gateMul:1.2,gateR:1.35},
-    prism:{cd:12,evoCd:[0,0,0,0,4,3],width:26,dmg:7,warn:0.12,show:0.35,tilt:0.5,bounces:3,crystT:1.2,crystMul:1.25,shatterR:55,shatterDmg:2,sweepT:1.2,sweepHit:0.3,convDelay:0.35,convW:60,convDmg:18,convBounce:5,convShow:0.55,
-      burnT:3,burnTick:0.25,burnDmg:1,shardT:6,shardTick:0.45,shardDmg:2.4,shardW:10,shardSide:0.45,shardSpread:0.42}},
+    prism:{cd:12,evoCd:[0,0,0,0,4,3],width:26,dmg:6,warn:0.12,show:0.35,tilt:0.5,bounces:3,crystT:1.2,crystMul:1.25,shatterR:55,shatterDmg:2,sweepT:1.2,sweepHit:0.3,convDelay:0.35,convW:60,convDmg:15,convBounce:5,convShow:0.55,
+      burnT:3,burnTick:0.25,burnDmg:1,shardT:6,shardTick:0.45,shardDmg:2.4,shardW:10,shardSide:0.45,shardSpread:0.42},
+    /* 초승달 칼날: 사거리 range까지 outT초에 날아갔다가 커서로 돌아옴(관통, 갈 때·올 때 각 dmg) · 치명타 확률 critK배 · 궤적 · 되받기 · 반달 · 삭망 · 보름달 고리 */
+    crescent:{cd:8,range:380,outT:0.42,spread:0.36,R:19,hw:15,dmg:4,critK:2,retAcc:2800,retMax:1150,turn:6,trailT:1.5,trailTick:0.25,trailDmg:0.5,trailHw:12,
+      catchWin:0.3,catchPre:0.12,catchRefund:0.5,big:1.6,critX4:1.5,ringT:3,ringR:110,ringTick:0.2,ringDmg:1.6,splitN:4,miniDmg:3,miniR:10,miniRange:320},
+    /* 달윤슬: pool초 동안 커서를 따라 고였다가 반경 r에서 반짝임(중심 dmgC ~ 가장자리 dmgE) · 이슬 · 물수제비 · 물그림자 · 월장석 · 달의 바다 */
+    glade:{cd:11,pool:0.8,pool1:0.5,r:70,r1:1.25,dmgC:14,dmgE:6,follow:2.6,dewT:3,dewCrit:0.2,skipN:3,skipGap:0.4,skipMul:0.7,skipStep:0.45,reflT:1,reflMul:0.5,
+      stoneR:40,stoneDmg:6,stoneMax:6,seaT:5,seaR:300,seaN:24,seaDmg:4.5,seaEndR:160,seaEndDmg:30},
+    /* 월광 위성: n개가 dur초 동안 등불 주위를 돌며 iv초마다 가까운 무리에 파동(반경 r, dmg, 일반 몬스터 sleep초 멈춤) · 빛 알갱이 · 불빛을 따라 · 날개 무늬 · 달맞이 · 나방의 밤 */
+    moth:{cd:13,n:4,n4:8,dur:6,orbit:72,iv:0.6,r:80,r1:1.3,dmg:2,sleep:0.3,reach:300,grainN:5,grainHeal:3,grainLife:10,grainR:30,swarmT:2,swarmDmg:4,
+      buffT:5,buffMul:0.2,buffHeal:2,bigT:8,flapT:1,flapDmg:2.6,flapSleep:0.2,bigHeal:15},
+    /* 초신성: 누르고 있으면 charge초(I: charge1)까지 충전 → 떼면 커서에서 반경 r0→r1, 피해 d0→d1(P) 폭발. 충전 중 펄스 간격 ×slowInt
+       성운(nebT초, 이동 ×nebSlow, nebTick마다 nebDmg) · 완벽한 붕괴(최대 충전 뒤 perfWin초 안, ×perfMul, 쿨 perfRefund 환급) · 중성자별 · 감마선 폭발 · 극초신성 */
+    nova:{cd:11,charge:2.5,charge1:1.8,r0:80,r1:260,d0:6,d1:36,slowInt:1.5,nebT:5,nebR:0.85,nebSlow:0.6,nebTick:0.5,nebDmg:1,perfWin:0.3,perfMul:1.25,perfRefund:0.25,
+      nsT:4,nsR:1.15,nsPull:300,nsTick:0.3,nsDmg:1,nsHit:110,grbMul:0.6,grbW:30,hyperT:1.5,hyperMul:1,holdMax:7},
+    /* 행성 궤도: n개(I: n1)가 dur초 동안 등불 둘레 R을 돌며 닿으면 hit(P, 같은 적은 hitCd초에 한 번) · 다시 누르면(또는 끝나면) 가장 가까운 적에게 날아가 launch(P)
+       궤도 진동(oscMin↔oscMax) · 혜성 꼬리(관통, ×cometMul) · 중력 포획 · 이중 궤도(바깥 ×outerK) · 행성계(행성 vi개, 작은 달 moonN개) */
+    orbit:{cd:12,n:3,n1:5,dur:6,R:110,spin:2.1,hit:2,hitCd:0.4,pr:10,launch:4,spd:760,turn:10,life:1.4,oscMin:80,oscMax:160,oscT:2.6,cometMul:2,tailHw:11,tailTick:0.12,tailDmg:0.6,
+      capDmg:2,capCd:0.3,outerK:1.6,vi:4,moonN:2,moonR:24,moonHit:1,moonDmg:3},
+    /* 웜홀: dur초 동안 입구(커서, 반경 r)와 출구(가장 빽빽한 무리) · 입구에서 터진 펄스가 출구에서 echo배로 · 입구에 닿은 일반 몬스터는 출구로 · 출구는 tick초마다 시공 파동(tickR, tickDmg)
+       넓은 입구(×r1) · 되먹임(echo2) · 흡입(inflowR) · 시공 일그러짐(distT초, 이동 ×distSlow, 받는 피해 +distMul) · 다중 출구(exits) · 시공의 다리(bridge배) */
+    worm:{cd:14,dur:6,r:60,r1:1.4,echo:0.7,echo2:1.2,tick:0.5,tickR:85,tickDmg:5,entDmg:6,arrive:3,inflowR:140,inflow:170,distT:3,distSlow:0.7,distMul:0.2,exits:3,bridge:0.5,tpCd:1.2}},
   /* 숲 원소: 패시브 · 유물 · 저주 · 정령 구출 · 원소 조화 */
   FOREST:{stillT:1,stillMove:6,rootPulse:0.15,rootHeal:0.5,thornR:150,thornMul:4,bloomCh:0.03,bloomHeal:4,bloomLife:10,bloomMax:8,huntMul:0.2,huntStack:0.05,huntMax:5,huntT:30,
     barkDmg:0.7,barkR:1.5,seedMax:20,seedHeal:2,hatMiss:0.2,hornMul:0.8,briarDmg:1.3,briarN:50,briarCost:3,
@@ -69,6 +89,22 @@ const CONFIG={
     skyCd:0.92,skyLift:1.3,skyRays:3,skyRayDmg:3,
     wxT:75,wxWarn:3,wxW:{clear:0.3,gale:0.2,storm:0.2,fog:0.15,aurora:0.15},clearLum:1.1,galeSpd:0.25,galeSize:1.3,stormT:6,stormN:3,stormMul:3,stormElec:1.3,fogSpd:0.85,fogLum:1.2,auroraCd:0.8,auroraBeam:1.2,auroraPrism:0.5,
     seals:2,skipLum:0.3,arcMinS:4,arcMinT:10},
+  /* 달 원소: 달의 위상 · 패시브 · 시너지 · 원소 조화 · 유물 · 저주 · 달빛 교신 · 아르카나 */
+  MOON:{phaseT:25,crescCd:0.85,crescSpawn:0.9,halfCrit:0.1,fullDmg:1.25,fullCritX:1.5,fullSpd:1.2,newLum:1.3,newSpd:0.85,newAlpha:0.45,
+    wardT:12,wardR:150,wardMul:2,bellCrit:0.04,bellExtra:0.1,tideT:8,tideR:0.12,tideD:0.12,shadowT:1.5,shadowMul:[0.35,0.55],luckyCrit:0.15,tidalRate:2,tidalWave:2,
+    harmCrit:0.05,harmCritX:1.4,harmBladeCh:0.1,harmBladeDmg:3,
+    elixMax:15,elixLow:0.3,elixT:5,elixHeal:3,mirrorMul:0.5,mirrorR:240,
+    wolfT:40,wolfOn:15,wolfDmg:1.6,wolfInt:0.8,wolfOff:0.8,
+    ropeAt:[15,35],ropeLife:20,ropeR:60,ropeFill:5,sunT:40,sunMul:1.4,moonMax:10,
+    foolLum:1.4,foolTier:0.3,magCd:1.5,chariotMax:0.4,chariotSpd:700,chariotStill:1,chariotPen:0.8,hermitMul:1.3,wheelMul:0.5,wheelCurse:0.25,
+    deathCh:0.05,deathR:70,deathMul:3,deathLantern:0.8,deathKills:5000},
+  /* 별 원소: 패시브 · 시너지 · 원소 조화 · 유물 · 저주 · 중력장 · 별자리 잇기 · 성좌 트리 */
+  SPACE:{wellR:200,wellSlow:0.1,wellDmg:0.05,dilate:0.15,birthMul:[2,3,4],rayIv:1,rayN:[2,3,4],rayDmg:1,irrT:3,irrMul:0.1,stillDur:2,stillSlow:1.5,pulsarN:3,pulsarR:220,
+    harmLum:1.1,harmDur:1.25,meteorT:12,meteorR:90,meteorMul:6,
+    coreR:1.25,compassMul:1.5,recordPer:0.01,recordMax:0.4,voidDmg:1.4,
+    fieldN:[1,2],fieldR:250,fieldPull:34,fieldBend:420,fieldBoom:120,fieldMul:1.25,fieldSpd:12,
+    cstFirst:[18,30],cstGap:[40,60],cstLife:12,cstT:30,cstHit:30,dust:3,orionCrit:0.25,ursaHurt:0.6,ursaHeal:15,cygnusCd:0.7,scorpT:3,scorpDps:1,gemMul:0.6,gemDelay:0.12,
+    dustBoss:15,dustOther:5,chartCost:[10,20,35,50,80],chDeep:0.03,chForest:5,chSky:0.02,chMoon:0.015,chStar:0.03,chDur:1.15,chFuse:0.85},
   CURSE:{chance:0.12,fromLv:4,pactDmg:1.35,pactLantern:25,greedLum:1.5,frenzyInt:0.75,frenzyR:0.8,darkCrit:0.2,darkLight:0.55,predInt:0.7,predHp:1.5},
   GUARD:{lead:14,focus:9,aoeShare:1.2,floor:40,snapEvery:[4,5,3.2],snapR:95,snapDmg:10,summonEvery:6,summonN:8,heal:15,lum:60,stop:0.08},
   ENDLESS:{bossEvery:120,tier:30,hpStep:0.35,bossStep:0.6,warn:30,heal:30,pressure:0.4},

@@ -81,13 +81,13 @@ const SKILLS={
     {name:'독니',en:'VENOM',desc:'물린 적이 죽으면 독이 가까운 2마리에게 번진다 (3초 출혈).'},
     {name:'미끼 비',en:'BAIT RAIN',desc:'주변에 작은 미끼 3개가 함께 뿌려진다 (각 40% 위력).'},
     {name:'심해의 아가리',en:'ABYSS MAW',desc:'마지막 물기는 바닥에서 솟는 거대한 아가리 — 반경 220에 40P, 체력 20% 이하인 일반 몬스터는 즉시 처치.'}]},
-  prism:{el:'sky',name:'프리즘 광선',en:'PRISM BEAM',color:'#ffffff',desc:'커서를 지나는 화면 가로 전체 광선. 폭 26, 7P.',evo:[
+  prism:{el:'sky',name:'프리즘 광선',en:'PRISM BEAM',color:'#ffffff',desc:'커서를 지나는 화면 가로 전체 광선. 폭 26, 6P.',evo:[
     {name:'반사',en:'REFLECTION',desc:'광선이 비스듬히 쏘아져 화면 벽에서 3번 꺾여 튕긴다. 꺾이는 지점마다 빛이 터진다.'},
     {name:'서리 결정',en:'FROST CRYSTAL',desc:'맞은 생물은 1.2초간 서리에 얼어붙어 멈추고 받는 피해 +25%. 얼어붙은 채 죽으면 얼음 조각이 튀며 주변에 피해.'},
     {name:'회전',en:'SWEEP',desc:'반사 광선이 커서를 축으로 1.2초 동안 180° 회전하며 화면을 훑는다.'},
     {name:'연소',en:'SCORCH',desc:'광선에 맞은 생물은 3초간 불탄다 (초당 4P).'},
     {name:'프리즘 결정',en:'PRISM SHARD',desc:'시전 자리에 6초간 결정이 남아, 0.45초마다 커서 쪽으로 세 갈래 관통 광선을 쏜다.'},
-    {name:'수렴',en:'CONVERGENCE',desc:'회전이 끝나면 흩어진 빛이 커서로 모였다가, 가장 강한 적(보스 약점·밀집 지점)을 향해 거대한 백색 광선(18P, 5번 반사)을 쏜다.'}]},
+    {name:'수렴',en:'CONVERGENCE',desc:'회전이 끝나면 흩어진 빛이 커서로 모였다가, 가장 강한 적(보스 약점·밀집 지점)을 향해 거대한 백색 광선(15P, 5번 반사)을 쏜다.'}]},
   mael:{el:'star',name:'블랙홀',en:'BLACK HOLE',color:'#ff9a5a',desc:'2.6초간 생물을 빨아들이는 블랙홀. 끝날 때 10P 붕괴 폭발.',evo:[
     {name:'강착 원반',en:'ACCRETION DISK',desc:'반경 +30%, 지속 3.6초.'},
     {name:'압착',en:'CRUSH',desc:'흡입 중 0.3초마다 0.5P. 빨아들인 생물 수당 붕괴 피해 +4%(최대 +200%). 보스는 12마리로 친다.'},
@@ -259,3 +259,98 @@ CURSES.push({id:'tempest',el:'sky',name:'폭풍의 저주',en:'TEMPEST CURSE',de
 SHOP.push({id:'seal',name:'봉인 늘리기',desc:'잠수당 봉인 +1',max:3,el:'sky'});
 Object.assign(SRC_NAME,{tornado:'회오리',storm:'낙뢰 구름',static:'정전기',feather:'깃털',refract:'굴절',rush:'폭풍 질주',bird:'천둥새',weather:'날씨',skyray:'무지개 광선'});
 Object.assign(SRC_COL,{tornado:'#bfe0ff',storm:'#9fd8ff',static:'#9fd8ff',feather:'#f4f8ff',refract:'#ffd8f8',rush:'#bfe8ff',bird:'#ffe07a',weather:'#c8d8ff',skyray:'#ffd8f8'});
+/* ---- 달 원소 (달 맵이 열리면 나온다) ---- */
+Object.assign(SKILLS,{
+  crescent:{el:'moon',name:'초승달 칼날',en:'CRESCENT BLADE',color:'#e8eeff',desc:'가장 빽빽한 무리 쪽으로 초승달 칼날을 던진다 (사거리 380). 몬스터를 꿰뚫으며 날아갔다가 커서로 돌아오고, 갈 때와 올 때 각 4P. 커서를 움직이면 돌아오는 길이 휜다. 이 스킬은 치명타 확률 2배.',evo:[
+    {name:'쌍월',en:'TWIN MOONS',desc:'칼날 2개를 V자로 던진다.'},
+    {name:'달빛 궤적',en:'MOON TRAIL',desc:'칼날이 지나간 길에 1.5초 동안 달빛 자국이 남아 0.25초마다 0.5P.'},
+    {name:'되받기',en:'CATCH',desc:'돌아온 칼날이 커서에 닿는 순간(0.3초 안) 클릭하면 쿨타임 50% 환급.'},
+    {name:'반달',en:'HALF MOON',desc:'칼날 크기 +60%, 이 스킬의 치명타 피해 +50%.'},
+    {name:'삭망',en:'LUNAR CYCLE',desc:'돌아온 칼날이 반대 방향으로 한 번 더 날아갔다 온다 (2왕복).'},
+    {name:'보름달',en:'FULL MOON',desc:'날아간 칼날이 끝에서 보름달 고리로 펼쳐져 3초 동안 그 자리에서 돌며 무리를 베고, 고리가 초승달 4개로 갈라져 돌아온다.'}]},
+  glade:{el:'moon',name:'달윤슬',en:'MOONGLADE',color:'#cfe0ff',desc:'커서 자리에 달빛이 0.8초 동안 고이며 커서를 천천히 따라오다가 은빛으로 반짝인다 (반경 70). 가운데에 맞을수록 피해가 크다: 중심 14P, 가장자리 6P.',evo:[
+    {name:'잔잔한 물',en:'STILL WATER',desc:'고이는 시간 0.8 → 0.5초, 반경 +25%.'},
+    {name:'은빛 이슬',en:'SILVER DEW',desc:'반짝인 자리에 3초 동안 이슬이 맺혀, 그 위 몬스터가 받는 치명타 확률 +20%.'},
+    {name:'물수제비',en:'SKIPPING STONE',desc:'반짝임이 0.4초 간격으로 3번 이어진다 (2·3번째는 70% 피해, 매번 커서 쪽으로 옮겨 간다).'},
+    {name:'물그림자',en:'REFLECTION',desc:'맞은 몬스터의 물에 비친 그림자가 1초 뒤 한 번 더 피해를 받는다 (처음 피해의 50%, 처음이 치명타였으면 100%).'},
+    {name:'월장석',en:'MOONSTONE',desc:'처치한 자리에서 작은 윤슬이 한 번 더 반짝인다 (반경 40, 6P). 최대 6번 이어진다.'},
+    {name:'달의 바다',en:'SEA OF THE MOON',desc:'5초 동안 커서 주위 반경 300이 은빛 수면이 되어 윤슬 24개가 차례로 반짝이고 (각 4.5P), 마지막에 커서 위치에서 큰 윤슬이 반짝인다 (반경 160, 30P).'}]},
+  moth:{el:'moon',name:'월광 위성',en:'LUNAR SATELLITES',color:'#cfe0ff',desc:'고리를 두른 작은 달 위성 4개가 6초 동안 등불 주위를 돌며, 0.6초마다 가까운 무리로 내려가 월광 파동을 일으킨다: 반경 80에 2P, 일반 몬스터는 0.3초 멈춘다.',evo:[
+    {name:'넓은 궤도',en:'WIDE ORBIT',desc:'파동 반경 +30%.'},
+    {name:'빛 결정',en:'LIGHT CRYSTAL',desc:'파동을 5번 일으킬 때마다 빛 결정 1개가 떨어진다. 커서로 주우면 등불 +3.'},
+    {name:'편대 강하',en:'FORMATION',desc:'위성들이 2초마다 가장 빽빽한 무리로 함께 내려가 한꺼번에 파동을 일으킨다 (그 자리에 4P).'},
+    {name:'쌍둥이 궤도',en:'TWIN ORBIT',desc:'위성이 8개로 늘어난다 (파동 간격 절반).'},
+    {name:'공명',en:'RESONANCE',desc:'빛 결정을 주우면 5초 동안 펄스 피해 +20%, 결정 회복 +2.'},
+    {name:'인공 달',en:'ARTIFICIAL MOON',desc:'커서 위로 두 겹 고리를 두른 인공 달이 내려와 8초 동안 머문다. 1초마다 화면 전체 몬스터에게 월광 파동 2.6P (일반 몬스터는 0.2초 멈춤), 떠날 때 큰 빛 결정을 남긴다 (등불 +15).'}]}
+});
+TECHS.push(
+  {id:'ward',el:'moon',name:'월광 보호막',en:'MOONLIGHT WARD',max:3,color:'#e0e8ff',desc:'12초마다 보호막이 1겹 차오른다. 보호막은 등불이 받는 피해 1번을 막고 깨지며, 깨질 때 주변에 은빛 파동 (펄스 ×2).',v:l=>'최대 '+l+'겹'},
+  {id:'bell',el:'moon',name:'은방울',en:'SILVER BELL',max:3,color:'#f0f4ff',desc:'치명타 확률이 오른다. 치명타로 처치하면 10% 확률로 경험치 구슬이 하나 더 떨어진다.',v:l=>'치명타 확률 +'+(4*l)+'%'},
+  {id:'tides',el:'moon',name:'밀물 썰물',en:'TIDES',max:3,color:'#a8c8ff',desc:'8초 주기로 밀물(4초, 펄스 반경 증가)과 썰물(4초, 펄스 피해 증가)이 번갈아 온다. 등불 둘레의 물결 무늬로 지금 상태가 보인다.',v:l=>'각 +'+(12*l)+'%'},
+  {id:'shadow',el:'moon',name:'그림자 분신',en:'SHADOW ECHO',max:2,color:'#a898e8',desc:'스킬을 쓰면 1.5초 뒤 그림자가 같은 자리에서 같은 스킬을 한 번 더 쓴다.',v:l=>'위력 '+[35,55][l-1]+'%'}
+);
+SYNERGY.push(
+  {id:'tidal',name:'조석의 수호',en:'TIDAL GUARD',a:'ward',b:'tides',desc:'밀물 동안 보호막이 2배 빨리 차오르고, 썰물 동안 보호막이 깨지면 은빛 파동 피해 ×2'},
+  {id:'lucky',name:'행운의 그림자',en:'LUCKY SHADOW',a:'bell',b:'shadow',desc:'그림자가 쓴 스킬의 치명타 확률 +15%. 그림자 스킬에서 치명타가 터지면 그 한 방은 원래 위력(100%)'}
+);
+RELICS.push(
+  {id:'elixir',el:'moon',name:'항아의 불사약',en:"ELIXIR OF CHANG'E",desc:'최대 등불 +15. 등불이 30% 아래로 떨어지면 5초 동안 초당 등불 +3 (구역마다 한 번).',on(){const M=CONFIG.MOON;run.lanternMax+=M.elixMax;run.lantern+=M.elixMax;}},
+  {id:'cassia',el:'moon',name:'계수나무 가지',en:'CASSIA BRANCH',desc:'레벨업 카드가 1장 더 나온다.'},
+  {id:'mirror',el:'moon',name:'달의 거울',en:'MOON MIRROR',desc:'치명타가 터지면 그 피해의 50%가 가까운 다른 몬스터 1마리에게 비친다.'}
+);
+CURSES.push({id:'wolf',el:'moon',name:'늑대의 저주',en:'WEREWOLF CURSE',desc:'40초마다 15초 동안 늑대의 시간: 모든 피해 +60%, 펄스 간격 −20%. 대가: 나머지 25초 동안 모든 피해 −20% (달의 위상이 도는 맵에서는 보름달에 맞춰진다).'});
+/* 아르카나 — 잠수 전에 한 장 골라 그 잠수의 규칙을 바꾼다 (달이 열리면 4장, 나머지는 조건을 이루면) */
+const ARCANA=[
+  {id:'fool',num:'0',name:'바보',en:'THE FOOL',desc:'레벨업 카드를 고르지 않고 무작위로 바로 받는다. 대신 경험치 +40%, 스탯 카드가 한 단계 높은 등급으로 나올 확률 +30%.'},
+  {id:'magician',num:'I',name:'마법사',en:'THE MAGICIAN',desc:'스킬을 쓸 때마다 다른 스킬의 쿨타임 −1.5초.'},
+  {id:'chariot',num:'VII',name:'전차',en:'THE CHARIOT',desc:'커서를 빠르게 움직일수록 모든 피해가 오른다 (최대 +40%). 1초 넘게 멈춰 있으면 −20%.'},
+  {id:'moon',num:'XVIII',name:'달',en:'THE MOON',desc:'달의 위상이 모든 맵에서 돌아간다.'},
+  {id:'hermit',num:'IX',name:'은둔자',en:'THE HERMIT',desc:'레벨업 카드에 스킬 강화가 나오지 않는다 (보물상자로만). 대신 패시브 피해 +30%, 스탯 카드 효과 +30%.',cond:'한 잠수에서 패시브 6종을 최대 레벨로'},
+  {id:'wheel',num:'X',name:'운명의 수레바퀴',short:'수레바퀴',en:'WHEEL OF FORTUNE',desc:'보물상자가 2배 자주 나오지만, 열 때마다 4분의 1 확률로 저주가 함께 붙는다.',cond:'저주 3개를 가진 채 맵 클리어'},
+  {id:'death',num:'XIII',name:'죽음',en:'DEATH',desc:'처치할 때 5% 확률로 그림자 폭발 (반경 70, 펄스 ×3). 폭발끼리 이어질 수 있다. 대신 최대 등불 −20%.',cond:'한 잠수에서 5,000마리 처치'},
+  {id:'world',num:'XXI',name:'세계',en:'THE WORLD',desc:'원소 조화 단계가 하나씩 낮아진다 (2·4·6개 → 1·3·5개).',cond:'다섯 원소 보너스를 각각 한 번씩 6개 단계로 켜기'}
+];
+Object.assign(SRC_NAME,{crescent:'초승달 칼날',glade:'달윤슬',moth:'월광 위성',ward:'월광 보호막',shadow:'그림자 분신',mirror:'달의 거울',death:'죽음',moonblade:'초승달 조각'});
+Object.assign(SRC_COL,{crescent:'#e8eeff',glade:'#cfe0ff',moth:'#c8f5d8',ward:'#e0e8ff',shadow:'#a898e8',mirror:'#dfe4f6',death:'#8a7ac8',moonblade:'#f0f4ff'});
+/* ---- 별 원소 (우주 맵이 열리면 나온다) ---- */
+Object.assign(SKILLS,{
+  nova:{el:'star',name:'초신성',en:'SUPERNOVA',color:'#ffd27a',desc:'스킬 키를 누르고 있으면 커서 위에서 별이 부풀고(최대 2.5초), 떼면 폭발한다: 반경 80 → 260, 피해 6P → 36P (모은 만큼). 짧게 눌러도 작은 폭발이 나간다. 모으는 동안 펄스 간격 +50%.',evo:[
+    {name:'적색 거성',en:'RED GIANT',desc:'최대 충전 시간 2.5 → 1.8초 (위력 같음).'},
+    {name:'성운',en:'NEBULA',desc:'폭발 자리에 5초 동안 성운이 남는다. 안의 몬스터는 40% 느려지고 0.5초마다 1P.'},
+    {name:'완벽한 붕괴',en:'PERFECT COLLAPSE',desc:'최대 충전 직후 0.3초 안에 떼면 완벽한 붕괴: 피해 ×1.25, 쿨타임 25% 환급. 바깥 고리가 안쪽 고리에 겹치는 순간이 신호다.'},
+    {name:'중성자별',en:'NEUTRON STAR',desc:'폭발 뒤 그 자리에 4초 동안 중성자별이 남아 주변 일반 몬스터를 끌어당기며 0.3초마다 1P.'},
+    {name:'감마선 폭발',en:'GAMMA-RAY BURST',desc:'폭발 순간 위아래로 화면을 가로지르는 빛줄기 2개 (각 폭발 피해의 60%).'},
+    {name:'극초신성',en:'HYPERNOVA',desc:'최대 충전 뒤에도 1.5초 더 누르고 있으면 극초신성: 화면 전체가 최대 폭발 피해를 받고, 남은 자리에 블랙홀이 태어난다.'}]},
+  orbit:{el:'star',name:'행성 궤도',en:'PLANET ORBIT',color:'#ffc27a',desc:'작은 행성 3개가 6초 동안 등불 둘레(반경 110)를 돌며 닿는 적에게 2P (같은 적은 0.4초에 한 번). 지속 중에 키를 다시 누르면(또는 시간이 다 되면) 행성이 가장 가까운 적에게 날아가 4P로 부딪힌다.',evo:[
+    {name:'고리',en:'RINGS',desc:'행성 +2개.'},
+    {name:'궤도 진동',en:'OSCILLATION',desc:'공전 반경이 숨 쉬듯 80 ↔ 160으로 바뀐다.'},
+    {name:'혜성 꼬리',en:'COMET TAIL',desc:'날려 보낸 행성이 꼬리를 남기며 몬스터를 꿰뚫고, 충돌 피해 ×2. 꼬리에 닿은 적도 피해를 받는다.'},
+    {name:'중력 포획',en:'CAPTURE',desc:'행성마다 닿은 일반 몬스터 1마리를 붙잡아 함께 돌린다. 붙잡힌 몬스터가 다른 몬스터와 부딪히면 둘 다 2P.'},
+    {name:'이중 궤도',en:'DOUBLE ORBIT',desc:'바깥쪽에 두 번째 궤도가 생겨 반대 방향으로 돈다 (행성 수 그대로 하나 더).'},
+    {name:'행성계',en:'PLANETARY SYSTEM',desc:'작은 달 2개씩을 거느린 큰 행성 4개가 된다 (달도 닿으면 1P). 날려 보내면 행성이 터지며 작은 달들이 사방으로 흩어져 다시 날아간다 (각 3P).'}]},
+  worm:{el:'star',name:'웜홀',en:'WORMHOLE',color:'#b8a4ff',desc:'6초 동안 커서 자리에 입구(반경 60), 가장 빽빽한 무리 위에 출구가 열린다. 입구 안에서 터진 클릭 펄스가 출구에서도 70% 위력으로 터지고, 입구에 닿은 일반 몬스터는 출구로 옮겨진다 (도착 3P). 0.5초마다 입구 가장자리가 찢기며 6P, 출구는 시공 파동을 내뿜는다 (반경 85, 5P). 보스가 있으면 출구 하나는 보스 위에 열린다.',evo:[
+    {name:'넓은 입구',en:'WIDE MOUTH',desc:'입구·출구 반경 +40%.'},
+    {name:'되먹임',en:'FEEDBACK',desc:'출구 펄스 위력 70 → 120%.'},
+    {name:'흡입',en:'INFLOW',desc:'입구가 반경 140 안의 일반 몬스터를 천천히 빨아들인다.'},
+    {name:'시공 일그러짐',en:'DISTORTION',desc:'웜홀을 지나거나 출구 파동에 맞은 몬스터는 3초 동안 30% 느려지고 받는 피해 +20%.'},
+    {name:'다중 출구',en:'MULTI-EXIT',desc:'출구가 3개 (빽빽한 무리 상위 3곳). 펄스와 파동이 세 곳에서 함께 터진다.'},
+    {name:'시공의 다리',en:'SPACETIME BRIDGE',desc:'웜홀이 열려 있는 동안 내가 쓰는 다른 스킬도 가장 큰 출구에서 50% 위력으로 한 번 더 발동한다.'}]}
+});
+TECHS.push(
+  {id:'well',el:'star',name:'중력 우물',en:'GRAVITY WELL',max:3,color:'#ffd88a',desc:'등불 주위 반경 200 안의 일반 몬스터가 느려지고(가까울수록 더), 그 안의 몬스터에게 주는 피해가 오른다.',v:l=>'이동 −'+(10*l)+'% · 피해 +'+(5*l)+'%'},
+  {id:'dilate',el:'star',name:'시간 지연',en:'TIME DILATION',max:3,color:'#e8d8ff',desc:'남아 있는 스킬(구름·회오리·씨앗·위성·성운·블랙홀 등)의 지속 시간이 늘어난다.',v:l=>'지속 +'+(15*l)+'%'},
+  {id:'birth',el:'star',name:'별의 탄생',en:'STARBIRTH',max:3,color:'#fff0c0',desc:'레벨업할 때 등불에서 새 별이 태어나며 화면 전체 몬스터에게 별빛 섬광.',v:l=>'펄스 ×'+(l+1)},
+  {id:'rays',el:'star',name:'우주 방사선',en:'COSMIC RAYS',max:3,color:'#ffe6a0',desc:'1초마다 화면의 무작위 몬스터가 우주선을 맞아 1P와 3초 피폭 — 피폭된 몬스터는 받는 피해 +10%.',v:l=>(l+1)+'마리'}
+);
+SYNERGY.push(
+  {id:'still',name:'정지된 별',en:'STILL STAR',a:'well',b:'dilate',desc:'중력 우물 안에서는 내 설치물·소환물이 2배 오래 남고, 우물의 감속이 ×1.5'},
+  {id:'pulsar',name:'펄서',en:'PULSAR',a:'birth',b:'rays',desc:'별빛 섬광에 맞은 몬스터가 모두 피폭되고, 피폭된 몬스터가 죽으면 가까운 3마리에게 피폭이 옮는다'}
+);
+RELICS.push(
+  {id:'meteor',el:'star',name:'운석 핵',en:'METEORITE CORE',desc:'모든 폭발·범위 공격의 반경 +25% (클릭 펄스 제외).'},
+  {id:'compass',el:'star',name:'공허 나침반',en:'VOID COMPASS',desc:'보물상자·정령·교신·별자리 같은 이벤트가 나타나면 등불 곁의 작은 별이 방향을 가리키고, 이벤트에서 얻는 경험치·버프 지속 +50%.'},
+  {id:'record',el:'star',name:'황금 레코드',en:'GOLDEN RECORD',desc:'레벨업할 때마다 이번 잠수 동안 모든 피해 +1% (최대 +40%).'}
+);
+CURSES.push({id:'void',el:'star',name:'공허의 저주',en:'VOID CURSE',desc:'모든 피해 +40%. 대가: 레벨업 카드가 1장 줄어든다.'});
+Object.assign(SRC_NAME,{nova:'초신성',orbit:'행성 궤도',worm:'웜홀',well:'중력 우물',birth:'별의 탄생',rays:'우주 방사선',meteor:'유성',cst:'별자리'});
+Object.assign(SRC_COL,{nova:'#ffd27a',orbit:'#ffc27a',worm:'#b8a4ff',well:'#ffd88a',birth:'#fff0c0',rays:'#ffe6a0',meteor:'#ffcf5e',cst:'#ffe9a8'});

@@ -53,7 +53,7 @@ function updBoss(dt){const b=run.boss;if(!b)return;const B=CONFIG.BOSS;b.t+=dt;i
   if(b.t-B.rise>=B.enrageAt){if(!b.enr){b.enr=true;banner('격노 ENRAGE','등불이 타들어 간다',2);sfx('roar');}
     if(!run.ended&&run.dying<0){run.lantern-=CONFIG.LANTERN.enrage*dt*(run.relics.ward?CONFIG.RELIC.ward:1);checkLantern();}}
 }
-function bossDie(){const b=run.boss,B=CONFIG.BOSS;b.dead=true;b.hp=0;run.bossKills++;
+function bossDie(){const b=run.boss,B=CONFIG.BOSS;b.dead=true;b.hp=0;run.bossKills++;spaceBossDie();
   for(let i=0;i<run.bites.length;i++)run.bites[i].dead=true;for(let i=0;i<run.waves.length;i++)run.waves[i].dead=true;shake(1);flash(CONFIG.FLASH.boss,CONFIG.FLASH.boss);sfx('roar');
   if(run.endless){const En=CONFIG.ENDLESS;run.hitstop=B.stop;run.nextBoss=run.time+En.bossEvery;run.lantern=Math.min(run.lanternMax,run.lantern+En.heal);sfx('win');
     for(let i=0;i<6;i++)ring(b.x,b.y,40,Math.max(W,H)*0.6,0.9,i%2?COL.pale:COL.white,2.5,{a:1,delay:i*0.1});rewardMotes(b.x,b.y,need(run.level)*1.5,COL.pale);

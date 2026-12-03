@@ -196,7 +196,7 @@ function arcOff(key){if(!elOpen('sky')||!meta.arc)return false;const i=key.index
 function cardOff(key){return!!(run.sealed[key]||arcOff(key));}
 function canSeal(){const k=S.cardKind;return elOpen('sky')&&(k==='level'||k==='prism'||k==='evolve')&&run.seals>0;}
 function sealable(o){return o&&o.key&&o.cls.indexOf('evo')<0&&o.tag.indexOf('진화')!==0;}
-function cardFoot(){const k=S.cardKind;if(!elOpen('sky'))return(k==='level'||k==='prism')?'[R] 리롤 — 남은 횟수 '+run.rerolls:'';
+function cardFoot(){const k=S.cardKind;if(k==='rope')return'';if(!elOpen('sky'))return(k==='level'||k==='prism')?'[R] 리롤 — 남은 횟수 '+run.rerolls:'';
   const rr=(k==='level'||k==='prism'),b=(on,a,txt,key,cls)=>'<button class="btn sm cf ui'+(on?'':' off')+(cls||'')+'" data-a="card:'+a+'">'+txt+' <kbd>'+key+'</kbd></button>';
   return b(canSeal(),'seal',S.sealMode?'봉인할 카드 고르기':'봉인 '+run.seals,'B',S.sealMode?' on':'')+b(rr&&run.rerolls>0,'reroll','다시 뽑기 '+run.rerolls,'N')+b(k==='level','skip','건너뛰기','X');}
 function cardAct(a){const k=a.slice(5);if(k==='seal')toggleSeal();else if(k==='reroll')rerollCards();else if(k==='skip')skipCard();}

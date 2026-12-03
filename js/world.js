@@ -78,7 +78,7 @@ function updCreatures(dt){const cs=run.creatures,n=cs.length,m=44;let normal=0,i
     if(c.cross&&(c.x<-90||c.x>W+90||c.y<-90||c.y>H+90)&&c.age>2){c.dead=true;continue;}
     if(c.dr||c.type==='jelly'||c.type==='phantom')trailFx(c);
     if(c.slow>0){c.slow-=dt;sm*=CONFIG.SKILL.flare.zoneSlow;wx*=0.4;wy*=0.4;}
-    if(sm>0)sm*=skyMobSpd(c);
+    if(sm>0)sm*=skyMobSpd(c)*moonMobSpd(c)*spaceMobSpd(c);
     if(c.shock>0){c.shock-=dt;if(Math.random()<0.05*S.pmul)part(c.x+rnd(-c.r,c.r),c.y+rnd(-c.r,c.r),rnd(-40,40),rnd(-40,40),0.15,COL.elec,1.5,4,0);}
     if(!c.noEdge){let ax=0,ay=0;if(c.x<m)ax=1;else if(c.x>W-m)ax=-1;if(c.y<m)ay=1;else if(c.y>H-m)ay=-1;
       if(ax||ay){c.vx+=ax*c.spd*2.5*dt;c.vy+=ay*c.spd*2.5*dt;const l=Math.hypot(c.vx,c.vy)||1;c.vx=c.vx/l*c.spd;c.vy=c.vy/l*c.spd;c.ang=Math.atan2(c.vy,c.vx);}}
@@ -88,6 +88,7 @@ function updCreatures(dt){const cs=run.creatures,n=cs.length,m=44;let normal=0,i
     if(c.burn>0&&!c.dead){const P=CONFIG.SKILL.prism;c.burn-=dt;c.burnT-=dt;if(Math.random()<0.12*S.pmul)part(c.x+rnd(-c.r,c.r),c.y,rnd(-15,15),rnd(-70,-30),0.4,pick(['#ffb86b','#ffe9a8']),1.8,2,0);if(c.burnT<=0){c.burnT+=P.burnTick;damage(c,skillDmg(P.burnDmg),'burn',null);}}
     if(c.bleed>0&&!c.dead){c.bleed-=dt;c.bleedT-=dt;if(Math.random()<0.1*S.pmul)part(c.x+rnd(-c.r,c.r)*0.6,c.y+c.r*0.3,rnd(-8,8),rnd(20,50),0.45,c.venom>0?'#c86bff':'#ff6b8a',1.6,1,60);if(c.bleedT<=0){c.bleedT+=0.5;damage(c,skillDmg(CONFIG.SKILL.lure.bleedDps*0.5),'burn',null);}}
     if((c.wb>0||c.beg>0)&&!c.dead)forestMobTick(c,dt);
+    if(c.psnU>run.clock&&!c.dead)spaceMobTick(c,dt);
   }
   run.normalCount=normal;run.markN=mkN;run.infected=inf;run.anglers=ang;
   const sc=run.schools;for(let i=0;i<sc.length;i++){const L=sc[i];L.x+=L.vx*dt;L.y+=Math.sin(run.clock*0.8+L.ph)*18*dt;if(L.x<-420||L.x>W+420)L.done=true;}
@@ -107,11 +108,13 @@ function damage(c,amt,src,e){
   if(run.relics.eye&&(tgt.isBoss||tgt.sp===1||tgt.sp===2))amt*=CONFIG.RELIC.eyeMul;
   if(tgt.cryst>0)amt*=CONFIG.SKILL.prism.crystMul;
   if(tgt.snr>0)amt*=1+CONFIG.SKILL.sonar.markMul;
-  amt*=forestDmg(c,tgt);amt*=skyDmg(c,tgt);
+  amt*=forestDmg(c,tgt);amt*=skyDmg(c,tgt);amt*=moonPassive(src);amt*=spaceDmg(c,tgt);
+  if(run.shK!==1){if(run.syn.lucky&&(e&&e.crit||!(e&&e.mc)&&Math.random()<critCh()+CONFIG.MOON.luckyCrit)){if(!(e&&e.crit)){amt*=critMul();e=Object.assign({},e,{crit:true});}}else amt*=run.shK;}
   if(tgt.cap)amt=Math.min(amt,tgt.maxHp*tgt.cap);
-  const real=Math.min(amt,tgt.hp);tgt.hp-=amt;tgt.flash=0.06;tgt.pop=0.12;logDmg(src,real);
+  const real=Math.min(amt,tgt.hp);tgt.hp-=amt;tgt.flash=0.06;tgt.pop=0.12;logDmg(run.shK!==1?'shadow':src,real);
   if(e&&e.x!==undefined&&!e.click&&e.src!=='after'&&e.src!=='relic'&&!tgt.isBoss&&!c.sp){const dx=c.x-e.x,dy=c.y-e.y,l=Math.hypot(dx,dy)||1;c.ix+=dx/l*CONFIG.PULSE.knock;c.iy+=dy/l*CONFIG.PULSE.knock;}
   if(!((src==='spore'||src==='beacon'||src==='burn')&&run.nums.length>70))dmgNum(c.x,c.y-c.r-2,amt,e&&e.crit,weak);
+  if(e&&e.crit)moonCrit(c,tgt,amt,src);
   if(!(tgt.hp>0)){if(tgt.isBoss)bossDie();else kill(tgt,src,e);return true;}
   return false;
 }
@@ -141,10 +144,10 @@ function kill(c,src,e){
   if(src==='click'&&run.capB>=CONFIG.SKILL.current.capPer){const cs=run.skills.find(s=>s.id==='current'&&s.evo>=5);if(cs&&cs.cd>0){cs.cd=Math.max(0,cs.cd-CONFIG.SKILL.current.capPer);run.capB-=CONFIG.SKILL.current.capPer;}}
   const sk=tl('spark');if(sk&&(src==='click'||src==='skill')&&Math.random()<T.spark[sk-1])spawnSpark(c.x,c.y);
   if(c.sp===1)devourerKilled(c);else if(c.sp===2)prismKilled(c);else if(c.sp===3)clamKilled(c);else if(c.sp===4)guardianKilled(c);
-  forestKill(c,src);skyKill(c,src);
+  forestKill(c,src);skyKill(c,src);moonKill(c,src,e);spaceKill(c,src);
 }
-function aoe(x,y,r,dmg,src,o){const e=o||{};e.x=x;e.y=y;e.r=r;e.dmg=dmg;e.src=src;run.aoeQ.push(e);}
-function procAoe(){const q=run.aoeQ,n=Math.min(q.length,CONFIG.AOE_PER_FRAME);if(!n)return;for(let i=0;i<n;i++)doAoe(q[i]);q.splice(0,n);}
+function aoe(x,y,r,dmg,src,o){const e=o||{};r=spaceAoeR(r,src);dmg*=spaceAoeMul(x,y,src);e.x=x;e.y=y;e.r=r;e.dmg=dmg;e.src=src;if(run.shK!==1)e.sh=run.shK;run.aoeQ.push(e);}
+function procAoe(){const q=run.aoeQ,n=Math.min(q.length,CONFIG.AOE_PER_FRAME);if(!n)return;for(let i=0;i<n;i++){const e=q[i];if(e.sh)shCtx(e.sh,()=>doAoe(e));else doAoe(e);}q.splice(0,n);}
 function doAoe(e){let kills=0;const lens=e.click&&tl('lens')>0,spore=e.click&&tl('spore')>0;
   inCircle(e.x,e.y,e.r,(c)=>{
     if(e.chain){if(c.chain===e.chain)return;c.chain=e.chain;}
@@ -152,7 +155,7 @@ function doAoe(e){let kills=0;const lens=e.click&&tl('lens')>0,spore=e.click&&tl
     if(lens){if(run.clock-c.lensAt>T.lensT)c.lensN=0;d*=1+T.lensAdd*c.lensN;c.lensN=Math.min(T.lensMax,c.lensN+1);c.lensAt=run.clock;}
     if(spore)infect(c);
     if(e.click&&!e.crit&&c.snr>0&&run.snrEvo>=2&&Math.random()<CONFIG.SKILL.sonar.critAdd){d*=critMul();if(Math.random()<0.5*S.pmul)sparks(c.x,c.y,'#7dffd8',3,180,0.25,1.2);}
-    if(e.click)skyClickHit(c);
+    if(e.click){skyClickHit(c);spaceClickHit(c);}
     if(damage(c,d,e.src,e))kills++;
   });
   if(bossUp()){const h=bossHit(e.x,e.y,e.r),b=run.boss;if(h&&!(e.chain&&b.chain===e.chain)){if(e.chain)b.chain=e.chain;damage(h===2?b.lure:b,e.src==='chain'?e.dmg*CONFIG.BOSS.chainMul:e.dmg,e.src,{crit:e.crit});}}
@@ -165,10 +168,10 @@ function spreadSpore(c){const near=[];inCircle(c.x,c.y,T.sporeR,(o,dx,dy)=>{if(o
   for(let i=0;i<Math.min(2,near.length);i++){const o=near[i].o;infect(o);run.rays.push({w:1.2+0.6*sl,x1:c.x,y1:c.y,x2:o.x,y2:o.y,t:0.22,max:0.22,col:COL.green,dead:false});}}
 
 /* ============ 10. 펄스 / 빛 알갱이 / 레벨업 ============ */
-function firePulse(x,y,mul,after){const RL=CONFIG.RELIC,P=calcP(),crit=!after&&Math.random()<critCh();let r=pulseR(),d=P*(crit?critMul():1)*(mul||1)*forestPulseMul();
+function firePulse(x,y,mul,after){const RL=CONFIG.RELIC,P=calcP(),crit=!after&&Math.random()<critCh();let r=pulseR(),d=P*(crit?critMul():1)*(mul||1)*forestPulseMul()*moonPulseMul();
   if(!after&&run.snrEvo>=5)d*=1+Math.min(CONFIG.SKILL.sonar.mapMax,CONFIG.SKILL.sonar.mapPer*run.markN);
   const oc=!after&&!run.title&&run.relics.over&&(++run.pulseN%RL.overN===0);if(oc){r*=RL.overR;d*=RL.overDmg;}const vr=r*(crit?1.4:1);
-  if(after){const al=tl('after');ring(x,y,r*0.35,r,0.32,COL.pale,1.5+0.5*al,{dash:[4,5],a:0.9});dg(COL.pale,x,y,r*0.9,0.25+0.1*al);if(al>=2)burst(x,y,COL.pale,2+2*al,r*3,0.3,1.6);aoe(x,y,r,d,'after',null);return;}
+  if(after){const al=tl('after');ring(x,y,r*0.35,r,0.32,COL.pale,1.5+0.5*al,{dash:[4,5],a:0.9});dg(COL.pale,x,y,r*0.9,0.25+0.1*al);if(al>=2)burst(x,y,COL.pale,2+2*al,r*3,0.3,1.6);aoe(x,y,r,d,'after',null);spacePulse(x,y,r,d,false,true);return;}
   run.lastPulse=run.clock;run.pulseAnim=1;sfx(crit?'crit':'pulse');
   if(oc){ring(x,y,r*0.3,r*1.12,0.35,COL.elec,3,{a:1});shake(0.12);}
   if(run.relics.twin&&!run.title){const tx=W-x,ty=H-y;ring(tx,ty,r*0.2,r,0.22,'#c9b8ff',1.5,{a:0.8});aoe(tx,ty,r,d*RL.twinMul,'relic',null);}
@@ -176,9 +179,11 @@ function firePulse(x,y,mul,after){const RL=CONFIG.RELIC,P=calcP(),crit=!after&&M
   ring(x,y,r*0.2,vr,0.22,COL.pale,2+2*j,{a:1});ring(x,y,r*0.1,vr*0.92,0.36,COL.gold,5+3*j,{a:0.2+0.1*j});
   if(j>0.35)ring(x,y,r*0.5,vr*(1.15+0.25*j),0.3,COL.white,1,{a:0.5*j});if(crit)shake(0.04+0.1*j);
   if(crit){ring(x,y,r*0.3,vr*1.14,0.28,'#fff3c4',1.5,{a:0.9});sparks(x,y,'#ffe9a8',6,r*7,0.3,1.4);}
+  if(!run.title)moonPulseFx(x,y,r);
   const tw=tl('tow');
   aoe(x,y,r,d,'click',{click:true,crit:crit,scatter:!tw,pull:tw?T.towF:0,pullR:tw?r*T.tow[tw-1]:0});
   if(tw)ring(x,y,r*T.tow[tw-1],r*0.4,0.3,COL.violet,1.5,{a:0.6});
+  spacePulse(x,y,r,d,crit,false);
   const al=tl('after');if(al&&!run.title)schedule(T.afterDelay,()=>firePulse(x,y,T.after[al-1],true));
 }
 function spawnMote(x,y,val,color,vis){const C=CONFIG.CAP;
@@ -198,11 +203,11 @@ function updMotes(dt){const ms=run.motes,lx=S.mx,ly=S.my;
 function absorb(m){run.absorbPulse=1;run.noteT=1.2;sfx('mote',run.noteIdx);run.noteIdx=run.noteIdx>=14?10:run.noteIdx+1;gainLumens(m.val);}
 function gainLumens(v){if(run.title||run.ended||run.dying>=0||!(v>0))return;run.lumens=fin(run.lumens+v);let guard=0;
   while(run.lumens>=need(run.level)&&guard++<20){run.lumens-=need(run.level);run.level++;run.lastLevelAt=run.time;
-    if(!run.curses.greed)run.lantern=Math.min(run.lanternMax,run.lantern+CONFIG.LANTERN.levelHeal+(run.relics.heart?CONFIG.RELIC.heartHeal:0)+(run.relics.wseed?CONFIG.FOREST.seedHeal:0));run.lumFlash=0.25;
+    if(!run.curses.greed)run.lantern=Math.min(run.lanternMax,run.lantern+CONFIG.LANTERN.levelHeal+(run.relics.heart?CONFIG.RELIC.heartHeal:0)+(run.relics.wseed?CONFIG.FOREST.seedHeal:0));run.lumFlash=0.25;spaceLevel();
     ring(S.mx,S.my,10,180,0.5,COL.gold,2.5,{a:1});ring(S.mx,S.my,6,110,0.4,COL.white,1.5,{a:0.8,delay:0.06});burst(S.mx,S.my,COL.gold,16,240,0.55,2.2);sfx('level');
     queueCard('level');}}
 function queueCard(kind){if(run.ended||run.dying>=0)return;run.cardQ.push(kind);if(run.cardDelay<0)run.cardDelay=CONFIG.LEVEL.slow;}
-function hurt(n){if(run.title||run.ended||run.dying>=0)return;n=forestHurt(n);if(n>0)n=skyHurt(n);if(!(n>0))return;if(run.relics.ward)n*=CONFIG.RELIC.ward;run.lantern-=n;run.hurtFx=1;shake(0.45);sfx('hurt');checkLantern();}
+function hurt(n){if(run.title||run.ended||run.dying>=0)return;n=forestHurt(n);if(n>0)n=skyHurt(n);if(n>0)n=moonHurt(n);if(n>0)n=spaceHurt(n);if(!(n>0))return;if(run.relics.ward)n*=CONFIG.RELIC.ward;run.lantern-=n;run.hurtFx=1;shake(0.45);sfx('hurt');checkLantern();}
 function checkLantern(){if(run.lantern>0)return;const L=CONFIG.LANTERN;
   if(tl('ember')&&!run.emberUsed){run.emberUsed=true;run.lantern=run.lanternMax*L.ember;flash(0.3);shake(0.6);sfx('chord');
     ring(S.mx,S.my,20,Math.max(W,H),0.6,COL.gold,2.5,{a:1});ring(S.mx,S.my,10,Math.max(W,H)*0.7,0.6,COL.pale,1.5,{a:0.8,delay:0.08});
@@ -226,7 +231,7 @@ function entrance(x,y,col,o){o=o||{};const R=o.r||60,rb=!!o.rainbow;run.pillars.
     if(o.bubbles)for(let k=0;k<14;k++)part(x+rnd(-R,R),y+rnd(-R*0.4,R*0.4),rnd(-10,10),rnd(-120,-50),rnd(0.8,1.4),COL.white,rnd(2,3.5),0.6,0);
     if(o.coins)for(let k=0;k<16;k++){const a=-Math.PI/2+rnd(-1.1,1.1),sp=rnd(160,300);part(x,y,Math.cos(a)*sp,Math.sin(a)*sp,rnd(0.6,1),pick([COL.gold,'#fff3c4',col]),rnd(2,3.2),1.2,380);}
     shake(o.shake||0.12);});}
-function rewardMotes(x,y,total,col){const n=8;for(let i=0;i<n;i++)spawnMote(x+rnd(-14,14),y+rnd(-14,14),total/n,col,true);}
+function rewardMotes(x,y,total,col){total*=spaceEvMul();const n=8;for(let i=0;i<n;i++)spawnMote(x+rnd(-14,14),y+rnd(-14,14),total/n,col,true);}
 function devourerKilled(c){const D=CONFIG.DEVOURER;run.hitstop=Math.max(run.hitstop,D.stop);shake(CONFIG.SHAKE.devourer);flash(0.2);sfx('chord');
   ring(c.x,c.y,c.r,220,0.6,COL.white,2.5,{a:1});ring(c.x,c.y,c.r,150,0.5,COL.gold,2,{a:0.9,delay:0.06});burst(c.x,c.y,COL.pale,40,260,0.7,2.5);
   rewardMotes(c.x,c.y,Z().lum*D.lum*lumMul(),COL.pale);if(run.relics.eye)run.lantern=Math.min(run.lanternMax,run.lantern+CONFIG.RELIC.eyeHeal);
@@ -251,7 +256,7 @@ function clamKilled(c){const id=pick(BUFFS),Cl=CONFIG.CLAM;sfx('buff');ring(c.x,
   banner(BUFF_TXT[id][0],BUFF_TXT[id][1],1.6);
   if(id==='purge'){run.lantern=Math.min(run.lanternMax,run.lantern+Cl.purgeHeal);ring(S.mx,S.my,20,Math.max(W,H)*0.8,0.6,COL.pale,2,{a:0.8});
     const d=Cl.purgeDmg*calcP(),cs=run.creatures,n=cs.length;for(let i=0;i<n;i++){const o=cs[i];if(!o.dead&&!o.sp&&onScreen(o))damage(o,d,'purge',null);}}
-  else{run.buffs[id]=Cl.buff*(run.relics.gill?CONFIG.RELIC.gillBuff:1);run.buffMax[id]=run.buffs[id];}}
+  else{run.buffs[id]=Cl.buff*(run.relics.gill?CONFIG.RELIC.gillBuff:1)*spaceEvMul();run.buffMax[id]=run.buffs[id];}}
 function spawnSchool(){const Sc=CONFIG.SCHOOL,z=Z(),dir=Math.random()<0.5?1:-1;const L={x:dir>0?-280:W+280,y:rnd(H*0.25,H*0.75),vx:dir*Sc.speed,ph:rnd(TAU),done:false};run.schools.push(L);
   for(let i=0;i<Sc.count;i++){const ox=rnd(-240,240),oy=rnd(-70,70)*(1-Math.abs(ox)/400);mk('plankton',L.x+ox,L.y+oy,{ev:true,lead:L,ox:ox,oy:oy,noEdge:true,lum:z.lum*Sc.lum});}
 }
@@ -276,13 +281,13 @@ function timeline(dt){if(run.ended)return;const t=run.time,B=CONFIG.BOSS,E=CONFI
   if(CONFIG.WAVES.on){const w=wave();if(w!==run.wCur){const first=!run.wCur;run.wCur=w;if(!first&&w.swarm&&!run.boss)spawnSwarm(w.swarm);}}
   if(t>=ev.clam){ev.clam=t+rnd(E.clam[1],E.clam[2]);spawnClam();}
   if(!run.boss){
-    if(t>=ev.dev){ev.dev=t+(run.skills.length<2?CONFIG.DEVOURER.early:rnd(E.dev[1],E.dev[2]))*(run.curses.pred?CONFIG.CURSE.predInt:1)*(run.relics.horn?CONFIG.FOREST.hornMul:1);spawnDevourer();}
+    if(t>=ev.dev){ev.dev=t+(run.skills.length<2?CONFIG.DEVOURER.early:rnd(E.dev[1],E.dev[2]))*(run.curses.pred?CONFIG.CURSE.predInt:1)*(run.relics.horn?CONFIG.FOREST.hornMul:1)*moonChestMul();spawnDevourer();}
     if(t>=ev.prism){ev.prism=t+rnd(E.prism[2],E.prism[3])*(run.relics.horn?CONFIG.FOREST.hornMul:1)*skyPrismMul();spawnPrism();}
-    forestTimeline(t);
+    forestTimeline(t);moonTimeline(t);cstTimeline(t);
     if(t>=ev.group){ev.group=t+rnd(E.group[1],E.group[2]);if(run.groupAlt++%2===0)spawnSchool();else spawnGold();}
     run.paceCd-=dt;if(t-run.lastLevelAt>CONFIG.PACE.idle&&run.paceCd<=0){run.paceCd=CONFIG.PACE.cd;spawnPace();}
     if(t>=(run.endless?run.nextBoss:B.time))spawnBoss();
   }
 }
-function spawnFill(){if(run.ended)return;const Sp=CONFIG.SPAWN;let target=run.title?Sp.title:CONFIG.WAVES.on?Math.min(Sp.max,wave().n):Math.min(Sp.max,Sp.base+Sp.perZone*run.zone+Sp.perSec*run.time);if(run.boss)target*=Sp.bossMul;
+function spawnFill(){if(run.ended)return;const Sp=CONFIG.SPAWN;let target=run.title?Sp.title:CONFIG.WAVES.on?Math.min(Sp.max,wave().n):Math.min(Sp.max,Sp.base+Sp.perZone*run.zone+Sp.perSec*run.time);if(run.boss)target*=Sp.bossMul;target*=moonSpawn();
   let n=Math.min(Sp.perFrame,Math.ceil(target-run.normalCount));for(;n>0;n--)spawnNormal(false);}

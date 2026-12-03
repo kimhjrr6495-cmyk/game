@@ -2,30 +2,31 @@
 /* ABYSS LANTERN — 화면 전환 · 메뉴 · HUD */
 /* ============ 16. 상태 머신 / 화면 ============ */
 function setState(s){S.state=s;const play=s==='PLAYING';
-  show($('title'),s==='TITLE');show($('maps'),s==='MAPS');show($('cards'),s==='CARD'||s==='SKILL_PICK');show($('pause'),s==='PAUSE');show($('result'),s==='RESULT');show($('shop'),s==='SHOP');show($('codex'),s==='CODEX');
+  show($('title'),s==='TITLE');show($('maps'),s==='MAPS');show($('cards'),s==='CARD'||s==='SKILL_PICK');show($('pause'),s==='PAUSE');show($('result'),s==='RESULT');show($('shop'),s==='SHOP');show($('codex'),s==='CODEX');show($('chart'),s==='CHART');
   show($('hud'),play||s==='CARD'||s==='PAUSE'||s==='SKILL_PICK');document.body.classList.toggle('play',play||s==='TITLE');
   const ps=play?'running':'paused';$('banner').style.animationPlayState=ps;$('bnT').style.animationPlayState=ps;
-  if(s==='TITLE'||s==='MAPS'||s==='RESULT'||s==='SHOP'||s==='CODEX')$('banner').classList.remove('show');
+  if(s==='TITLE'||s==='MAPS'||s==='RESULT'||s==='SHOP'||s==='CODEX'||s==='CHART')$('banner').classList.remove('show');
   if(!play){S.down=false;S.click=false;}}
-function titleBest(){const ab=$('btnArc');if(ab)show(ab,elOpen('sky'));const b=meta.best,mc=MAPS.filter((M,i)=>meta.mapClear[i]>0).length;$('tBest').textContent='정복한 맵 '+mc+' / '+MAPS.length+'  ·  최고 레벨 '+fmt(b.level)+'  ·  클리어 '+fmt(b.clears)+'회  ·  진주 '+fmt(meta.pearls);}
+function titleBest(){const ab=$('btnArc');if(ab)show(ab,elOpen('sky'));const cb=$('btnChart');if(cb)show(cb,elOpen('star'));const b=meta.best,mc=MAPS.filter((M,i)=>meta.mapClear[i]>0).length;$('tBest').textContent='정복한 맵 '+mc+' / '+MAPS.length+'  ·  최고 레벨 '+fmt(b.level)+'  ·  클리어 '+fmt(b.clears)+'회  ·  진주 '+fmt(meta.pearls);}
 function toTitle(){resetRun(true);audioLow(false);titleBest();setState('TITLE');}
 function openMaps(){audioInit();renderMaps();setState('MAPS');}
 function renderMaps(){const row=$('mRow');row.innerHTML='';$('mSub').textContent=CONFIG.MAPS_OPEN?'테스트용으로 모든 맵이 열려 있습니다 · 숫자 키 1–5로 바로 선택':'맵을 하나 깰 때마다 다음 맵이 열립니다';
   MAPS.forEach((M,i)=>{const open=mapUnlocked(i),cl=meta.mapClear[i]||0,el=document.createElement('div'),rg=hexRgb(M.col);el.className='card ui mapc'+(open?'':' lock');el.style.animationDelay=(i*CONFIG.CARD_STAGGER)+'ms';el.style.setProperty('--cc',M.col);el.style.setProperty('--ic',M.col);el.style.setProperty('--ig','rgba('+rg.join(',')+',.22)');
     if(open)el.dataset.a='map:'+i;
     el.innerHTML='<div class="tag">MAP '+(i+1)+'</div><div class="kn num">'+(i+1)+'</div><div class="art">'+icon('map:'+M.id)+'</div><div class="nm">'+M.name+'</div><div class="en">'+M.en+'</div><div class="ds">'+M.sub+'</div><div class="bdl">'+elBadge(M.el)+'<br>'+bundleText(i)+'</div><div class="dl num">'+(open?(cl?'클리어 '+cl+'회':'처음 도전'):'이전 맵을 깨면 열림')+'</div>';
-    el.addEventListener('pointerenter',()=>{if(!open)return;sfx('hover');previewMap(i);});row.appendChild(el);});}
+    el.addEventListener('pointerenter',()=>{if(!open)return;sfx('hover');previewMap(i);});row.appendChild(el);});renderArcana();}
 function previewMap(i){if(S.map===i&&run&&run.title)return;S.map=i;resetRun(true);}
-function startDive(i){if(typeof i==='number'&&i>=0&&i<MAPS.length)S.map=i;meta.lastMap=S.map||0;saveMeta();audioInit();resetRun(false);HD.depth=0;HD.kills=0;HD.lum=0;buildSkillHud();audioLow(false);setState('PLAYING');}
+function startDive(i){if(typeof i==='number'&&i>=0&&i<MAPS.length)S.map=i;meta.lastMap=S.map||0;saveMeta();audioInit();resetRun(false);moonStart();spaceStart();HD.depth=0;HD.kills=0;HD.lum=0;buildSkillHud();audioLow(false);setState('PLAYING');}
 function openPause(){if(S.state!=='PLAYING')return;renderPause();setState('PAUSE');}
 function prow(a,b){return'<div class="row"><span>'+a+'</span><b class="num">'+b+'</b></div>';}
 function renderPause(){let h='<h2>일시정지</h2>'+devPause()+'<h3>스킬 SKILLS</h3>';
   run.skills.forEach(s=>{const d=SKILLS[s.id];h+=prow(elDot(d.el)+'['+s.key+'] '+d.name+' '+d.en,s.evo?ROMAN[s.evo]+' · '+d.evo.slice(0,s.evo).map(e=>e.name).join(', '):'기본');});
-  if(run.fusion){const d=FUSIONS[run.fusion.id];h+=prow('[T] '+d.name+' '+d.en,d.desc);}else if(run.skills.length===2&&FUSIONS[fusionKey()])h+=prow('[T] 융합 스킬','두 스킬 모두 VI 달성 후 융합의 상자를 열면 해금');
+  if(run.fusion){const d=FUSIONS[run.fusion.id];h+=prow('[T] '+d.name+' '+d.en,d.desc);}else if(run.skills.length>=2&&FUSIONS[fusionKey()])h+=prow('[T] 융합 스킬','두 스킬 모두 VI 달성 후 융합의 상자를 열면 해금');
+  h+=fusePause();
   h+='<h3>기술 TECHNIQUES</h3>';const ts=TECHS.filter(d=>tl(d.id)>0);h+=ts.length?ts.map(d=>prow(elDot(d.el)+d.name+' '+d.en,'LV '+tl(d.id)+' · '+d.v(tl(d.id)))).join(''):prow('없음','—');
   h+='<h3>유물 RELICS</h3>';const rl=RELICS.filter(r=>run.relics[r.id]);h+=rl.length?rl.map(r=>prow(r.name+' '+r.en,r.desc)).join(''):prow('없음','구역이 바뀔 때 획득');
   const cl=CURSES.filter(d=>run.curses[d.id]);if(cl.length)h+='<h3>저주 CURSES</h3>'+cl.map(d=>prow(d.name+' '+d.en,d.desc)).join('');
-  h+=harmPause();h+=skyPause();
+  h+=harmPause();h+=skyPause();h+=moonPause();
   h+='<h3>시너지 SYNERGY</h3>';const sy=SYNERGY.filter(s=>run.syn[s.id]);h+=sy.length?sy.map(s=>prow(s.name+' '+s.en,s.desc)).join(''):prow('없음','—');
   h+='<h3>능력치 STATS</h3><div class="stlg"><i class="s-lv">레벨업</i><i class="s-pl">진주 강화</i><i class="s-ot">유물·저주·버프</i></div><div class="stg">'+STATS.map(d=>{const I=statInfo(d.id,run.stats[d.id]);return'<div class="str"><span class="stn">'+d.name+'</span><b class="stt num">'+I.t+'</b><span class="stp num">'+I.p.map(q=>'<i class="s-'+q[0]+'">('+q[1]+')</i>').join('')+'</span></div>';}).join('')+'</div>';
   const sum={};let tot=0;run.dmgLog.forEach(b=>{for(const k in b){sum[k]=(sum[k]||0)+b[k];tot+=b[k];}});
@@ -36,7 +37,7 @@ function renderPause(){let h='<h2>일시정지</h2>'+devPause()+'<h3>스킬 SKIL
     +[0,0.5,1].map(v=>'<button class="btn sm'+(meta.music===v?' on':'')+'" data-a="music:'+v+'">'+(v?v*100+'%':'끄기')+'</button>').join('')+'</div>';
   h+='<div class="ctr"><button class="btn pri" data-a="resume">계속하기 [ESC]</button><button class="btn" data-a="title">타이틀로</button></div>';
   $('pPanel').innerHTML=h;}
-function showResult(clear){const firstClear=clear&&!run.endless&&!(meta.mapClear[run.map]>0);if(clear&&!run.endless)meta.mapClear[run.map]=(meta.mapClear[run.map]||0)+1;const depth=curDepth(),Pe=CONFIG.PEARL,total=Math.floor(depth/Pe.depth)+Math.floor(run.level/Pe.level)+Pe.boss*run.bossKills,pearls=Math.max(0,total-run.paid);run.paid=total;
+function showResult(clear){const firstClear=clear&&!run.endless&&!(meta.mapClear[run.map]>0);if(clear&&!run.endless)meta.mapClear[run.map]=(meta.mapClear[run.map]||0)+1;const depth=curDepth(),Pe=CONFIG.PEARL,total=Math.floor(depth/Pe.depth)+Math.floor(run.level/Pe.level)+Pe.boss*run.bossKills+moonResult(clear),pearls=Math.max(0,total-run.paid);run.paid=total;
   meta.pearls+=pearls;meta.best.depth=Math.max(meta.best.depth,Math.round(depth));meta.best.level=Math.max(meta.best.level,run.level);if(clear)meta.best.clears++;
   meta.totalKills+=run.kills-run.killsPaid;run.killsPaid=run.kills;saveMeta();checkAch();
   const cu=(v,f)=>'<b class="num cu" data-v="'+fin(v)+'" data-f="'+f+'">0</b>',win=clear&&!run.endless;
@@ -104,9 +105,9 @@ function hudUpdate(rdt){const st=S.state;if(st==='TITLE'||st==='MAPS'||st==='RES
 
 /* ============ 개발자 설정 (CONFIG.DEV) — 일시정지 화면에서 스킬과 진화 단계를 바로 바꾼다 ============ */
 function devPause(){if(!CONFIG.DEV)return'';let h='<h3>개발자 DEV</h3><div class="dev">';
-  ['Q','E'].forEach(key=>{const s=run.skills.find(k=>k.key===key);
+  (slot3()||CONFIG.DEV?['Q','E','R']:['Q','E']).forEach(key=>{const s=run.skills.find(k=>k.key===key);
     h+='<div class="dvr"><b class="num">['+key+']</b>'+Object.keys(SKILLS).map(id=>'<button class="btn sm'+(s&&s.id===id?' on':'')+'" data-a="dev:sk:'+key+':'+id+'">'+elDot(SKILLS[id].el)+SKILLS[id].name+'</button>').join('')
-      +(key==='E'&&s?'<button class="btn sm" data-a="dev:clr:E">비우기</button>':'')+'</div>';
+      +(key!=='Q'&&s?'<button class="btn sm" data-a="dev:clr:'+key+'">비우기</button>':'')+'</div>';
     if(s)h+='<div class="dvr"><b></b>'+[0,1,2,3,4,5,6].map(v=>'<button class="btn sm'+(s.evo===v?' on':'')+'" data-a="dev:ev:'+key+':'+v+'">'+(v?v>=EVO_MAX?'VI':ROMAN[v]:'기본')+'</button>').join('')+'</div>';});
   return h+'</div>';}
 function devAct(a){if(!CONFIG.DEV||S.state!=='PAUSE')return;const p=a.split(':'),key=p[2];let s=run.skills.find(k=>k.key===key);
@@ -115,9 +116,9 @@ function devAct(a){if(!CONFIG.DEV||S.state!=='PAUSE')return;const p=a.split(':')
     if(s)s.id=id;else{s=newSkill(id,key);run.skills.push(s);}
     if(!run.skills.find(k=>k.key==='Q')&&run.skills.length)run.skills[0].key='Q';
     devFresh(s);}
-  else if(p[1]==='ev'&&s){s.evo=clamp(+p[3],0,EVO_MAX);devFresh(s);}
+  else if(p[1]==='ev'&&s){s.evo=clamp(+p[3],0,EVO_MAX);if(s.evo>=EVO_MAX)s.viAt=run.time+Math.random()*1e-3;devFresh(s);}
   else if(p[1]==='clr'&&s)run.skills.splice(run.skills.indexOf(s),1);
-  run.skills.sort((x,y)=>(x.key==='Q'?0:1)-(y.key==='Q'?0:1));
-  if(run.fusion&&(run.skills.length<2||!run.skills.every(k=>k.evo>=EVO_MAX)||run.fusion.id!==fusionKey()))run.fusion=null;
+  sortSkills();
+  if(run.fusion&&!fusePairs().includes(run.fusion.id))run.fusion=null;else if(run.fusion&&run.fusion.id!==fusionKey()){run.fusion.id=fusionKey();}
   checkFusion();buildSkillHud();renderPause();}
 function devFresh(s){s.cd=0;s.max=1;s.ch=maxCh(s);s.blink=0;s.glow=1;}

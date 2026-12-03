@@ -207,3 +207,108 @@ function icon(k,cls){const b=ICON[k];if(!b)return'';return'<svg class="'+(cls||'
     'curse:tempest':cloud('translate(0 -14)')+bolt('translate(-8 20) scale(.38)',F)+P('M14 10C24 10 30 20 22 28C16 34 8 28 12 22',TH)+P('M-36 30H36',DA+' '+FA)
   });
 })();
+/* 달 묶음 아이콘 — 초승달 칼날 · 달윤슬 · 월광 위성 · 패시브 · 유물 · 저주 · 아르카나 · 달빛 교신 보상 */
+(function(){const PI=Math.PI,TA=PI*2,r1=v=>Math.round(v*10)/10;
+  const P=(d,o)=>'<path d="'+d+'" '+(o||'')+'/>',C=(x,y,r,o)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+(o||'')+'/>',E=(x,y,rx,ry,o)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" '+(o||'')+'/>';
+  const G=(t,b)=>'<g transform="'+t+'">'+b+'</g>';
+  const F='fill="currentColor" stroke="none"',SO='fill="currentColor" fill-opacity=".2"',DA='stroke-dasharray="4 5"',TH='stroke-width="2"',FA='opacity=".45"';
+  const RAYS=(n,a,b,rot,o)=>{let d='';for(let i=0;i<n;i++){const t=(rot||0)+i*TA/n;d+='M'+r1(Math.cos(t)*a)+' '+r1(Math.sin(t)*a)+'L'+r1(Math.cos(t)*b)+' '+r1(Math.sin(t)*b);}return P(d,o);};
+  /* 초승달: 바깥 원에서 오른쪽으로 비킨 안쪽 원을 뺀 모양 (반지름 30, 오목한 쪽이 +x) */
+  const CR=(function(){const R=30,d=0.5,ri=0.85,x=(1-ri*ri+d*d)/(2*d),y=Math.sqrt(1-x*x),ax=r1(R*x),ay=r1(R*y),Ri=r1(R*ri);return'M'+ax+' '+ay+'A'+R+' '+R+' 0 1 1 '+ax+' '+(-ay)+'A'+Ri+' '+Ri+' 0 1 0 '+ax+' '+ay+'Z';})();
+  const cres=(t,o)=>G(t,P(CR,SO)+P(CR,o||''));
+  const GL=(x,y,L,o)=>P('M'+r1(x-L)+' '+y+'L'+x+' '+r1(y-L*0.16)+'L'+r1(x+L)+' '+y+'L'+x+' '+r1(y+L*0.16)+'ZM'+x+' '+r1(y-L*0.6)+'L'+r1(x+L*0.13)+' '+y+'L'+x+' '+r1(y+L*0.6)+'L'+r1(x-L*0.13)+' '+y+'Z',o||F);
+  const WATER=(o)=>E(0,12,38,13,SO)+E(0,12,38,13,o||'');
+  const MF='M2 -10Q12 -30 32 -27Q37 -13 25 -3Q12 1 3 -1Z',MH='M3 1Q16 -1 22 9Q26 22 15 40Q11 30 9 21Q6 11 3 7Z';
+  /* 월광 위성: 기울어진 고리(뒤 반 → 구 → 앞 반) + 크레이터 + 명암 */
+  const sat=t=>G(t,G('rotate(-22)',P('M-30 0A30 8 0 0 1 30 0',TH+' '+FA))+C(0,0,15,SO)+C(0,0,15)+P('M6 -13.7A15 15 0 0 1 6 13.7A11 15 0 0 0 6 -13.7Z',F+' opacity=".35"')+C(-5,-3,3.2,FA)+C(3,7,2.2,FA)+C(1,-9,1.6,FA)+G('rotate(-22)',P('M30 0A30 8 0 0 1 -30 0',TH)+C(22,5.3,2.6,F)));
+  const FL='M0 28C-14 28 -20 16 -16 4C-12 -6 -4 -12 -2 -26C8 -16 12 -8 10 2C14 -2 16 -6 16 -12C24 -2 24 10 20 18C16 26 8 28 0 28Z';
+  const STAR=(n,a,b,rot,o)=>{let d='';for(let i=0;i<n*2;i++){const t=(rot===undefined?-PI/2:rot)+i*PI/n,r=i%2?b:a;d+=(i?'L':'M')+r1(Math.cos(t)*r)+' '+r1(Math.sin(t)*r);}return P(d+'Z',o);};
+  const drop=(x,y,s)=>G('translate('+x+' '+y+') scale('+s+')',P('M0 -14C6 -4 10 2 10 6A10 10 0 0 1 -10 6C-10 2 -6 -4 0 -14Z',SO)+P('M0 -14C6 -4 10 2 10 6A10 10 0 0 1 -10 6C-10 2 -6 -4 0 -14Z',TH));
+  Object.assign(ICON,{
+    'skill:crescent':cres('rotate(-35)')+P('M-44 2A40 40 0 0 0 -16 40',TH+' '+FA)+P('M-36 -14A40 40 0 0 0 -30 22',TH+' '+FA)+GL(24,-26,9),
+    'evo:crescent:0':cres('translate(-14 8) rotate(-60) scale(.68)')+cres('translate(16 -10) rotate(-10) scale(.68)')+P('M-40 36L0 4L36 34',DA+' '+FA),
+    'evo:crescent:1':cres('translate(16 -12) rotate(-30) scale(.62)')+P('M-42 38C-30 20 -14 10 2 2',TH)+P('M-40 30C-26 14 -12 6 0 -2',TH+' '+FA)+GL(-26,24,7)+GL(-8,10,5),
+    'evo:crescent:2':cres('translate(-12 -12) rotate(-40) scale(.6)')+C(20,20,8,SO)+C(20,20,8)+C(20,20,15,DA)+P('M4 -24C24 -24 34 -6 26 6',TH)+P('M26 6L20 -2M26 6L34 0',TH),
+    'evo:crescent:3':cres('rotate(-35) scale(1.22)')+STAR(4,12,3,-PI/2,F+' transform="translate(26 -26)"'),
+    'evo:crescent:4':cres('rotate(-30) scale(.55)')+P('M-36 -10A38 38 0 0 1 30 -20',TH)+P('M30 -20L20 -22M30 -20L28 -10',TH)+P('M36 10A38 38 0 0 1 -30 20',TH)+P('M-30 20L-20 22M-30 20L-28 10',TH),
+    'evo:crescent:5':C(0,0,20,SO)+C(0,0,20)+C(0,0,28,DA+' '+FA)+[0,1,2,3].map(i=>{const a=-PI/4+i*TA/4;return cres('translate('+r1(Math.cos(a)*36)+' '+r1(Math.sin(a)*36)+') rotate('+r1(a*180/PI+180)+') scale(.3)');}).join('')+RAYS(8,24,26,PI/8,TH+' '+FA),
+    'skill:glade':WATER()+E(0,12,24,8,FA)+E(0,12,11,4,FA)+GL(0,8,30)+GL(-22,18,8)+GL(24,14,6),
+    'evo:glade:0':WATER()+P('M-24 6H24M-30 14H30M-20 22H20',TH+' '+FA)+C(0,-18,10,SO)+C(0,-18,10),
+    'evo:glade:1':WATER(FA)+drop(-16,-8,1)+drop(12,-18,0.8)+drop(20,8,0.6)+GL(-16,-4,6),
+    'evo:glade:2':E(0,26,40,8,SO)+P('M-40 16Q-30 -12 -18 16Q-10 -2 0 16Q6 6 12 16',DA)+E(-18,18,6,2,TH)+E(0,18,5,2,TH)+E(12,18,4,1.6,TH)+C(22,10,4,F),
+    'evo:glade:3':C(0,-14,14,SO)+C(0,-14,14)+E(0,22,14,6,DA)+P('M-14 18H14M-10 26H10',TH+' '+FA)+P('M-40 6H40',TH),
+    'evo:glade:4':P('M0 -32L20 -8L0 30L-20 -8Z',SO)+P('M0 -32L20 -8L0 30L-20 -8Z')+P('M-20 -8H20M0 -32L-7 -8L0 30L7 -8Z',TH+' '+FA)+GL(26,-24,9)+GL(-28,18,6),
+    'evo:glade:5':E(0,14,44,18,SO)+E(0,14,44,18)+[[-26,10,7],[-8,20,9],[14,8,8],[28,20,6],[0,4,5],[-30,22,4]].map(q=>GL(q[0],q[1],q[2])).join('')+cres('translate(0 -24) rotate(-90) scale(.36)'),
+    'skill:moth':C(0,0,42,DA+' '+FA)+sat('scale(1.2)')+sat('translate(-32 -30) scale(.4)')+sat('translate(34 28) scale(.36)'),
+    'evo:moth:0':sat('scale(.75)')+C(0,0,26,DA+' '+FA)+C(0,0,40,TH)+P('M28 -28L37 -37M37 -37H29M37 -37V-29M-28 28L-37 37M-37 37H-29M-37 37V29',TH),
+    'evo:moth:1':sat('translate(-14 -16) scale(.85)')+G('translate(20 20)',P('M0 -12L7 -2L0 12L-7 -2Z',SO)+P('M0 -12L7 -2L0 12L-7 -2Z',TH)+P('M-7 -2H7M0 -12V12',FA))+G('translate(30 -6) scale(.5)',P('M0 -12L7 -2L0 12L-7 -2Z',F))+G('translate(4 34) scale(.45)',P('M0 -12L7 -2L0 12L-7 -2Z',F)),
+    'evo:moth:2':sat('translate(-26 -30) scale(.34)')+sat('translate(0 -36) scale(.34)')+sat('translate(26 -30) scale(.34)')+P('M-22 -18L-6 10M0 -22V10M22 -18L6 10',DA+' '+FA)+C(0,24,14,SO)+C(0,24,14)+RAYS(8,18,24,0,TH+' '+FA),
+    'evo:moth:3':E(0,0,40,14,TH+' transform="rotate(-25)"')+E(0,0,40,14,TH+' '+FA+' transform="rotate(25)"')+C(0,0,8,F)+sat('translate(-34 14) scale(.3)')+sat('translate(34 14) scale(.3)')+sat('translate(-34 -14) scale(.3)')+sat('translate(34 -14) scale(.3)'),
+    'evo:moth:4':G('translate(0 2) scale(1.3)',P('M0 -12L7 -2L0 12L-7 -2Z',SO)+P('M0 -12L7 -2L0 12L-7 -2Z',TH))+C(0,2,24,TH+' '+FA)+C(0,2,34,DA+' '+FA)+RAYS(6,40,46,0,TH),
+    'evo:moth:5':sat('scale(1.55)')+G('rotate(-22)',P('M-44 0A44 11 0 0 1 44 0',DA+' '+FA))+RAYS(8,40,46,PI/8,TH+' '+FA),
+    'tech:ward':P(FL,SO+' transform="scale(.55)"')+P(FL,'transform="scale(.55)"')+P('M-24 -12A26 26 0 0 1 -4 -26M4 -26A26 26 0 0 1 24 -12M26 4A26 26 0 0 1 14 22M-14 22A26 26 0 0 1 -26 4',TH)+P('M-34 -16A36 36 0 0 1 -16 -32M16 -32A36 36 0 0 1 34 -16M36 8A36 36 0 0 1 20 30M-20 30A36 36 0 0 1 -36 8',TH+' '+FA),
+    'tech:bell':P('M-20 14C-20 -6 -16 -24 0 -24C16 -24 20 -6 20 14Z',SO)+P('M-20 14C-20 -6 -16 -24 0 -24C16 -24 20 -6 20 14Z')+P('M-27 14H27')+C(0,23,5,F)+P('M0 -24V-31',TH)+C(0,-34,3.4)+P('M30 -8C36 -2 36 8 30 14M-30 -8C-36 -2 -36 8 -30 14',TH+' '+FA),
+    'tech:tides':cres('translate(0 -26) rotate(-90) scale(.36)')+P('M-38 0C-30 -8 -22 -8 -14 0S2 8 10 0S26 -8 34 0',TH)+P('M-38 16C-30 8 -22 8 -14 16S2 24 10 16S26 8 34 16')+P('M-38 32C-30 24 -22 24 -14 32S2 40 10 32S26 24 34 32',TH+' '+FA),
+    'tech:shadow':G('translate(12 -4) scale(.9)',P(FL,DA+' '+FA))+G('translate(-10 4) scale(.9)',P(FL,SO)+P(FL)),
+    'relic:elixir':P('M-17 10H17L22 18C26 26 20 32 12 32H-12C-20 32 -26 26 -22 18Z',SO)+P('M-10 -30H10M-6 -30V-12L-22 18C-26 26 -20 32 -12 32H12C20 32 26 26 22 18L6 -12V-30')+C(-6,20,2.6,F)+C(6,14,2,F)+GL(26,-24,10),
+    'relic:cassia':P('M-36 32C-20 16 0 2 32 -28',TH)+[[-20,18,-70],[-6,8,40],[6,-4,-60],[18,-14,30],[26,-24,-50]].map(q=>G('translate('+q[0]+' '+q[1]+') rotate('+q[2]+')',E(0,-9,5,10,SO)+E(0,-9,5,10,TH))).join('')+C(-28,4,3,F)+C(-12,-10,3,F)+C(4,-24,3,F),
+    'relic:mirror':C(0,-8,22,SO)+C(0,-8,22)+C(0,-8,15,FA)+P('M0 14V34M-8 36H8',TH)+GL(-7,-14,11)+cres('translate(8 -2) rotate(-90) scale(.22)'),
+    'curse:wolf':C(24,-26,10,SO)+C(24,-26,10)+P('M-30 -30L-16 -12L-6 -16L4 -16L12 -12L22 -24L22 2C20 16 10 28 -2 32C-14 28 -26 16 -28 2Z',SO)+P('M-30 -30L-16 -12L-6 -16L4 -16L12 -12L22 -24L22 2C20 16 10 28 -2 32C-14 28 -26 16 -28 2Z')+P('M-16 2L-8 6M14 2L6 6',TH)+P('M-6 20L-2 24L2 20',TH),
+    'arc:fool':C(24,-26,8,SO)+C(24,-26,8)+RAYS(8,12,17,0,TH)+C(-8,-16,6)+P('M-8 -10V10M-8 -2L-20 -10M-8 -2L6 -12M-8 10L-16 24M-8 10L2 22',TH)+P('M6 -12L14 -24',TH)+C(15,-26,4,SO)+P('M-38 32H10L18 40',TH),
+    'arc:magician':P('M0 -26C-6 -34 -20 -34 -20 -26S-6 -18 0 -26S20 -34 20 -26S6 -18 0 -26',TH)+P('M0 -8V34')+STAR(4,8,2,-PI/2,F+' transform="translate(0 -10)"')+C(-26,26,4,F)+C(26,26,4,F)+P('M-30 10H-22M26 6V14M22 10H30',TH+' '+FA),
+    'arc:chariot':C(0,12,20)+RAYS(8,4,20,0,TH+' transform="translate(0 12)"')+C(0,12,4,F)+P('M-30 -16H30M-26 -16V-4M26 -16V-4',TH)+P('M-30 -16Q0 -36 30 -16',SO)+C(-12,-28,2,F)+C(4,-32,2,F)+C(18,-26,2,F),
+    'arc:moon':cres('translate(2 -14) rotate(-90) scale(.6)')+P('M-36 36V10H-26V36M26 36V10H36V36',TH)+drop(-8,16,0.45)+drop(8,24,0.4)+drop(0,6,0.35)+P('M-20 36H20',DA+' '+FA),
+    'arc:hermit':P('M-18 -34V36',TH)+P('M-14 -22H10L14 -10V10H-10V-10Z',SO)+P('M-14 -22H10L14 -10V10H-10V-10Z')+STAR(6,7,3,-PI/2,F+' transform="translate(2 -2)"')+P('M-14 -22L-18 -26',TH)+RAYS(6,14,20,0,FA+' transform="translate(2 -2)"'),
+    'arc:wheel':C(0,0,32,SO)+C(0,0,32)+C(0,0,20,FA)+C(0,0,6,F)+RAYS(8,6,32,0,TH)+[0,1,2,3].map(i=>{const a=-PI/2+i*TA/4;return C(r1(Math.cos(a)*26),r1(Math.sin(a)*26),3,F);}).join(''),
+    'arc:death':P('M-36 34H36',TH)+P('M-16 34A16 16 0 0 1 16 34',SO)+P('M-16 34A16 16 0 0 1 16 34',TH)+P('M-26 24L12 -30')+P('M12 -30C0 -40 -20 -38 -34 -24C-20 -28 -4 -26 8 -20Z',SO)+P('M12 -30C0 -40 -20 -38 -34 -24C-20 -28 -4 -26 8 -20Z'),
+    'arc:world':E(0,0,24,34,DA)+E(0,0,30,40,TH+' '+FA)+STAR(4,16,4,-PI/2,SO)+STAR(4,16,4)+C(0,0,3,F),
+    'rope:sun':C(0,0,14,SO)+C(0,0,14)+C(0,0,6,F)+RAYS(12,19,25,0,TH+' '+FA)+G('rotate(-24)',E(0,0,40,12,TH)+C(36,5,3.4,F)),
+    'rope:moon':P('M-22 -34H22L34 -14V14L22 34H-22L-34 14V-14Z',SO)+P('M-22 -34H22L34 -14V14L22 34H-22L-34 14V-14Z')+cres('translate(2 0) rotate(-30) scale(.62)')+P('M-24 22H24M-26 28H26',TH+' '+FA)+C(26,-24,2.4,F)
+  });
+})();
+/* ---- 4단계: 우주 (초신성 · 행성 궤도 · 웜홀 · 패시브 · 유물 · 저주) ---- */
+(function(){const PI=Math.PI,TA=PI*2,r1=v=>Math.round(v*10)/10;
+  const P=(d,o)=>'<path d="'+d+'" '+(o||'')+'/>',C=(x,y,r,o)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+(o||'')+'/>',E=(x,y,rx,ry,o)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" '+(o||'')+'/>';
+  const G=(t,b)=>'<g transform="'+t+'">'+b+'</g>';
+  const F='fill="currentColor" stroke="none"',SO='fill="currentColor" fill-opacity=".2"',DA='stroke-dasharray="4 5"',TH='stroke-width="2"',FA='opacity=".45"',HOLE='fill="#02060e" stroke-width="2.6"';
+  const RAYS=(n,a,b,rot,o)=>{let d='';for(let i=0;i<n;i++){const t=(rot||0)+i*TA/n;d+='M'+r1(Math.cos(t)*a)+' '+r1(Math.sin(t)*a)+'L'+r1(Math.cos(t)*b)+' '+r1(Math.sin(t)*b);}return P(d,o);};
+  const STAR=(n,a,b,rot,o)=>{let d='';for(let i=0;i<n*2;i++){const t=(rot===undefined?-PI/2:rot)+i*PI/n,r=i%2?b:a;d+=(i?'L':'M')+r1(Math.cos(t)*r)+' '+r1(Math.sin(t)*r);}return P(d+'Z',o);};
+  const SPI=(r,tu,rot,o)=>{let d='';for(let i=0;i<=48;i++){const t=i/48,an=(rot||0)+t*tu*TA,rr=r*(0.1+0.9*t);d+=(i?'L':'M')+r1(Math.cos(an)*rr)+' '+r1(Math.sin(an)*rr);}return P(d,o);};
+  const GL=(x,y,s)=>P('M'+x+' '+(y-s)+'L'+(x+s*0.22)+' '+(y-s*0.22)+'L'+(x+s)+' '+y+'L'+(x+s*0.22)+' '+(y+s*0.22)+'L'+x+' '+(y+s)+'L'+(x-s*0.22)+' '+(y+s*0.22)+'L'+(x-s)+' '+y+'L'+(x-s*0.22)+' '+(y-s*0.22)+'Z',F);
+  const on=(rx,ry,a,rot)=>{const x=Math.cos(a)*rx,y=Math.sin(a)*ry,c=Math.cos(rot),s=Math.sin(rot);return[r1(x*c-y*s),r1(x*s+y*c)];};
+  const planet=(x,y,r)=>C(x,y,r,SO)+C(x,y,r)+P('M'+r1(x-r*0.6)+' '+r1(y-r*0.25)+'A'+r+' '+r+' 0 0 1 '+r1(x+r*0.4)+' '+r1(y-r*0.7),TH+' '+FA);
+  const nova=(s)=>C(0,0,9*s,F)+C(0,0,15*s,SO)+STAR(8,40*s,9*s,-PI/2,SO)+STAR(8,40*s,9*s)+RAYS(8,19*s,27*s,-PI/2+PI/8,TH+' '+FA);
+  const portal=(x,y,rx,ry,o)=>E(x,y,rx,ry,SO)+E(x,y,rx,ry,o||'')+E(x,y,rx*0.55,ry*0.55,HOLE)+GL(x,y,ry*0.35);
+  const orbit=(R,n,rot,o)=>{let d=E(0,0,R,R*0.42,(o||DA)+' transform="rotate('+(rot||-14)+')"');for(let i=0;i<n;i++){const p=on(R,R*0.42,-PI/2+i*TA/n+0.5,(rot||-14)*PI/180);d+=C(p[0],p[1],4,F);}return d;};
+  Object.assign(ICON,{
+    'skill:nova':nova(1)+C(0,0,45,DA+' '+FA),
+    'evo:nova:0':C(0,0,26,SO)+C(0,0,26)+C(0,0,9,F)+P('M-36 -14A38 38 0 0 1 14 -36',TH)+P('M14 -36L4 -40M14 -36L9 -27',TH)+P('M36 14A38 38 0 0 1 -14 36',TH+' '+FA),
+    'evo:nova:1':C(-12,-6,18,SO)+C(12,4,20,SO)+C(-2,14,14,SO)+P('M-30 -6C-30 -26 0 -30 6 -16C22 -24 38 -6 30 10C38 26 10 36 -2 28C-20 36 -38 16 -30 -6Z',DA)+GL(-10,-6,7)+GL(14,8,5)+GL(0,20,3),
+    'evo:nova:2':C(0,0,8,F)+C(0,0,19)+C(0,0,30,DA)+GL(0,0,42)+C(19,0,3,F)+C(-19,0,3,F),
+    'evo:nova:3':C(0,0,5,F)+E(0,0,14,7,TH+' transform="rotate(70)"')+E(0,0,24,12,TH+' '+FA+' transform="rotate(70)"')+P('M0 0L30 -32L36 -26Z',SO)+P('M0 0L30 -32L36 -26Z',TH)+P('M0 0L-30 32L-36 26Z',SO)+P('M0 0L-30 32L-36 26Z',TH),
+    'evo:nova:4':P('M-6 -46H6V46H-6Z',SO)+P('M0 -46V46','stroke-width="4"')+P('M-12 -46V46M12 -46V46',TH+' '+FA)+C(0,0,10,F)+RAYS(8,15,24,PI/8,TH),
+    'evo:nova:5':STAR(12,46,12,-PI/2,SO)+STAR(12,46,12)+C(0,0,10,F)+C(0,0,22,TH+' '+FA)+C(0,0,30,DA+' '+FA),
+    'skill:orbit':C(0,0,6,F)+C(0,0,11,TH+' '+FA)+E(0,0,38,16,DA+' transform="rotate(-14)"')+planet(-30,10,7)+planet(30,-12,9)+planet(4,15,5),
+    'evo:orbit:0':C(0,0,6,F)+orbit(38,5,-14),
+    'evo:orbit:1':C(0,0,6,F)+C(0,0,18,DA)+C(0,0,36,DA+' '+FA)+P('M18 0H34M34 0L28 -5M34 0L28 5',TH)+P('M-36 0H-20M-20 0L-26 -5M-20 0L-26 5',TH)+C(0,-18,4,F)+C(0,36,4,F),
+    'evo:orbit:2':planet(20,-18,9)+P('M12 -10L-34 30M16 -6L-24 34M8 -14L-38 18',TH)+P('M14 -12L-40 36','stroke-width="1.4" '+FA),
+    'evo:orbit:3':planet(-12,-10,12)+P('M-2 -2L18 18',DA+' '+TH)+C(24,24,8,SO)+C(24,24,8)+P('M14 30L8 38M34 18L40 12',TH+' '+FA),
+    'evo:orbit:4':C(0,0,5,F)+E(0,0,22,10,TH+' transform="rotate(-14)"')+E(0,0,40,18,DA+' transform="rotate(-14)"')+C(-20,4,4,F)+C(36,-14,4,F)+P('M10 -14L16 -12L12 -7',TH)+P('M-34 22L-40 18L-34 14',TH),
+    'evo:orbit:5':E(0,0,40,10,TH+' transform="rotate(-16)"')+C(0,0,18,SO)+C(0,0,18)+P('M-18 0A18 18 0 0 0 18 0',FA)+P('M-40 0A40 10 0 0 0 40 0','transform="rotate(-16)" stroke-width="3.6"')+C(-30,-26,4,F)+C(32,26,3.4,F),
+    'skill:worm':portal(-20,-18,18,8)+portal(20,20,18,8)+P('M-36 -16C-30 10 8 0 4 20M-4 -20C-8 0 30 -10 36 22',TH+' '+FA),
+    'evo:worm:0':portal(0,0,30,13)+P('M-42 0H-34M34 0H42M0 -24V-18M0 18V24',TH)+P('M-42 0L-37 -4M-42 0L-37 4M42 0L37 -4M42 0L37 4',TH),
+    'evo:worm:1':portal(-18,0,14,7)+C(22,0,8)+C(22,0,15,DA)+C(22,0,22,TH+' '+FA)+P('M-4 0H12',DA+' '+TH),
+    'evo:worm:2':SPI(40,1.6,0,TH+' '+FA)+portal(0,0,16,8),
+    'evo:worm:3':P('M-30 0C-30 -18 -14 -30 0 -28C18 -32 32 -16 28 2C34 18 16 32 0 28C-16 34 -34 18 -30 0Z',SO)+P('M-30 0C-30 -18 -14 -30 0 -28C18 -32 32 -16 28 2C34 18 16 32 0 28C-16 34 -34 18 -30 0Z')+P('M-18 0C-18 -10 -8 -18 0 -16C10 -18 18 -8 16 2C18 12 8 18 0 16C-10 18 -18 10 -18 0Z',DA)+C(0,0,4,F),
+    'evo:worm:4':portal(-24,0,14,7)+portal(24,-26,10,5)+portal(28,4,10,5)+portal(18,30,10,5)+P('M-10 0L14 -24M-10 0H16M-10 0L10 28',DA+' '+TH),
+    'evo:worm:5':portal(-26,14,14,6)+portal(26,-14,14,6)+P('M-26 14C-20 -24 20 24 26 -14',TH)+GL(0,0,12)+C(-6,-20,2,F)+C(8,22,2,F),
+    'tech:well':E(0,-20,40,10,TH)+E(0,-6,28,7,TH)+E(0,6,17,4.5,TH)+E(0,15,8,2.4,TH)+C(0,22,3,F)+P('M-40 -20C-30 0 -8 10 -2 22M40 -20C30 0 8 10 2 22',TH+' '+FA),
+    'tech:dilate':P('M-18 -34H18M-18 34H18M-14 -34C-14 -10 14 -8 14 0S-14 10 -14 34M14 -34C14 -10 -14 -8 -14 0S14 10 14 34',TH)+P('M-8 -22H8L0 -6Z',SO)+P('M-8 28H8L0 20Z',F)+P('M30 -20A36 36 0 0 1 30 20',DA),
+    'tech:birth':C(0,0,30,DA+' '+FA)+GL(0,0,20)+C(0,0,5,F)+C(0,0,14,TH+' '+FA)+GL(26,-24,6)+GL(-28,22,4),
+    'tech:rays':C(0,0,6,F)+C(0,0,12,SO)+P('M-40 -34L-12 -10M-36 -10L-14 -4M-10 -40L-4 -14M40 34L12 10M36 14L14 4',TH)+P('M-40 -34L-12 -10',FA+' stroke-width="5"'),
+    'relic:meteor':P('M14 -14C26 -12 30 0 24 12C16 24 0 24 -6 14C-12 4 -4 -16 14 -14Z',SO)+P('M14 -14C26 -12 30 0 24 12C16 24 0 24 -6 14C-12 4 -4 -16 14 -14Z')+P('M-6 -2L-40 -36M-2 -12L-28 -42M-10 8L-42 -20',TH+' '+FA)+C(10,4,4,F)+C(18,-4,2,F),
+    'relic:compass':C(0,0,34,SO)+C(0,0,34)+C(0,0,26,DA+' '+FA)+P('M0 -30L7 0L0 30L-7 0Z',TH)+P('M0 -30L7 0H-7Z',F)+GL(0,0,6)+RAYS(4,34,42,0,TH),
+    'relic:record':C(0,0,38,SO)+C(0,0,38)+C(0,0,30,TH+' '+FA)+C(0,0,22,TH+' '+FA)+C(0,0,12)+C(0,0,3,F)+P('M-20 -30A36 36 0 0 1 20 -30',TH)+GL(26,26,7),
+    'curse:void':C(0,0,32,'fill="#02060e" stroke-width="3"')+C(0,0,40,DA+' '+FA)+P('M-12 -6A14 10 0 0 1 12 -6A14 10 0 0 1 -12 -6Z',TH)+C(0,-4,3,F)+P('M-22 22L-34 34M22 22L34 34M0 32V44',TH)
+  });
+})();
