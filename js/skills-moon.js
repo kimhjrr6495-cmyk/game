@@ -24,8 +24,10 @@ const CRES_K=(function(){const d=0.5,ri=0.85,x=(1-ri*ri+d*d)/(2*d),y=Math.sqrt(1
 function crescentPath(c,R){const K=CRES_K;c.beginPath();c.arc(0,0,R,K.ph,TAU-K.ph,false);c.arc(K.d*R,0,K.ri*R,-K.ps,K.ps,true);c.closePath();}
 function mkBlade(x,y,a,ev,cast,o){const K=CONFIG.SKILL.crescent;
   return Object.assign({x:x,y:y,px:x,py:y,x0:x,y0:y,lx:x,ly:y,a:a,rng:K.range,st:'out',t:0,ev:ev,R:K.R*(ev>=4?K.big:1),hit:new Set(),loops:0,rot:rnd(TAU),sd:Math.random()<0.5?-1:1,vx:0,vy:0,hist:[],cast:cast,kid:false,mini:false,ringed:false,rr:0,tick:0,ta:0,dead:false},o);}
-function castCrescent(s,x,y){const K=CONFIG.SKILL.crescent,ev=s.evo,sp=densest(1)[0],a=sp&&Math.hypot(sp.x-x,sp.y-y)>30?Math.atan2(sp.y-y,sp.x-x):rnd(TAU),n=ev>=1?2:1,cast={s:s,caught:false};
-  const rg=ev>=6&&sp?clamp(Math.hypot(sp.x-x,sp.y-y)*1.05+10,150,K.range):K.range;
+function castCrescent(s,x,y,aim){const K=CONFIG.SKILL.crescent,ev=s.evo;
+  if(!aim&&run.shK===1&&s.key&&S.keys[s.key]){if(run.caim)castCrescent(run.caim.s,run.caim.x,run.caim.y,cresAimRes(run.caim));run.caim={s:s,key:s.key,x:x,y:y,t:0,a0:rnd(TAU)};moonSfx('blade');return;}
+  const sp=aim?null:densest(1)[0],a=aim?aim.a:sp&&Math.hypot(sp.x-x,sp.y-y)>30?Math.atan2(sp.y-y,sp.x-x):rnd(TAU),n=ev>=1?2:1,cast={s:s,caught:false};
+  const rg=aim?aim.rng:ev>=6&&sp?clamp(Math.hypot(sp.x-x,sp.y-y)*1.05+10,150,K.range):K.range;
   for(let i=0;i<n;i++){const b=mkBlade(x,y,a+(n>1?(i?1:-1)*K.spread:0),ev,cast,{rng:rg});if(n>1)b.sd=i?1:-1;run.blades.push(b);}
   moonSfx('blade');ring(x,y,6,52,0.3,'#e8eeff',1.8,{a:0.9});ring(x,y,34,8,0.25,'#ffffff',1,{a:0.6});glowFx(x,y,64,'#cfdcff',0.3,0.7);burst(x,y,'#e8f0ff',8,200,0.35,1.6);}
 /* 화면에 남는 작은 초승달 (달 원소 조화 III) — 곧게 날아가며 꿰뚫는다 */

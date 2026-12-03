@@ -87,8 +87,8 @@ function hudUpdate(rdt){const st=S.state;if(st==='TITLE'||st==='MAPS'||st==='RES
   $('hLumBar').classList.toggle('fl',run.lumFlash>0);
   setW($('hLanFill'),run.lantern/run.lanternMax);setW($('hLanLag'),run.lanternLag/run.lanternMax);setT($('hLanTxt'),Math.max(0,Math.ceil(fin(run.lantern)))+' / '+Math.round(run.lanternMax));
   for(const id in run.buffs){const el=$('bf_'+id),v=run.buffs[id];if(!el)continue;show(el,v>0);if(v>0)setW(el.querySelector('i'),v/(run.buffMax[id]||CONFIG.CLAM.buff));}
-  const hs0=hudSkills();for(let i=0;i<HD.slots.length&&i<hs0.length;i++){const s=hs0[i],h=HD.slots[i],rd=s.ch>0,p=rd?0:clamp(s.cd/s.max,0,1),hs=(p*100).toFixed(0)+'%',mc=maxCh(s);
-    if(h.cov._h!==hs){h.cov._h=hs;h.cov.style.height=hs;}setT(h.cdn,!rd?s.cd.toFixed(1):'');setT(h.chg,mc>1?'●'.repeat(s.ch)+'○'.repeat(Math.max(0,mc-s.ch)):'');
+  const hs0=hudSkills();for(let i=0;i<HD.slots.length&&i<hs0.length;i++){const s=hs0[i],h=HD.slots[i],gm=pgMode(s),gv=gm?(s.g||0):0,rd=gm?gv>=CONFIG.SKILL.prism.g.min:s.ch>0,p=gm?1-clamp(gv/100,0,1):rd?0:clamp(s.cd/s.max,0,1),hs=(p*100).toFixed(0)+'%',mc=maxCh(s);
+    if(h.cov._h!==hs){h.cov._h=hs;h.cov.style.height=hs;}setT(h.cdn,gm?Math.floor(gv)+'%':!rd?s.cd.toFixed(1):'');h.el.classList.toggle('gauge',gm);if(gm){const gs=(gv/100).toFixed(3);if(h._g!==gs){h._g=gs;h.el.style.setProperty('--g',gs);}}h.el.classList.toggle('full',gm&&gv>=99.5);h.el.classList.toggle('firing',gm&&!!run.pg);setT(h.chg,mc>1?'●'.repeat(s.ch)+'○'.repeat(Math.max(0,mc-s.ch)):'');
     h.el.classList.toggle('cool',!rd);h.el.classList.toggle('ready',rd);h.el.classList.toggle('maxed',!s.fusion&&s.evo>=EVO_MAX);h.el.classList.toggle('blink',s.blink>0);h.el.classList.toggle('glow',s.glow>0);}
   const b=run.boss,gd=run.guard&&!run.guard.dead?run.guard:null,bt=b||gd;show($('hBoss'),!!bt);
   if(bt){const isB=bt===b,hue=isB?BOSS_KINDS[b.kind].hue:gd.color,f=clamp(fin(bt.hp/bt.maxHp),0,1);

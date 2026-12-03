@@ -89,7 +89,7 @@ function drawProj(){const c=ctx,K=CONFIG.SKILL,lx=S.mx,ly=S.my;c.globalComposite
     for(const g of sg)if(g[4]>0){dg(edge||HUES[(g[4]*4)%12],g[0],g[1],w*1.6+14,0.9);dg(COL.white,g[0],g[1],w*0.6+5,1);}
     if(b.cryst&&!b.giant){c.globalAlpha=0.7;c.lineWidth=1;c.strokeStyle='#cfefff';c.setLineDash([2,10]);c.lineDashOffset=-run.clock*80;c.beginPath();for(const g of sg){const dx=g[2]-g[0],dy=g[3]-g[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*(w/2+5),ny=dx/l*(w/2+5);c.moveTo(g[0]+nx,g[1]+ny);c.lineTo(g[2]+nx,g[3]+ny);c.moveTo(g[0]-nx,g[1]-ny);c.lineTo(g[2]-nx,g[3]-ny);}c.stroke();c.setLineDash([]);}}
   c.lineCap='butt';
-  drawBaits(c);drawSonar(c);drawForestSkills(c);drawForest(c);drawSkyMid(c);drawMoonMid(c);drawSpaceMid(c);drawElFx(c);c.globalCompositeOperation='lighter';c.globalAlpha=1;
+  drawBaits(c);drawSonar(c);drawForestSkills(c);drawForest(c);drawSkyMid(c);drawMoonMid(c);drawSpaceMid(c);drawElFx(c);drawFeats(c);c.globalCompositeOperation='lighter';c.globalAlpha=1;
 }
 function drawFx(){const c=ctx;c.globalCompositeOperation='lighter';
   const pl=run.pillars;for(let i=0;i<pl.length;i++){const q=pl[i],p=q.t/q.dur,a=p<0.2?p/0.2:1-(p-0.2)/0.8,w=q.w*(0.4+0.6*Math.min(1,p*4)),col=q.rainbow?HUES[Math.floor(run.clock*12)%12]:q.col,rg=hexRgb(col),top=q.up?q.y-q.up*(0.5+0.5*Math.min(1,p*5)):0;

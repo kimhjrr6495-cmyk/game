@@ -5,7 +5,7 @@
    - 모든 원소 융합은 run.efx 한 배열에서 돈다 (o.k = 종류). 그리기는 drawElFx(가운데 층), drawElOver(화면 덮개). */
 CONFIG.EFUSE={
   trench:{dur:6,hw:52,pullR:240,pull:190,tick:0.25,dmg:9.6,ramp:0.5,rampMax:3,erR:90,erGap:80,er:72},
-  ygg:{dur:8,tick:0.5,dmg:2.9,root:0.7,heal:20,boss:9},
+  ygg:{dur:8,tick:0.5,dmg:2.2,root:0.7,heal:20,boss:9},
   bif:{beam:22,fin:27,gap:0.12,boss:6},
   ecl:{dur:4,share:0.5,cap:1600,floor:800},
   bang:{dmg:13,boss:6,band:46,slow:3,stars:5,sdmg:3.2,siv:0.5,srange:320},
@@ -50,7 +50,7 @@ const EF_DESC={
   'el:deep+sky':F=>`물기둥 ${F.spout.n}개가 ${F.spout.dur}초간 무리를 찾아 떠돌며 빨아들이고 ${F.spout.tick}초마다 ${n1(F.spout.dmg)}P. 끝나며 비가 쏟아진다(반경 ${F.spout.endR}, ${n1(F.spout.end)}P).`,
   'el:deep+moon':F=>`파도가 왼쪽에서 오른쪽으로 화면을 쓸며 ${n1(F.tide.d1)}P와 함께 밀어내고, 썰물이 되돌아오며 ${n1(F.tide.d2)}P.`,
   'el:deep+star':F=>`커서를 지나는 별의 강이 ${F.milky.dur}초간 흐른다. 강 안의 생물을 하류로 떠밀며 ${F.milky.tick}초마다 ${n1(F.milky.dmg)}P.`,
-  'el:forest+forest':F=>`커서 자리에 세계수가 ${F.ygg.dur}초간 자란다. 뿌리가 화면 전체로 퍼져 ${F.ygg.tick}초마다 모든 생물에 ${n1(F.ygg.dmg)}P와 속박. 마지막에 꽃이 피며 등불 +${F.ygg.heal}.`,
+  'el:forest+forest':F=>`커서 자리에 세계수가 ${F.ygg.dur}초간 자란다. 뿌리가 화면 전체로 퍼져 ${F.ygg.tick}초마다 모든 생물에 ${n1(F.ygg.dmg)}P와 속박. 가지 끝에서는 ${F.ygg.pat}초마다 꽃잎 폭풍(${n1(F.ygg.pPetal)}P) → 공명파(${n1(F.ygg.pSonic)}P) → 가시 채찍(${n1(F.ygg.pThorn)}P) → 포자 폭탄(${n1(F.ygg.pSpore)}P)이 차례로 쏟아진다. 마지막에 꽃이 피며 등불 +${F.ygg.heal}.`,
   'el:forest+sky':F=>`홀씨 ${F.dand.n}개가 바람을 타고 퍼진다. 닿은 생물에 싹을 틔워 ${F.dand.root}초 속박한 뒤 터진다(반경 ${F.dand.r}, ${n1(F.dand.dmg)}P). 보스에는 홀씨 ${F.dand.boss}개까지.`,
   'el:forest+moon':F=>`은빛 늑대 ${F.wolf.n}마리가 ${F.wolf.dur}초간 가장 강한 적부터 사냥한다. 물기 ${n1(F.wolf.dmg)}P, 치명타 확률 ${Math.round(F.wolf.crit*100)}%.`,
   'el:forest+star':F=>`별똥 ${F.sseed.n}개가 무리에 떨어져(반경 ${F.sseed.r}, ${n1(F.sseed.dmg)}P) 별빛 나무로 자란다. 나무는 ${F.sseed.dur}초간 주변을 속박하고 ${F.sseed.bt}초마다 광선 ${n1(F.sseed.beam)}P.`,
@@ -130,6 +130,7 @@ function efYgg(x,y){sfx('syn');flash(0.1);const segs=[],tips=[];
 function updYgg(o,dt){const F=EF.ygg;o.tick-=dt;
   if(o.tick<=0&&o.t<F.dur-0.3){o.tick+=F.tick;o.pulses.push(o.t);if(o.pulses.length>3)o.pulses.shift();const d=skillDmg(F.dmg);
     efMobs(c=>{damage(c,d,'skill',null);efRoot(c,F.root);});efBossAll(d*F.boss);}
+  if(o.t>1.1&&o.t<F.dur-0.4){o.pt=(o.pt===undefined?0:o.pt)-dt;if(o.pt<=0){o.pt+=F.pat;const kd=TREE_PAT[(o.pi=(o.pi||0)+1)%4],cf={petal:F.pPetal,sonic:F.pSonic,thorn:F.pThorn,spore:F.pSpore}[kd];treeAtk(kd,o.x,kd==='thorn'?o.y:o.y-170,skillDmg(cf),1.5,'skill');}}
   o.lf-=dt;if(o.lf<=0&&o.tips.length){o.lf=0.08;const tp=o.tips[rint(0,o.tips.length-1)],g=Math.min(1,o.t/1.2);if(g>=1)part(o.x+tp[0]*1.25,o.y+tp[1]*1.25,rnd(-20,20),rnd(-10,10),rnd(1.5,2.4),tp[3]?'#ffe9a8':'#b8ff9a',rnd(1.2,2),0.6,30);}
   if(!o.bloom&&o.t>=F.dur-0.3){o.bloom=true;run.lantern=Math.min(run.lanternMax,run.lantern+F.heal);sfx('buff');flash(0.15);
     const cx=o.x,cy=o.y-160;ring(cx,cy,20,260,0.8,'#ffb8d8',3,{a:0.9});ring(cx,cy,10,180,0.6,'#b8ff9a',2,{a:0.7,delay:0.1});

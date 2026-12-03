@@ -55,6 +55,7 @@ function updSeeds(dt){const K=CONFIG.SKILL.seed,qs=run.seeds,ev=seedEvo();
     if(q.g<1){let rate=1/K.grow*(q.ev>=1?K.fertile:1);if(q.ev>=3&&qs.some(o=>o!==q&&!o.dead&&Math.hypot(o.x-q.x,o.y-q.y)<K.colonyR))rate*=K.colonyMul;q.g=Math.min(1,q.g+rate*dt);if(q.g>=1){ring(q.x,q.y,6,50,0.4,'#ffe8f6',1.6,{a:0.9});burst(q.x,q.y,'#ffd8f0',10,120,0.5,2);}}
     const D=sumMul();
     if(q.tree){q.shot-=dt;if(q.shot<=0){q.shot+=K.treeShot;for(let k=0;k<2;k++){const t=findTarget(q.x+rnd(-200,200),q.y+rnd(-200,200),'near',420,null);if(t)seedShot(q.x,q.y-30,t,skillDmg(K.treeDmg)*D,true);}}
+      if(q.t>0.9){q.pat=(q.pat===undefined?0.4:q.pat)-dt;if(q.pat<=0){q.pat+=K.pat;const kd=TREE_PAT[(q.pi=(q.pi||0)+1)%4],cf={petal:K.pPetal,sonic:K.pSonic,thorn:K.pThorn,spore:K.pSpore}[kd];treeAtk(kd,q.x,kd==='petal'||kd==='spore'?q.y-70:q.y-20,skillDmg(cf)*D,1,'seed');}}
       if(Math.hypot(S.mx-q.x,S.my-q.y)<K.treeR)run.lantern=Math.min(run.lanternMax,run.lantern+K.treeHeal*dt);}
     else{q.shot-=dt;if(q.shot<=0){q.shot+=K.thornT;const n=q.g<0.5?1:q.g<1?2:3;const t=findTarget(q.x,q.y,'near',K.range,null);if(t)for(let k=0;k<n;k++)seedShot(q.x,q.y-8,t,skillDmg(K.thornDmg)*D,false);}}
     if(q.g>=1){q.pol-=dt;if(q.pol<=0){q.pol+=K.bloomT;const r=K.bloomR*(q.tree?1.4:1);aoe(q.x,q.y,r,skillDmg(K.bloomDmg)*D,'seed',null);ring(q.x,q.y,r*0.3,r,0.45,'#ffe0f2',1.4,{a:0.6});burst(q.x,q.y,'#fff0b8',8,r*2,0.6,1.6,-20);}
@@ -69,16 +70,17 @@ function updSeeds(dt){const K=CONFIG.SKILL.seed,qs=run.seeds,ev=seedEvo();
     p.x+=p.vx*dt;p.y+=p.vy*dt;}}
 
 /* ================= 도깨비불 ================= */
-function castWisp(s,x,y){const K=CONFIG.SKILL.wisp,ev=s.evo,n=ev>=1?K.flock:K.n,dur=K.dur+(ev>=5?K.wander:0);sfx('ray');
+function castWisp(s,x,y){const K=CONFIG.SKILL.wisp,ev=s.evo,n=ev>=6?K.legionN:ev>=1?K.flock:K.n,dur=K.dur+(ev>=5?K.wander:0);sfx('ray');
   for(let i=0;i<n;i++){const a=i*TAU/n;run.wisps.push({x:x+Math.cos(a)*20,y:y+Math.sin(a)*20,vx:Math.cos(a)*120,vy:Math.sin(a)*120,t:0,dur:dur+rnd(-0.3,0.3),tgt:null,last:null,cd:0.15*i,ev:ev,ph:rnd(TAU),proc:false,trail:[],dead:false});}
   ring(x,y,6,50,0.4,SKILLS.wisp.color,1.6,{a:0.8});
-  if(ev>=6)wispProcession();}
+}
 function wispProcession(){const K=CONFIG.SKILL.wisp,dir=Math.random()<0.5?1:-1,y0=rnd(H*0.25,H*0.75),hit=new Set();
   for(let i=0;i<K.procN;i++){const x=dir>0?-40-i*30:W+40+i*30;run.wisps.push({x:x,y:y0,bx:x,by:y0,vx:dir*K.procSpd,vy:0,t:0,dur:9,ev:6,ph:i*0.55,proc:true,hit:hit,trail:[],dead:false});}}
 function wispHit(w,c){const K=CONFIG.SKILL.wisp,D=sumMul();damage(c,skillDmg(w.proc?K.procDmg:K.dmg)*D,'wisp',{x:w.x,y:w.y});burst(c.x,c.y,'#9fe8ff',5,110,0.3,1.6);
+  if(w.ev>=6&&!w.proc){aoe(c.x,c.y,K.splashR,skillDmg(K.splash)*D,'wisp',null);ring(c.x,c.y,6,K.splashR,0.3,'#7fd8ff',1.6,{a:0.8});dg('#3f7fff',c.x,c.y,K.splashR,0.3);}
   if(c.dead||c.isLure||c.isBoss)return;c.wb=K.burnT;if(!(c.wbT>0))c.wbT=0.5;if(w.ev>=3&&canCC(c)){c.beg=K.begT;if(!(c.begT>0))c.begT=0.5;}}
 function updWisps(dt){const K=CONFIG.SKILL.wisp,ws=run.wisps;
-  for(let i=0;i<ws.length;i++){const w=ws[i];w.t+=dt;if(w.t>=w.dur){w.dead=true;continue;}
+  for(let i=0;i<ws.length;i++){const w=ws[i];w.t+=dt;if(w.rec){w.t=Math.min(w.t,w.dur-0.7);const k=Math.min(1,dt*11);w.x+=(S.mx-w.x)*k;w.y+=(S.my-w.y)*k;w.trail.push(w.x,w.y);if(w.trail.length>16)w.trail.splice(0,2);continue;}if(w.t>=w.dur){w.dead=true;continue;}
     if(w.proc){w.x+=w.vx*dt;w.y=w.by+Math.sin(w.t*2.2+w.ph)*60+Math.sin(w.x*0.004)*80;if((w.vx>0&&w.x>W+80)||(w.vx<0&&w.x<-80)){w.dead=true;continue;}
       if(w.x>-20&&w.x<W+20){inCircle(w.x,w.y,K.procR,c=>{if(w.hit.has(c))return;w.hit.add(c);wispHit(w,c);});if(bossUp()&&!w.hit.has(run.boss)){const h=bossHit(w.x,w.y,K.procR);if(h){w.hit.add(run.boss);damage(h===2?run.boss.lure:run.boss,skillDmg(K.procDmg),'wisp',null);}}}}
     else{w.cd-=dt;if(!w.tgt||w.tgt.dead||(w.tgt.isLure&&!bossUp())){w.tgt=(w.last&&findTarget(w.x,w.y,'near',700,new Set([w.last])))||findTarget(w.x,w.y,'near',700,null);}
@@ -99,6 +101,7 @@ function forestMobTick(c,dt){const K=CONFIG.SKILL.wisp;
 /* 혼불 · 혼구슬 · 개화 — kill()에서 부른다 */
 function forestSkillKill(c,src){const K=CONFIG.SKILL.wisp;
   if(c.wb>0&&run.wispEvo>=2){const x=c.x,y=c.y,n=findTarget(x,y,'near',K.soulR,new Set([c]));if(n&&!n.isLure){run.rays.push({w:1.4,x1:x,y1:y,x2:n.x,y2:n.y,t:0.25,max:0.25,col:'#7fd8ff',dead:false});n.wb=K.burnT;if(!(n.wbT>0))n.wbT=0.3;}}
+  if(src==='wisp'&&run.wispEvo>=6)spawnEmber(c.x,c.y);
   if(src==='wisp'&&run.wispEvo>=4&&Math.random()<K.orbChance){spawnMote(c.x,c.y,Z().lum*K.orbLum*lumMul(),'#bfe8ff');ring(c.x,c.y,4,26,0.4,'#bfe8ff',1.6,{a:0.9});dg('#bfe8ff',c.x,c.y,30,0.5);}
   if(c.root>0&&c.bloomOK&&run.vineEvo>=5)vineBloom(c);}
 
@@ -301,7 +304,7 @@ function drawWisp(c,w,t,fo,sc){const sp=Math.hypot(w.vx,w.vy)||1,ux=-w.vx/sp,uy=
 function drawWisps(c,t){c.globalCompositeOperation='lighter';const ws=run.wisps;
   /* 행렬: 앞뒤 도깨비불을 잇는 희미한 실 */
   c.strokeStyle='#9fb8ff';c.lineWidth=1;let pv=null;for(const w of ws){if(w.dead||!w.proc){pv=null;continue;}if(pv&&Math.abs(pv.x-w.x)<60){c.globalAlpha=0.16;c.beginPath();c.moveTo(pv.x,pv.y);c.lineTo(w.x,w.y);c.stroke();}pv=w;}
-  for(const w of ws){if(w.dead)continue;const fo=Math.min(1,(w.dur-w.t)/0.6,w.t/0.2);drawWisp(c,w,t,fo,w.proc?1.35:1);}
+  for(const w of ws){if(w.dead)continue;const fo=Math.min(1,(w.dur-w.t)/0.6,w.t/0.2);drawWisp(c,w,t,fo,w.proc?1.35:w.ember?0.8:w.ev>=6?1.45:1);}
   /* 화상: 몸에서 푸른 불길이 오른다 · 홀림: 머리 위 보랏빛 소용돌이 */
   const cs=run.creatures;for(let i=0;i<cs.length;i++){const o=cs[i];if(o.dead)continue;
     if(o.wb>0){const a=Math.min(1,o.wb*2),R=o.r*0.2+1.6;for(let k=0;k<3;k++){const fx=o.x+(k-1)*o.r*0.55,fy=o.y-o.r*0.15+Math.abs(k-1)*o.r*0.25,L=(o.r*0.55+6)*(0.8+0.25*Math.sin(t*15+k*2+o.ph)),wb=Math.sin(t*9+k+o.ph)*R;

@@ -4,7 +4,7 @@
 function castPrism(s,x,y){const K=CONFIG.SKILL.prism;fireBeam(s,x,y,{main:true});
   if(s.evo>=5){run.shards.push({x:x,y:y,t:0,dur:K.shardT,tick:K.shardTick,a:rnd(TAU),dead:false});ring(x,y,60,8,0.3,COL.white,2,{a:1});}}
 function fireBeam(s,x,y,o){const K=CONFIG.SKILL.prism,sw=!o.giant&&s.evo>=3,tilt=s.evo>=1?K.tilt*(Math.random()<0.5?1:-1):0;
-  const b={x:x,y:y,a0:o.giant?o.a:tilt,a:o.giant?o.a:tilt,refl:o.giant?K.convBounce:(s.evo>=1?K.bounces:0),sweep:sw,cryst:s.evo>=2,burn:s.evo>=4,conv:!!o.main&&s.evo>=6,giant:!!o.giant,
+  const b={x:x,y:y,a0:o.giant?o.a:tilt,a:o.giant?o.a:tilt,refl:o.giant?K.convBounce:(s.evo>=1?K.bounces:0),sweep:sw,cryst:s.evo>=2,burn:s.evo>=4,conv:false,giant:!!o.giant,
     mul:o.giant?K.convDmg/K.dmg:1,w:o.giant?K.convW:K.width,t:o.giant?0:-K.warn,dur:o.giant?K.convShow:(sw?K.sweepT:K.show),hits:new Map(),fired:false,segs:[],dead:false};
   beamSegs(b);run.beams.push(b);return b;}
 function rayPath(x,y,a,n,out){let dx=Math.cos(a),dy=Math.sin(a);x=clamp(x,1,W-1);y=clamp(y,1,H-1);
