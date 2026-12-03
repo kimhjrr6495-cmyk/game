@@ -4,21 +4,21 @@
    - 키는 'el:원소a+원소b' (원소 순서 deep, forest, sky, moon, star).
    - 모든 원소 융합은 run.efx 한 배열에서 돈다 (o.k = 종류). 그리기는 drawElFx(가운데 층), drawElOver(화면 덮개). */
 CONFIG.EFUSE={
-  levi:{dur:2.6,head:120,body:80,dmg:22,pilR:200,pil:10},
-  ygg:{dur:8,tick:0.5,dmg:1.6,root:0.7,heal:20},
-  bif:{beam:8,fin:10,gap:0.12},
-  ecl:{dur:4,share:0.2,cap:40,floor:6},
-  bang:{dmg:9,band:46,slow:3},
-  mang:{dur:6,max:14,grab:6,tick:0.5,dmg:2,pull:38,boss:3},
-  spout:{n:3,dur:6,r:95,pullR:180,pull:150,tick:0.3,dmg:1.5,spd:120,endR:160,end:6},
-  tide:{w:220,d1:14,d2:10,push:260},
-  milky:{dur:6,hw:80,tick:0.25,dmg:1.6,flow:95},
-  dand:{n:60,root:1,r:50,dmg:6,boss:16},
-  wolf:{n:6,dur:6,spd:560,dmg:4,cd:0.85,crit:0.35,boss:3},
-  sseed:{n:8,r:70,dmg:6,dur:6,rr:110,bt:0.6,beam:3,range:280},
-  halo:{dur:8,r0:60,r1:400,band:34,tick:0.25,dmg:2},
-  shower:{n:40,dur:6,r:60,dmg:5},
-  mfall:{fall:1.1,r:300,dmg:20,frags:5,orb:150,dur:6,tick:0.4,fr:40,fd:2}
+  trench:{dur:6,hw:52,pullR:240,pull:190,tick:0.25,dmg:9.6,ramp:0.5,rampMax:3,erR:90,erGap:80,er:72},
+  ygg:{dur:8,tick:0.5,dmg:2.9,root:0.7,heal:20,boss:9},
+  bif:{beam:22,fin:27,gap:0.12,boss:6},
+  ecl:{dur:4,share:0.5,cap:1600,floor:800},
+  bang:{dmg:13,boss:6,band:46,slow:3,stars:5,sdmg:3.2,siv:0.5,srange:320},
+  mang:{dur:6,max:14,grab:42,tick:0.5,dmg:14,pull:38,boss:3},
+  spout:{n:4,dur:6,r:115,pullR:230,pull:150,tick:0.3,dmg:8.6,spd:120,endR:160,end:34},
+  tide:{w:220,d1:23,d2:16,push:260,boss:12},
+  milky:{dur:6,hw:120,tick:0.25,dmg:61,flow:95},
+  dand:{n:90,root:1,r:65,dmg:90,boss:6},
+  wolf:{n:8,dur:6,spd:560,dmg:48,cd:0.85,crit:0.35,boss:3},
+  sseed:{n:8,r:70,dmg:33,dur:6,rr:110,bt:0.6,beam:16,range:280},
+  halo:{dur:8,r0:60,r1:400,band:54,tick:0.25,dmg:34},
+  aurora:{n:3,dur:6,h:110,tick:0.25,dmg:8.0,burst:20,chMax:6,boss:3},
+  mfall:{fall:1.1,r:360,dmg:220,frags:7,orb:150,dur:6,tick:0.4,fr:55,fd:22}
 };
 const EF=CONFIG.EFUSE;
 const EL_ORDER=['deep','forest','sky','moon','star'];
@@ -26,25 +26,46 @@ function elKey(a,b){return'el:'+(EL_ORDER.indexOf(a)<=EL_ORDER.indexOf(b)?a+'+'+
 function elPairName(id){return id.slice(3).split('+').map(e=>ELEMENTS[e].name).join(' + ');}
 function fusePairText(id){return id.indexOf('el:')===0?id.slice(3).split('+').map(e=>ELEMENTS[e].name+' 스킬').join(' + '):id.split('+').map(k=>SKILLS[k].name).join(' + ');}
 Object.assign(FUSIONS,{
-  'el:deep+deep':{name:'리바이어던',en:'LEVIATHAN',color:'#6fe8ff',desc:'빛나는 거대 고래가 심연에서 솟구쳐 화면을 가로지른다. 머리에 닿은 생물마다 22P, 커서 자리에 물기둥(반경 200, 10P).'},
-  'el:deep+forest':{name:'맹그로브',en:'MANGROVE',color:'#7fe8a0',desc:'화면 아래로 물이 차오르고 뿌리 14개가 생물을 붙잡아 끌어내린다. 붙잡을 때 6P, 6초간 초당 4P. 붙잡힌 동안 속박.'},
-  'el:deep+sky':{name:'용오름',en:'WATERSPOUT',color:'#9fe4ff',desc:'물기둥 3개가 6초간 무리를 찾아 떠돌며 빨아들이고 0.3초마다 1.5P. 끝나며 비가 쏟아진다(반경 160, 6P).'},
-  'el:deep+moon':{name:'해일',en:'TIDAL SURGE',color:'#9ff6ff',desc:'파도가 왼쪽에서 오른쪽으로 화면을 쓸며 14P와 함께 밀어내고, 썰물이 되돌아오며 10P.'},
-  'el:deep+star':{name:'은하수',en:'MILKY WAY',color:'#cfe0ff',desc:'커서를 지나는 별의 강이 6초간 흐른다. 강 안의 생물을 하류로 떠밀며 0.25초마다 1.6P.'},
-  'el:forest+forest':{name:'세계수',en:'YGGDRASIL',color:'#b8ff9a',desc:'커서 자리에 세계수가 8초간 자란다. 뿌리가 화면 전체로 퍼져 0.5초마다 모든 생물에 1.6P와 속박. 마지막에 꽃이 피며 등불 +20.'},
-  'el:forest+sky':{name:'민들레 바람',en:'DANDELION GALE',color:'#f4ffe8',desc:'홀씨 60개가 바람을 타고 퍼진다. 닿은 생물에 싹을 틔워 1초 속박한 뒤 터진다(반경 50, 6P). 보스에는 홀씨 16개까지.'},
-  'el:forest+moon':{name:'늑대 무리',en:'WOLF PACK',color:'#dfe8ff',desc:'은빛 늑대 6마리가 6초간 가장 강한 적부터 사냥한다. 물기 4P, 치명타 확률 35%.'},
-  'el:forest+star':{name:'별씨',en:'STARSEED',color:'#e8f0a0',desc:'별똥 8개가 무리에 떨어져(반경 70, 6P) 별빛 나무로 자란다. 나무는 6초간 주변을 속박하고 0.6초마다 광선 3P.'},
-  'el:sky+sky':{name:'비프로스트',en:'BIFRÖST',color:'#ffe98a',desc:'화면을 가로지르는 무지개에서 일곱 빛기둥이 차례로 내리꽂힌다. 두 번 훑을 때마다 8P, 마지막 일제 사격 10P.'},
-  'el:sky+moon':{name:'달무리',en:'MOON HALO',color:'#e8eeff',desc:'커서 둘레에 달무리가 8초간 반경 60에서 400까지 번진다. 고리에 닿은 생물은 0.25초마다 확정 치명타 2P.'},
-  'el:sky+star':{name:'유성우',en:'METEOR SHOWER',color:'#ffd9a0',desc:'6초간 유성 40개가 비스듬히 쏟아진다. 하나마다 반경 60, 5P. 하늘 맵의 강풍 때는 바람을 따라 기운다.'},
-  'el:moon+moon':{name:'월식',en:'TOTAL ECLIPSE',color:'#ff6a5a',desc:'4초간 화면이 붉게 가려지며 모든 공격이 치명타가 된다. 끝나면 붉은 달빛이 화면의 모든 적에게 그동안 준 피해의 20%(최소 6P, 최대 40P).'},
-  'el:moon+star':{name:'달 낙하',en:'MOONFALL',color:'#f4f6ff',desc:'달이 커서 자리에 떨어진다(반경 300, 20P). 파편 5개가 6초간 주위를 돌며 0.4초마다 2P.'},
-  'el:star+star':{name:'빅뱅',en:'BIG BANG',color:'#fff3c4',desc:'커서에서 하얀 고리 3개가 화면 끝까지 퍼진다. 고리마다 9P. 남은 성운 먼지가 3초간 생물을 느리게 한다.'}
+  'el:deep+deep':{name:'해구',en:'TRENCH',color:'#4fe8d4'},
+  'el:deep+forest':{name:'맹그로브',en:'MANGROVE',color:'#7fe8a0'},
+  'el:deep+sky':{name:'용오름',en:'WATERSPOUT',color:'#9fe4ff'},
+  'el:deep+moon':{name:'해일',en:'TIDAL SURGE',color:'#9ff6ff'},
+  'el:deep+star':{name:'은하수',en:'MILKY WAY',color:'#cfe0ff'},
+  'el:forest+forest':{name:'세계수',en:'YGGDRASIL',color:'#b8ff9a'},
+  'el:forest+sky':{name:'민들레 바람',en:'DANDELION GALE',color:'#f4ffe8'},
+  'el:forest+moon':{name:'늑대 무리',en:'WOLF PACK',color:'#dfe8ff'},
+  'el:forest+star':{name:'별씨',en:'STARSEED',color:'#e8f0a0'},
+  'el:sky+sky':{name:'비프로스트',en:'BIFRÖST',color:'#ffe98a'},
+  'el:sky+moon':{name:'달무리',en:'MOON HALO',color:'#e8eeff'},
+  'el:sky+star':{name:'오로라',en:'AURORA',color:'#7dffb0'},
+  'el:moon+moon':{name:'월식',en:'TOTAL ECLIPSE',color:'#ff6a5a'},
+  'el:moon+star':{name:'달 낙하',en:'MOONFALL',color:'#f4f6ff'},
+  'el:star+star':{name:'빅뱅',en:'BIG BANG',color:'#fff3c4'}
 });
-const EF_CAST={'el:deep+deep':efLevi,'el:deep+forest':efMang,'el:deep+sky':efSpout,'el:deep+moon':efTide,'el:deep+star':efMilky,
+/* 설명은 CONFIG.EFUSE 숫자로 만든다 — 숫자를 바꾸면 설명도 따라 바뀐다 */
+const n1=v=>String(Math.round(v*10)/10);
+const EF_DESC={
+  'el:deep+deep':F=>`커서를 지나는 해구가 ${F.trench.dur}초간 갈라진다. 주변 생물을 틈으로 끌어당기고, 틈 안의 생물은 0.25초마다 ${n1(F.trench.dmg)}P — 오래 머물수록 수압이 올라 최대 ${F.trench.rampMax}배. 닫히며 해구를 따라 빛이 분출한다(${n1(F.trench.er)}P).`,
+  'el:deep+forest':F=>`화면 아래로 물이 차오르고 뿌리 ${F.mang.max}개가 생물을 붙잡아 끌어내린다. 붙잡을 때 ${n1(F.mang.grab)}P, ${F.mang.dur}초간 초당 ${n1(F.mang.dmg/F.mang.tick)}P. 붙잡힌 동안 속박.`,
+  'el:deep+sky':F=>`물기둥 ${F.spout.n}개가 ${F.spout.dur}초간 무리를 찾아 떠돌며 빨아들이고 ${F.spout.tick}초마다 ${n1(F.spout.dmg)}P. 끝나며 비가 쏟아진다(반경 ${F.spout.endR}, ${n1(F.spout.end)}P).`,
+  'el:deep+moon':F=>`파도가 왼쪽에서 오른쪽으로 화면을 쓸며 ${n1(F.tide.d1)}P와 함께 밀어내고, 썰물이 되돌아오며 ${n1(F.tide.d2)}P.`,
+  'el:deep+star':F=>`커서를 지나는 별의 강이 ${F.milky.dur}초간 흐른다. 강 안의 생물을 하류로 떠밀며 ${F.milky.tick}초마다 ${n1(F.milky.dmg)}P.`,
+  'el:forest+forest':F=>`커서 자리에 세계수가 ${F.ygg.dur}초간 자란다. 뿌리가 화면 전체로 퍼져 ${F.ygg.tick}초마다 모든 생물에 ${n1(F.ygg.dmg)}P와 속박. 마지막에 꽃이 피며 등불 +${F.ygg.heal}.`,
+  'el:forest+sky':F=>`홀씨 ${F.dand.n}개가 바람을 타고 퍼진다. 닿은 생물에 싹을 틔워 ${F.dand.root}초 속박한 뒤 터진다(반경 ${F.dand.r}, ${n1(F.dand.dmg)}P). 보스에는 홀씨 ${F.dand.boss}개까지.`,
+  'el:forest+moon':F=>`은빛 늑대 ${F.wolf.n}마리가 ${F.wolf.dur}초간 가장 강한 적부터 사냥한다. 물기 ${n1(F.wolf.dmg)}P, 치명타 확률 ${Math.round(F.wolf.crit*100)}%.`,
+  'el:forest+star':F=>`별똥 ${F.sseed.n}개가 무리에 떨어져(반경 ${F.sseed.r}, ${n1(F.sseed.dmg)}P) 별빛 나무로 자란다. 나무는 ${F.sseed.dur}초간 주변을 속박하고 ${F.sseed.bt}초마다 광선 ${n1(F.sseed.beam)}P.`,
+  'el:sky+sky':F=>`화면을 가로지르는 무지개에서 일곱 빛기둥이 차례로 내리꽂힌다. 두 번 훑을 때마다 ${n1(F.bif.beam)}P, 마지막 일제 사격 ${n1(F.bif.fin)}P.`,
+  'el:sky+moon':F=>`커서 둘레에 달무리가 ${F.halo.dur}초간 반경 ${F.halo.r0}에서 ${F.halo.r1}까지 번진다. 고리에 닿은 생물은 ${F.halo.tick}초마다 확정 치명타 ${n1(F.halo.dmg)}P.`,
+  'el:sky+star':F=>`오로라 장막 ${F.aurora.n}겹이 ${F.aurora.dur}초에 걸쳐 화면 위에서 아래로 내려온다. 장막에 닿은 생물은 ${F.aurora.tick}초마다 ${n1(F.aurora.dmg)}P와 함께 하전되고, 끝에 자기 폭풍이 하전량만큼 내리꽂힌다(하전 1마다 ${n1(F.aurora.burst)}P, 최대 ${F.aurora.chMax}).`,
+  'el:moon+moon':F=>`${F.ecl.dur}초간 화면이 붉게 가려지며 모든 공격이 치명타가 된다. 끝나면 붉은 달빛이 화면의 모든 적에게 그동안 준 피해의 ${Math.round(F.ecl.share*100)}%(최소 ${n1(F.ecl.floor)}P, 최대 ${n1(F.ecl.cap)}P).`,
+  'el:moon+star':F=>`달이 커서 자리에 떨어진다(반경 ${F.mfall.r}, ${n1(F.mfall.dmg)}P). 파편 ${F.mfall.frags}개가 ${F.mfall.dur}초간 주위를 돌며 ${F.mfall.tick}초마다 ${n1(F.mfall.fd)}P.`,
+  'el:star+star':F=>`커서에서 하얀 고리 3개가 화면 끝까지 퍼진다(고리마다 ${n1(F.bang.dmg)}P). 폭발 자리에 갓 태어난 별 ${F.bang.stars}개가 남아 ${F.bang.siv}초마다 가까운 적에게 별빛 ${n1(F.bang.sdmg)}P를 쏘고, 성운 먼지가 ${F.bang.slow}초간 생물을 느리게 한다.`
+};
+function efDescs(){for(const k in EF_DESC)FUSIONS[k].desc=EF_DESC[k](EF);}
+efDescs();
+const EF_CAST={'el:deep+deep':efTrench,'el:deep+forest':efMang,'el:deep+sky':efSpout,'el:deep+moon':efTide,'el:deep+star':efMilky,
   'el:forest+forest':efYgg,'el:forest+sky':efDand,'el:forest+moon':efWolf,'el:forest+star':efSseed,'el:sky+sky':efBif,
-  'el:sky+moon':efHalo,'el:sky+star':efShower,'el:moon+moon':efEcl,'el:moon+star':efMfall,'el:star+star':efBang};
+  'el:sky+moon':efHalo,'el:sky+star':efAurora,'el:moon+moon':efEcl,'el:moon+star':efMfall,'el:star+star':efBang};
 Object.assign(FUSION_CAST,EF_CAST);
 
 /* ---------- 공용 ---------- */
@@ -67,46 +88,37 @@ function drawElFx(c){const a=run.efx;if(!a.length)return;const t=run.clock;
 function drawElOver(c){const a=run.efx;for(let i=0;i<a.length;i++){const o=a[i];if(!o.dead&&o.k==='ecl'){c.save();drawEclOver(c,o,run.clock);c.restore();}}
   c.globalCompositeOperation='source-over';c.globalAlpha=1;}
 
-/* ============ 1. 리바이어던 LEVIATHAN — 심해+심해 ============ */
-function efLevi(x,y){const dir=x<W/2?-1:1,x0=dir>0?-420:W+420,x1=dir>0?W+420:-420;
-  sfx('whale');shake(0.3);flash(0.12);
-  efAdd({k:'levi',tx:x,ty:y,x0:x0,x1:x1,pc:clamp((x-x0)/(x1-x0),0.2,0.8),dur:EF.levi.dur,hit:new Set(),bh:0,pil:false,x:x0,y:H+260,a:0,bub:0});}
-function leviPos(o,p){const yb=H+260,x=lerp(o.x0,o.x1,p),y=p<o.pc?lerp(yb,o.ty,Math.sin(p/o.pc*Math.PI/2)):lerp(o.ty,yb,1-Math.cos((p-o.pc)/(1-o.pc)*Math.PI/2));return[x,y];}
-function updLevi(o,dt){const F=EF.levi,p=Math.min(1,o.t/o.dur),q=leviPos(o,p),q2=leviPos(o,Math.min(1,p+0.004));
-  o.x=q[0];o.y=q[1];const na=Math.atan2(q2[1]-q[1],q2[0]-q[0]);o.a=o.t<0.05?na:o.a+(na-o.a)*Math.min(1,dt*12);
-  const ca=Math.cos(o.a),sa=Math.sin(o.a),hx=o.x+ca*160,hy=o.y+sa*160,bx=o.x-ca*200,by=o.y-sa*200,d=skillDmg(F.dmg);
-  const hitC=c=>{if(o.hit.has(c))return;o.hit.add(c);damage(c,d,'skill',{x:o.x,y:o.y});if(!c.dead){efPush(c,ca*260-sa*120,sa*260+ca*120);sparks(c.x,c.y,'#bff6ff',3,200,0.3,1.4);}};
-  inCircle(hx,hy,F.head,hitC);
-  inCircle(o.x,o.y,260,c=>{if(!o.hit.has(c)&&segDist(c.x,c.y,hx,hy,bx,by)<F.body+c.r)hitC(c);});
-  if(!o.bh&&efBoss(hx,hy,F.head,d)){o.bh=1;shake(0.3);}
-  if(!o.pil&&p>=o.pc){o.pil=true;const X=o.tx,Y=o.ty;schedule(0.3,()=>efPillar(X,Y));}
-  o.bub-=dt;if(o.bub<=0&&o.y<H+80){o.bub=0.03;for(let k=0;k<2;k++){const u=rnd(-1,0.6)*200;part(o.x+ca*u+rnd(-20,20),o.y+sa*u+rnd(-30,30),rnd(-20,20),rnd(-60,-20),rnd(0.6,1.1),k?'#bff6ff':'#6fe8ff',rnd(1.2,2.6),1.5,-40);}}}
-function efPillar(x,y){const F=EF.levi;aoe(x,y,F.pilR,skillDmg(F.pil),'skill',null);shake(0.35);flash(0.1);sfx('sonar');
-  ring(x,y,20,F.pilR,0.5,'#9ff6ff',3,{a:0.9});ring(x,y,10,F.pilR*0.7,0.4,'#ffffff',1.5,{a:0.7,delay:0.06});
-  for(let k=0;k<40;k++)part(x+rnd(-50,50),y+rnd(-10,10),rnd(-120,120),rnd(-520,-200),rnd(0.6,1.1),k%3?'#9ff6ff':'#ffffff',rnd(1.5,3),1.2,520);
-  efAdd({k:'pil',x:x,y:y,dur:1});}
-function drawLevi(c,o,t){const s=2.5,L=160,H2=46,col='#6fe8ff',fl=Math.sin(o.t*5)*0.3;
-  c.globalCompositeOperation='lighter';dg(col,o.x,o.y,L*s*0.9,0.22);
-  c.translate(o.x,o.y);c.rotate(o.a);if(Math.cos(o.a)<0)c.scale(1,-1);c.scale(s,s);
-  dg('#ffffff',L*0.15,0,L*0.4,0.08);
-  c.beginPath();c.moveTo(L*0.64,0);c.bezierCurveTo(L*0.62,-H2*1.0,L*0.05,-H2*1.15,-L*0.38,-H2*0.42);c.quadraticCurveTo(-L*0.64,-H2*0.12,-L*0.74,0);c.quadraticCurveTo(-L*0.64,H2*0.2,-L*0.38,H2*0.48);c.bezierCurveTo(L*0.05,H2*1.05,L*0.56,H2*0.82,L*0.64,0);c.closePath();
-  c.globalAlpha=0.16;c.fillStyle=col;c.fill();c.globalAlpha=0.85;c.strokeStyle=col;c.lineWidth=1.2;c.stroke();c.globalAlpha=0.5;c.strokeStyle='#ffffff';c.lineWidth=0.45;c.stroke();
-  /* 꼬리지느러미 */
-  c.save();c.translate(-L*0.72,0);c.rotate(fl);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-L*0.12,-H2*0.25,-L*0.3,-H2*1.0);c.quadraticCurveTo(-L*0.17,-H2*0.2,-L*0.1,0);c.quadraticCurveTo(-L*0.17,H2*0.2,-L*0.3,H2*1.0);c.quadraticCurveTo(-L*0.12,H2*0.25,0,0);
-  c.globalAlpha=0.22;c.fillStyle=col;c.fill();c.globalAlpha=0.85;c.strokeStyle=col;c.lineWidth=1;c.stroke();c.restore();
-  /* 긴 가슴지느러미 */
-  const pf=Math.sin(o.t*3.2)*0.25;c.save();c.translate(L*0.22,H2*0.5);c.rotate(0.5+pf);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-L*0.08,H2*0.9,-L*0.36,H2*1.3);c.quadraticCurveTo(-L*0.12,H2*0.55,-L*0.1,-H2*0.05);
-  c.globalAlpha=0.2;c.fillStyle=col;c.fill();c.globalAlpha=0.8;c.strokeStyle=col;c.lineWidth=0.9;c.stroke();for(let k=1;k<4;k++)dg('#bff6ff',-L*0.09*k,H2*0.32*k,3,0.7);c.restore();
-  /* 배 주름 */
-  c.globalAlpha=0.35;c.strokeStyle=col;c.lineWidth=0.5;c.beginPath();for(let k=0;k<6;k++){const yy=H2*(0.2+k*0.1);c.moveTo(L*0.55,yy*0.4);c.quadraticCurveTo(L*0.2,yy+H2*0.1,-L*0.15,yy*0.7+H2*0.1);}c.stroke();
-  /* 옆구리 발광점 두 줄 */
-  for(let k=0;k<10;k++){const tw=0.55+0.45*Math.sin(t*5+k*0.9),xx=L*(0.42-k*0.095);dg('#bff6ff',xx,-H2*(0.5-k*0.025),3.2,0.8*tw);dg(col,xx+L*0.04,H2*0.05,2.4,0.55*tw);}
-  /* 눈 */
-  dg('#ffffff',L*0.46,-H2*0.18,5,1);dg(col,L*0.46,-H2*0.18,12,0.5);c.globalAlpha=0.7;c.strokeStyle='#ffffff';c.lineWidth=0.5;c.beginPath();c.arc(L*0.46,-H2*0.18,4,0,TAU);c.stroke();}
-function drawPil(c,o){const p=o.t/o.dur,h=420*eOC(p*1.6),f=1-p,w=70*(1-p*0.4);c.globalCompositeOperation='lighter';
-  const g=c.createLinearGradient(0,o.y-h,0,o.y);g.addColorStop(0,'rgba(159,246,255,0)');g.addColorStop(0.5,rgba('#9ff6ff',0.22*f));g.addColorStop(1,rgba('#ffffff',0.45*f));
-  c.fillStyle=g;c.beginPath();c.moveTo(o.x-w*0.5,o.y);c.quadraticCurveTo(o.x-w*0.35,o.y-h*0.5,o.x-w*0.15,o.y-h);c.lineTo(o.x+w*0.15,o.y-h);c.quadraticCurveTo(o.x+w*0.35,o.y-h*0.5,o.x+w*0.5,o.y);c.closePath();c.fill();
-  dg('#9ff6ff',o.x,o.y,150,0.4*f);dg('#ffffff',o.x,o.y,50,0.6*f);}
+/* ============ 1. 해구 TRENCH — 심해+심해 ============
+   커서를 지나는 해구가 갈라져 생물을 끌어당긴다. 틈 안에 오래 있을수록 수압 피해가 커지고(최대 rampMax배), 닫힐 때 해구를 따라 빛이 분출한다. */
+function efTrench(x,y){const F=EF.trench,L=Math.hypot(W,H)+120,pts=[];for(let u=-L/2;u<=L/2+1;u+=34)pts.push([u,rnd(-12,12),rnd(0.6,1.2)]);
+  sfx('collapse');shake(0.45);flash(0.12);efAdd({k:'trench',x:x,y:y,a:rnd(-0.38,0.38),L:L,dur:F.dur+0.9,pts:pts,tick:0,ins:new Map(),bt:0,erupt:false,bub:0});}
+function updTrench(o,dt){const F=EF.trench,ca=Math.cos(o.a),sa=Math.sin(o.a);
+  if(o.t<F.dur){const op=Math.min(1,o.t/0.4);o.tick-=dt;const tk=o.tick<=0;if(tk)o.tick+=F.tick;const d=skillDmg(F.dmg);
+    efMobs(c=>{const dx=c.x-o.x,dy=c.y-o.y,v=-dx*sa+dy*ca,av=Math.abs(v);if(av>F.pullR+c.r)return;
+      if(canCC(c)&&av>3){const sg=v>0?1:-1,sp=Math.min(av,F.pull*op*dt*(av<F.hw?0.35:1));c.x+=sa*sg*sp;c.y-=ca*sg*sp;}
+      if(av<=F.hw+c.r){const tin=(o.ins.get(c)||0)+dt;o.ins.set(c,tin);if(tk)damage(c,d*Math.min(F.rampMax,1+F.ramp*tin),'skill',null);}});
+    if(tk&&bossUp()){const b=run.boss,v=-(b.x-o.x)*sa+(b.y-o.y)*ca;if(Math.abs(v)<F.hw+CONFIG.BOSS.ry){o.bt+=F.tick;damage(b,d*Math.min(F.rampMax,1+F.ramp*o.bt),'skill',null);}}
+    o.bub-=dt;if(o.bub<=0){o.bub=0.03;const u=rnd(-o.L/2,o.L/2),px=o.x+ca*u,py=o.y+sa*u;if(px>-10&&px<W+10&&py>-10&&py<H+10)part(px,py,-sa*rnd(-30,30),rnd(-90,-30),rnd(0.6,1.2),Math.random()<0.3?'#ffffff':'#4fe8d4',rnd(1.2,2.4),1.2,-30);}}
+  else if(!o.erupt){o.erupt=true;sfx('sonar');shake(0.55);flash(0.15);const d=skillDmg(F.er);
+    for(let u=-o.L/2;u<=o.L/2;u+=F.erGap){const px=o.x+ca*u,py=o.y+sa*u;if(px<-60||px>W+60||py<-60||py>H+60)continue;const dl=(u+o.L/2)/o.L*0.35;
+      schedule(dl,()=>{aoe(px,py,F.erR,d,'skill',null);for(let k=0;k<6;k++)part(px+rnd(-20,20),py,-sa*rnd(-60,60)+rnd(-40,40),rnd(-420,-160),rnd(0.5,0.9),k%2?'#9ff6ff':'#ffffff',rnd(1.5,2.6),1.4,420);});}}}
+function drawTrench(c,o,t){const F=EF.trench,op=eOC(o.t/0.4),cl=o.t<F.dur?1:clamp(1-(o.t-F.dur)/0.35,0,1),w=F.hw*op*cl,ef=Math.min(1,o.t/0.3)*clamp((o.dur-o.t)/0.6,0,1);
+  c.translate(o.x,o.y);c.rotate(o.a);const P=o.pts;
+  /* 끌어당기는 수압 물결 */
+  c.globalCompositeOperation='lighter';c.strokeStyle='#4fe8d4';c.lineWidth=1;if(o.t<F.dur)for(let q=0;q<3;q++){const f=((t*0.7+q/3)%1),vv=F.pullR*(1-f)+w;c.globalAlpha=0.22*f*ef;
+    for(const sg of[-1,1]){c.beginPath();for(let k=0;k<P.length;k++){const y=sg*(vv+P[k][1]*0.5);if(k)c.lineTo(P[k][0],y);else c.moveTo(P[k][0],y);}c.stroke();}}
+  /* 갈라진 틈 */
+  if(w>0.5){c.globalCompositeOperation='source-over';c.globalAlpha=0.7*ef;c.fillStyle='#010409';c.beginPath();
+    for(let k=0;k<P.length;k++){const y=P[k][1]-w*P[k][2];if(k)c.lineTo(P[k][0],y);else c.moveTo(P[k][0],y);}
+    for(let k=P.length-1;k>=0;k--)c.lineTo(P[k][0],P[k][1]+w*P[k][2]);c.closePath();c.fill();
+    c.globalCompositeOperation='lighter';const g=c.createLinearGradient(0,-w,0,w);g.addColorStop(0,'rgba(79,232,212,0)');g.addColorStop(0.5,rgba('#4fe8d4',0.16*ef));g.addColorStop(1,'rgba(79,232,212,0)');c.fillStyle=g;c.globalAlpha=1;c.fill();
+    for(const sg of[-1,1]){c.beginPath();for(let k=0;k<P.length;k++){const y=P[k][1]+sg*w*P[k][2];if(k)c.lineTo(P[k][0],y);else c.moveTo(P[k][0],y);}
+      c.globalAlpha=0.3*ef;c.strokeStyle='#4fe8d4';c.lineWidth=6;c.stroke();c.globalAlpha=0.9*ef;c.strokeStyle='#bffff4';c.lineWidth=1.4;c.stroke();}
+    for(let k=0;k<P.length;k+=2){const tw=0.5+0.5*Math.sin(t*4+k*1.7);dg('#9ff6ff',P[k][0],P[k][1]+Math.sin(t*2+k)*w*0.5,4+3*tw,0.5*tw*ef);}}
+  /* 분출 */
+  if(o.erupt){const q=clamp(1-(o.t-F.dur)/0.9,0,1);c.globalCompositeOperation='lighter';
+    for(let u=-o.L/2;u<=o.L/2;u+=F.erGap){dg('#9ff6ff',u,0,F.erR*(1.4-0.4*q),0.45*q);dg('#ffffff',u,0,26,0.7*q);
+      c.globalAlpha=0.5*q;c.strokeStyle='#bffff4';c.lineWidth=3*q+1;c.beginPath();c.moveTo(u,0);c.lineTo(u,-140*(1-q*0.5));c.stroke();}}}
 
 /* ============ 2. 세계수 YGGDRASIL — 숲+숲 ============ */
 function efYgg(x,y){sfx('syn');flash(0.1);const segs=[],tips=[];
@@ -117,7 +129,7 @@ function efYgg(x,y){sfx('syn');flash(0.1);const segs=[],tips=[];
   efAdd({k:'ygg',x:bx,y:by,dur:EF.ygg.dur,segs:segs,tips:tips,roots:roots,tick:0.4,pulses:[],lf:0,bloom:false});}
 function updYgg(o,dt){const F=EF.ygg;o.tick-=dt;
   if(o.tick<=0&&o.t<F.dur-0.3){o.tick+=F.tick;o.pulses.push(o.t);if(o.pulses.length>3)o.pulses.shift();const d=skillDmg(F.dmg);
-    efMobs(c=>{damage(c,d,'skill',null);efRoot(c,F.root);});efBossAll(d);}
+    efMobs(c=>{damage(c,d,'skill',null);efRoot(c,F.root);});efBossAll(d*F.boss);}
   o.lf-=dt;if(o.lf<=0&&o.tips.length){o.lf=0.08;const tp=o.tips[rint(0,o.tips.length-1)],g=Math.min(1,o.t/1.2);if(g>=1)part(o.x+tp[0]*1.25,o.y+tp[1]*1.25,rnd(-20,20),rnd(-10,10),rnd(1.5,2.4),tp[3]?'#ffe9a8':'#b8ff9a',rnd(1.2,2),0.6,30);}
   if(!o.bloom&&o.t>=F.dur-0.3){o.bloom=true;run.lantern=Math.min(run.lanternMax,run.lantern+F.heal);sfx('buff');flash(0.15);
     const cx=o.x,cy=o.y-160;ring(cx,cy,20,260,0.8,'#ffb8d8',3,{a:0.9});ring(cx,cy,10,180,0.6,'#b8ff9a',2,{a:0.7,delay:0.1});
@@ -147,7 +159,7 @@ function efBif(){const F=EF.bif;sfx('prism');flash(0.12);efAdd({k:'bif',dur:3.6}
   schedule(2.65,()=>{for(let i=0;i<7;i++)bifBeam(i,F.fin);shake(0.45);flash(0.25);});}
 function bifBeam(i,dm){if(!run||run.ended)return;const x=(i+0.5)*W/7,hw=W/14,d=skillDmg(dm);
   efMobs(c=>{if(Math.abs(c.x-x)<hw+c.r*0.5)damage(c,d,'skill',null);});
-  if(bossUp()&&Math.abs(run.boss.x-x)<hw+CONFIG.BOSS.rx*0.6)damage(run.boss,d,'skill',null);
+  if(bossUp()&&Math.abs(run.boss.x-x)<hw+CONFIG.BOSS.rx*0.6)damage(run.boss,d*EF.bif.boss,'skill',null);
   efAdd({k:'bifb',x:x,hw:hw,col:BIF[i],dur:0.55});sfx('ray');
   for(let k=0;k<10;k++)part(x+rnd(-hw,hw)*0.8,H-rnd(0,40),rnd(-40,40),rnd(-260,-80),rnd(0.4,0.8),k%2?BIF[i]:'#ffffff',rnd(1.2,2.4),2,200);}
 function drawBif(c,o,t){const A=bifArc(),f=efFade(o,0.35,0.6),g=eOC(o.t/0.45);c.globalCompositeOperation='lighter';c.lineCap='round';
@@ -185,14 +197,19 @@ function drawEclOver(c,o,t){const F=EF.ecl,on=o.t<F.dur,f=on?Math.min(1,o.t/0.4)
 function efBang(x,y){const R=Math.max(Math.hypot(x,y),Math.hypot(W-x,y),Math.hypot(x,H-y),Math.hypot(W-x,H-y))+40,dust=[];
   const DC=['#ffcf5e','#ff9ad0','#8cc4ff','#c9a8ff','#ffffff','#9ff6ff'];
   for(let i=0;i<150;i++){const a=rnd(TAU);dust.push({a:a,d:rnd(40,R),c:DC[i%DC.length],s:rnd(1,2.6),ph:rnd(TAU),dr:rnd(6,22)});}
-  sfx('collapse');efAdd({k:'bang',x:x,y:y,R:R,dur:4.9,hits:[new Set(),new Set(),new Set()],bh:[0,0,0],banged:false,dust:dust});}
+  sfx('collapse');efAdd({k:'bang',x:x,y:y,R:R,dur:6,hits:[new Set(),new Set(),new Set()],bh:[0,0,0],banged:false,dust:dust,stars:null});}
 function bangR(o,i){const q=(o.t-0.5-i*0.28)/0.9;return q<0?-1:q>1?-2:o.R*Math.pow(q,0.8);}
 function updBang(o,dt){const F=EF.bang;if(!o.banged&&o.t>=0.5){o.banged=true;sfx('flare');flash(0.6);shake(0.8);run.hitstop=Math.max(run.hitstop,0.05);
     for(let k=0;k<70;k++){const a=rnd(TAU),s=rnd(200,900);part(o.x,o.y,Math.cos(a)*s,Math.sin(a)*s,rnd(0.5,1.1),k%4?'#fff3c4':'#ffffff',rnd(1.4,3),2.2);}}
   const d=skillDmg(F.dmg);for(let i=0;i<3;i++){const r=bangR(o,i);if(r<0)continue;const hs=o.hits[i];
     inCircle(o.x,o.y,r+F.band,(c,dx,dy)=>{if(hs.has(c))return;const l=Math.hypot(dx,dy);if(l<r-F.band-c.r)return;hs.add(c);damage(c,d,'skill',{x:o.x,y:o.y});});
-    if(!o.bh[i]&&bossUp()){const b=run.boss;if(Math.hypot(b.x-o.x,b.y-o.y)<=r+CONFIG.BOSS.rx){o.bh[i]=1;damage(b,d,'skill',null);}}}
-  if(o.t>1.8)efMobs(c=>{if(canCC(c))c.nebU=run.clock+0.25;});}
+    if(!o.bh[i]&&bossUp()){const b=run.boss;if(Math.hypot(b.x-o.x,b.y-o.y)<=r+CONFIG.BOSS.rx){o.bh[i]=1;damage(b,d*F.boss,'skill',null);}}}
+  if(o.t>1.8&&o.t<1.8+F.slow)efMobs(c=>{if(canCC(c))c.nebU=run.clock+0.25;});
+  /* 갓 태어난 별: 폭발 자리 둘레에 남아 가까운 적에게 별빛을 쏜다 */
+  if(!o.stars&&o.t>=1.1){o.stars=[];for(let k=0;k<F.stars;k++){const a=k*TAU/F.stars+rnd(-0.3,0.3),r=rnd(130,230);o.stars.push({x:clamp(o.x+Math.cos(a)*r,30,W-30),y:clamp(o.y+Math.sin(a)*r,30,H-30),bt:rnd(0,0.4),ph:rnd(TAU),bm:[],t0:o.t+k*0.08});}}
+  if(o.stars&&o.t<o.dur-0.35)for(const st of o.stars){for(const bm of st.bm)bm.t-=dt;st.bm=st.bm.filter(bm=>bm.t>0);if(o.t<st.t0)continue;st.bt-=dt;if(st.bt>0)continue;st.bt=F.siv;const sd=skillDmg(F.sdmg),b=run.boss;
+    if(bossUp()&&Math.hypot(b.x-st.x,b.y-st.y)<F.srange+CONFIG.BOSS.rx&&Math.random()<0.5){damage(b,sd,'skill',null);st.bm.push({x:b.x,y:b.y,t:0.2});}
+    else{const c=findTarget(st.x,st.y,'near',F.srange,null);if(c){damage(c,sd,'skill',null);st.bm.push({x:c.x,y:c.y,t:0.2});}}}}
 function drawBang(c,o,t){c.globalCompositeOperation='lighter';
   if(o.t<0.5){const p=o.t/0.5;dg('#ffffff',o.x,o.y,6+30*p*p,0.5+0.5*p);dg('#c9a8ff',o.x,o.y,140*(1-p)+30,0.3*p);c.strokeStyle='#ffffff';c.lineWidth=1.2;
     for(let k=0;k<36;k++){const an=k*TAU/36+k*0.37,r0=320*(1-p)+((k*53)%70),r1=r0*0.7;c.globalAlpha=0.6*p;c.beginPath();c.moveTo(o.x+Math.cos(an)*r0,o.y+Math.sin(an)*r0);c.lineTo(o.x+Math.cos(an)*r1,o.y+Math.sin(an)*r1);c.stroke();}return;}
@@ -203,7 +220,11 @@ function drawBang(c,o,t){c.globalCompositeOperation='lighter';
     c.globalAlpha=0.35*a;c.strokeStyle='#ff9ad0';c.beginPath();c.arc(o.x,o.y,Math.max(1,r-9),0,TAU);c.stroke();
     c.globalAlpha=0.95*a;c.strokeStyle='#ffffff';c.lineWidth=2.4;c.beginPath();c.arc(o.x,o.y,r,0,TAU);c.stroke();}
   const df=clamp((o.t-1.1)/0.6,0,1)*clamp((o.dur-o.t)/0.8,0,1);if(df>0)for(const d of o.dust){const r=d.d+d.dr*(o.t-1.1),x=o.x+Math.cos(d.a)*r,y=o.y+Math.sin(d.a)*r;if(x<-20||x>W+20||y<-20||y>H+20)continue;
-    const tw=0.5+0.5*Math.sin(t*2+d.ph);dg(d.c,x,y,d.s*9,0.22*df*tw+0.06*df);if(d.s>2.3)drawGlint(c,x,y,d.s*3,0.7*df*tw,0);}}
+    const tw=0.5+0.5*Math.sin(t*2+d.ph);dg(d.c,x,y,d.s*9,0.22*df*tw+0.06*df);if(d.s>2.3)drawGlint(c,x,y,d.s*3,0.7*df*tw,0);}
+  if(o.stars){const sf=clamp((o.dur-o.t)/0.4,0,1);for(const st of o.stars){const g=eOC((o.t-st.t0)/0.35);if(g<=0)continue;const tw=0.8+0.2*Math.sin(t*6+st.ph),a=g*sf;
+    dg('#fff3c4',st.x,st.y,46*tw,0.35*a);dg('#ffffff',st.x,st.y,10,0.9*a);drawGlint(c,st.x,st.y,16*tw*g,a,t*0.4+st.ph);
+    c.globalAlpha=0.3*a;c.strokeStyle='#ffcf5e';c.lineWidth=1;c.beginPath();c.arc(st.x,st.y,14+4*Math.sin(t*3+st.ph),0,TAU);c.stroke();
+    for(const bm of st.bm){const q=bm.t/0.2;c.globalAlpha=0.35*q;c.strokeStyle='#ffcf5e';c.lineWidth=5;c.beginPath();c.moveTo(st.x,st.y);c.lineTo(bm.x,bm.y);c.stroke();c.globalAlpha=0.95*q;c.strokeStyle='#ffffff';c.lineWidth=1.3;c.stroke();dg('#fff3c4',bm.x,bm.y,14,0.8*q);}}}}
 
 /* ============ 6. 맹그로브 MANGROVE — 심해+숲 ============ */
 function efMang(){sfx('sonar');shake(0.2);efAdd({k:'mang',dur:EF.mang.dur+0.7,grips:[],scan:0.15,tick:EF.mang.tick,bg:null,seen:new Set()});}
@@ -260,7 +281,7 @@ function efTide(){sfx('whale');shake(0.3);efAdd({k:'tide',dur:3.1,h1:new Set(),h
 function tideX(o){if(o.t<1.1)return{x:lerp(-160,W+160,efSS(o.t/1.1)),dir:1,a:1};if(o.t>=1.6&&o.t<2.7)return{x:lerp(W+160,-160,efSS((o.t-1.6)/1.1)),dir:-1,a:0.75};return null;}
 function updTide(o,dt){const F=EF.tide,w=tideX(o);if(!w)return;const hs=w.dir>0?o.h1:o.h2,d=skillDmg(w.dir>0?F.d1:F.d2),pw=F.push*w.a*w.dir;
   efMobs(c=>{if(hs.has(c))return;const rel=(w.x-c.x)*w.dir;if(rel>=0&&rel<F.w){hs.add(c);damage(c,d,'skill',null);if(!c.dead)efPush(c,pw,rnd(-40,40));}});
-  if(bossUp()){const b=run.boss,k=w.dir>0?'b1':'b2';if(!o[k]&&(w.x-b.x)*w.dir>=-CONFIG.BOSS.rx){o[k]=1;damage(b,d,'skill',null);shake(0.2);}}
+  if(bossUp()){const b=run.boss,k=w.dir>0?'b1':'b2';if(!o[k]&&(w.x-b.x)*w.dir>=-CONFIG.BOSS.rx){o[k]=1;damage(b,d*F.boss,'skill',null);shake(0.2);}}
   if(Math.random()<0.8)for(let k=0;k<2;k++)part(w.x+rnd(-10,10),rnd(0,H),w.dir*rnd(80,220),rnd(-60,60),rnd(0.3,0.6),'#ffffff',rnd(1,2.2),3,0);}
 function drawTide(c,o,t){const w=tideX(o);if(!w)return;const BW=280,f=w.a;c.globalCompositeOperation='lighter';
   const x0=w.x-w.dir*BW,g=c.createLinearGradient(x0,0,w.x,0);g.addColorStop(0,'rgba(159,246,255,0)');g.addColorStop(0.75,rgba('#5ad8e8',0.16*f));g.addColorStop(1,rgba('#9ff6ff',0.38*f));
@@ -285,17 +306,19 @@ function drawMilky(c,o,t){const F=EF.milky,L=W+H,f=Math.min(1,o.t/0.5)*clamp((o.
 
 /* ============ 10. 민들레 바람 DANDELION GALE — 숲+하늘 ============ */
 function efDand(x,y){const F=EF.dand,wa=run.wx&&run.wx.cur==='gale'?run.wx.wind:rnd(TAU),sd=[];
-  for(let i=0;i<F.n;i++){const a=rnd(TAU),s=rnd(140,340);sd.push({x:x,y:y,vx:Math.cos(a)*s+Math.cos(wa)*70,vy:Math.sin(a)*s+Math.sin(wa)*70,life:rnd(2.4,3.4),age:0,rot:rnd(TAU),ph:rnd(TAU),st:null,ox:0,oy:0,sT:0,done:false});}
+  for(let i=0;i<F.n;i++){const a=rnd(TAU),s=rnd(220,500);sd.push({x:x,y:y,vx:Math.cos(a)*s+Math.cos(wa)*70,vy:Math.sin(a)*s+Math.sin(wa)*70,life:rnd(2.4,3.4),age:0,rot:rnd(TAU),ph:rnd(TAU),st:null,ox:0,oy:0,sT:0,done:false});}
   sfx('syn');for(let k=0;k<3;k++)ring(x,y,6,90+k*40,0.6,'#f4ffe8',1.4,{a:0.7,delay:k*0.08});efAdd({k:'dand',dur:5,sd:sd,wa:wa});}
+const DAND_EX={has:c=>(c.dSd||0)>=2};
 function dandPop(s,x,y){const F=EF.dand;s.done=true;aoe(x,y,F.r,skillDmg(F.dmg),'skill',null);ring(x,y,6,F.r,0.35,'#d8ff9a',1.6,{a:0.85});
   for(let k=0;k<8;k++){const a=rnd(TAU),v=rnd(30,110);part(x,y,Math.cos(a)*v,Math.sin(a)*v-20,rnd(0.8,1.4),k%2?'#ffffff':'#f4ffe8',rnd(1,1.8),1.2,-15);}}
 function updDand(o,dt){const F=EF.dand,wx=Math.cos(o.wa)*40,wy=Math.sin(o.wa)*40;let alive=0;
   for(const s of o.sd){if(s.done)continue;alive++;s.age+=dt;
     if(s.st){const c=s.st;if(!c.dead){s.x=c.x+s.ox;s.y=c.y+s.oy;}s.sT+=dt;if(s.sT>=F.root)dandPop(s,s.x,s.y);continue;}
+    if(s.age>0.12){s.hk=(s.hk||0)-dt;if(s.hk<=0){s.hk=0.15;s.ht=findTarget(s.x,s.y,'near',150,DAND_EX);}const h=s.ht;if(h&&!h.dead){const dx=h.x-s.x,dy=h.y-s.y,l=Math.hypot(dx,dy)||1;s.vx+=dx/l*520*dt;s.vy+=dy/l*520*dt;}}
     const k=Math.max(0,1-1.1*dt);s.vx=s.vx*k+wx*dt;s.vy=s.vy*k+wy*dt+Math.sin(s.age*4+s.ph)*30*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=dt*(0.6+Math.hypot(s.vx,s.vy)*0.004);
     if(s.age>s.life||s.x<-30||s.x>W+30||s.y<-30||s.y>H+30){s.done=true;continue;}
-    if(s.age<0.06)continue;let hit=null;inCircle(s.x,s.y,6,c=>{if(!hit&&!c.dead)hit=c;});
-    if(hit){s.st=hit;s.ox=s.x-hit.x;s.oy=s.y-hit.y;efRoot(hit,F.root+0.05);sparks(s.x,s.y,'#d8ff9a',3,90,0.25,1.2);}
+    if(s.age<0.12)continue;let hit=null;inCircle(s.x,s.y,6,c=>{if(!hit&&!c.dead&&(c.dSd||0)<2)hit=c;});
+    if(hit){hit.dSd=(hit.dSd||0)+1;s.st=hit;s.ox=s.x-hit.x;s.oy=s.y-hit.y;efRoot(hit,F.root+0.05);sparks(s.x,s.y,'#d8ff9a',3,90,0.25,1.2);}
     else if(bossHit(s.x,s.y,4)){if((o.bn=(o.bn||0)+1)<=F.boss)dandPop(s,s.x,s.y);else s.done=true;}}
   if(!alive&&o.t>0.5)o.dur=o.t;}
 function drawDand(c,o,t){c.globalCompositeOperation='lighter';c.lineCap='round';
@@ -388,22 +411,28 @@ function drawHalo(c,o,t){const F=EF.halo,R=haloR(o),f=efFade(o,0.4,0.6);c.global
   for(const an of[0,Math.PI]){const px=o.x+Math.cos(an)*R,py=o.y;dg('#ffffff',px,py,22,0.6*f);drawGlint(c,px,py,16,0.9*f,0);}
   dg('#e8eeff',o.x,o.y,60,0.35*f);drawSphere(c,o.x,o.y,15,MOON_LOOK,o.x-40,o.y-40,t,f,0.4,0);}
 
-/* ============ 14. 유성우 METEOR SHOWER — 하늘+별 ============ */
-function efShower(x,y){let ang=2.05;if(run.wx&&run.wx.cur==='gale'){const w=run.wx.wind;let vx=Math.cos(ang)+0.9*Math.cos(w),vy=Math.sin(ang)+0.9*Math.sin(w);if(vy<0.35)vy=0.35;ang=Math.atan2(vy,vx);}
-  sfx('flareDrop');efAdd({k:'shower',x:x,y:y,dur:EF.shower.dur+0.9,next:0,n:0,ms:[],ang:ang});}
-function updShower(o,dt){const F=EF.shower;o.next-=dt;
-  while(o.next<=0&&o.n<F.n){o.next+=F.dur/F.n;o.n++;let tx=null,ty=null;
-    if(Math.random()<0.65){const cs=run.creatures;for(let k=0;k<6&&cs.length;k++){const c=cs[rint(0,cs.length-1)];if(!c.dead&&onScreen(c)){tx=c.x+c.vx*0.3;ty=c.y+c.vy*0.3;break;}}}
-    if(tx===null){tx=clamp(o.x+rnd(-240,240),20,W-20);ty=clamp(o.y+rnd(-180,180),20,H-20);}
-    o.ms.push({tx:tx,ty:ty,t:0,ft:rnd(0.35,0.5),len:rnd(110,170),hit:false,big:Math.random()<0.15});}
-  for(const m of o.ms){m.t+=dt;if(!m.hit&&m.t>=m.ft){m.hit=true;const r=m.big?F.r*1.4:F.r;aoe(m.tx,m.ty,r,skillDmg(m.big?F.dmg*1.5:F.dmg),'skill',null);sfx('flare');ring(m.tx,m.ty,6,r,0.35,'#ffd9a0',m.big?2.6:1.8,{a:0.9});sparks(m.tx,m.ty,'#ffe9c8',m.big?10:6,240,0.35,1.5);if(m.big)shake(0.12);}}
-  o.ms=o.ms.filter(m=>m.t<m.ft+0.4);}
-function drawShower(c,o,t){const ca=Math.cos(o.ang),sa=Math.sin(o.ang);c.globalCompositeOperation='lighter';
-  for(const m of o.ms){if(m.t<m.ft){const p=m.t/m.ft,x=m.tx-ca*600*(1-p),y=m.ty-sa*600*(1-p),L=m.len*(m.big?1.4:1);
-      const g=c.createLinearGradient(x,y,x-ca*L,y-sa*L);g.addColorStop(0,'rgba(255,240,210,0.95)');g.addColorStop(0.3,'rgba(255,207,140,0.5)');g.addColorStop(1,'rgba(255,170,120,0)');
-      c.strokeStyle=g;c.globalAlpha=1;c.lineWidth=m.big?4:2.6;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x-ca*L,y-sa*L);c.stroke();c.lineCap='butt';
-      dg('#ffd9a0',x,y,m.big?30:20,0.75);dg('#ffffff',x,y,m.big?9:6,1);}
-    else{const q=1-(m.t-m.ft)/0.4;dg('#ffcf8a',m.tx,m.ty,(m.big?70:45)*(1.2-q*0.2),0.45*q);dg('#ffffff',m.tx,m.ty,14,0.7*q*q);}}}
+/* ============ 14. 오로라 AURORA — 하늘+별 ============
+   오로라 장막 n겹이 화면 위에서 아래로 쓸고 내려온다. 장막에 닿을 때마다 피해 + 하전, 끝에 자기 폭풍이 하전량만큼 내리꽂힌다. */
+function efAurora(){const F=EF.aurora,cs=[];for(let i=0;i<F.n;i++)cs.push({y0:-40-i*110,ph:rnd(TAU),f:rnd(0.004,0.007),A:rnd(28,50),f2:rnd(0.011,0.017)});
+  sfx('chord');efAdd({k:'aurora',dur:F.dur+1.1,cs:cs,tick:0,ch:new Map(),bch:0,burst:false,rays:[]});}
+function auY(o,cu,x,t){const F=EF.aurora,p=clamp(o.t/F.dur,0,1);return cu.y0+(H+F.h+260)*p+cu.A*Math.sin(x*cu.f+t*0.9+cu.ph)+cu.A*0.35*Math.sin(x*cu.f2-t*1.7);}
+function updAurora(o,dt){const F=EF.aurora,t=run.clock;
+  if(o.t<F.dur){o.tick-=dt;if(o.tick>0)return;o.tick+=F.tick;const d=skillDmg(F.dmg);
+    efMobs(c=>{for(const cu of o.cs){const y=auY(o,cu,c.x,t);if(c.y<=y+c.r&&c.y>=y-F.h-c.r){damage(c,d,'skill',null);if(!c.dead)o.ch.set(c,Math.min(F.chMax,(o.ch.get(c)||0)+1));break;}}});
+    if(bossUp()){const b=run.boss;for(const cu of o.cs){const y=auY(o,cu,b.x,t);if(b.y-CONFIG.BOSS.ry<=y&&b.y+CONFIG.BOSS.ry>=y-F.h){damage(b,d*F.boss,'skill',null);o.bch=Math.min(F.chMax,o.bch+1);break;}}}}
+  else if(!o.burst){o.burst=true;sfx('flare');flash(0.25);shake(0.4);const d=skillDmg(F.burst);
+    o.ch.forEach((n,c)=>{if(c.dead||!onScreen(c))return;if(o.rays.length<50)o.rays.push([c.x,c.y,n]);damage(c,d*n,'skill',null);});
+    if(o.bch>0&&bossUp()){o.rays.push([run.boss.x,run.boss.y,o.bch]);damage(run.boss,d*o.bch*F.boss,'skill',null);}}}
+const AU_C=['#7dffb0','#5ef2c8','#b08cff'];
+function drawAurora(c,o,t){const F=EF.aurora,f=efFade(o,0.5,0.9);c.globalCompositeOperation='lighter';
+  if(o.t<F.dur+0.4)for(let i=0;i<o.cs.length;i++){const cu=o.cs[i],cA=AU_C[i%3],cB=i%3===2?'#ff9ad0':'#b08cff';
+    for(let x=-6;x<=W+6;x+=7){const y=auY(o,cu,x,t),hh=F.h*(0.55+0.45*Math.sin(x*0.031+t*2.3+cu.ph)),fl=0.7+0.3*Math.sin(x*0.09-t*5+i);
+      c.globalAlpha=0.5*fl*f;c.fillStyle=cA;c.fillRect(x,y-4,4,4);
+      c.globalAlpha=0.16*fl*f;c.fillRect(x,y-hh*0.45,4,hh*0.45-4);
+      c.globalAlpha=0.08*fl*f;c.fillStyle=cB;c.fillRect(x,y-hh,4,hh*0.55);}
+    for(let k=0;k<10;k++){const x=((k*131+t*40*(i+1))%(W+40))-20;dg(cA,x,auY(o,cu,x,t)-10,40,0.12*f);}}
+  if(o.burst){const q=clamp(1-(o.t-F.dur)/0.7,0,1);for(const r of o.rays){const w=1+r[2]*0.8;c.globalAlpha=0.35*q;c.strokeStyle='#7dffb0';c.lineWidth=w*3;c.beginPath();c.moveTo(r[0],-10);c.lineTo(r[0],r[1]);c.stroke();
+    c.globalAlpha=0.9*q;c.strokeStyle='#e8fff4';c.lineWidth=w*0.6;c.stroke();dg('#7dffb0',r[0],r[1],18+r[2]*5,0.8*q);}}}
 
 /* ============ 15. 달 낙하 MOONFALL — 달+별 ============ */
 function efMfall(x,y){const F=EF.mfall;sfx('flareDrop');efAdd({k:'mfall',x:x,y:y,dur:F.fall+F.dur+0.5,hit:false,tick:0,fr:[0,1,2,3,4].slice(0,F.frags).map(i=>({a:i*TAU/F.frags,R:rnd(14,20),w:rnd(TAU)}))});}
@@ -427,16 +456,15 @@ function drawMfall(c,o,t){const F=EF.mfall;c.globalCompositeOperation='lighter';
     c.lineCap='round';for(let k=1;k<=6;k++){c.globalAlpha=0.12*ff*(1-k/7);c.strokeStyle='#dfe4f6';c.lineWidth=fr.R*1.2*(1-k/8);c.beginPath();c.arc(o.x,o.y,Math.max(1,r),p[2]-k*0.07,p[2]-(k-1)*0.07);c.stroke();}c.lineCap='butt';
     dg('#dfe4f6',p[0],p[1],fr.R*3.4,0.5*ff);dg('#ffffff',p[0],p[1],fr.R*1.2,0.25*ff);drawSphere(c,p[0],p[1],fr.R,MOON_LOOK,o.x,o.y,t,ff,fr.w,0);c.globalCompositeOperation='lighter';}}
 
-const EF_UPD={levi:updLevi,ygg:updYgg,ecl:updEcl,bang:updBang,mang:updMang,spout:updSpout,tide:updTide,milky:updMilky,dand:updDand,wolf:updWolf,sseed:updSseed,halo:updHalo,shower:updShower,mfall:updMfall};
-const EF_DRAW={levi:drawLevi,pil:drawPil,ygg:drawYgg,bif:drawBif,bifb:drawBifb,bang:drawBang,mang:drawMang,spout:drawSpout,tide:drawTide,milky:drawMilky,dand:drawDand,wolf:drawWolfFx,sseed:drawSseed,halo:drawHalo,shower:drawShower,mfall:drawMfall};
+const EF_UPD={trench:updTrench,aurora:updAurora,ygg:updYgg,ecl:updEcl,bang:updBang,mang:updMang,spout:updSpout,tide:updTide,milky:updMilky,dand:updDand,wolf:updWolf,sseed:updSseed,halo:updHalo,mfall:updMfall};
+const EF_DRAW={trench:drawTrench,aurora:drawAurora,ygg:drawYgg,bif:drawBif,bifb:drawBifb,bang:drawBang,mang:drawMang,spout:drawSpout,tide:drawTide,milky:drawMilky,dand:drawDand,wolf:drawWolfFx,sseed:drawSseed,halo:drawHalo,mfall:drawMfall};
 
 /* ---------- 아이콘 ---------- */
 (function(){const P=(d,o)=>'<path d="'+d+'" '+(o||'')+'/>',C=(x,y,r,o)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+(o||'')+'/>',E=(x,y,rx,ry,o)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" '+(o||'')+'/>';
   const F='fill="currentColor" stroke="none"',SO='fill="currentColor" fill-opacity=".2"',DA='stroke-dasharray="4 5"',TH='stroke-width="2"',FA='opacity=".45"';
   const GL=(x,y,s)=>P('M'+x+' '+(y-s)+'L'+(x+s*0.22)+' '+(y-s*0.22)+'L'+(x+s)+' '+y+'L'+(x+s*0.22)+' '+(y+s*0.22)+'L'+x+' '+(y+s)+'L'+(x-s*0.22)+' '+(y+s*0.22)+'L'+(x-s)+' '+y+'L'+(x-s*0.22)+' '+(y-s*0.22)+'Z',F);
-  const WHALE='M30 -4C28 -20 4 -22 -14 -12C-22 -8 -28 -4 -32 -2L-42 -14L-38 0L-42 14L-32 2C-26 8-14 14 2 14C20 14 31 8 30 -4Z';
   const D={
-    'fusion:el:deep+deep':P(WHALE,SO)+P(WHALE)+C(18,-6,2.5,F)+P('M-6 16C-10 26-4 32 2 40',TH+' '+FA)+P('M-40 30C-24 24-8 34 8 28S34 30 44 26',TH+' '+FA),
+    'fusion:el:deep+deep':P('M-44 -10L-28 -4L-18 -12L-6 -2L6 -10L18 0L30 -8L44 -2L44 10L30 4L18 12L6 2L-6 10L-18 0L-28 8L-44 2Z',SO)+P('M-44 -10L-28 -4L-18 -12L-6 -2L6 -10L18 0L30 -8L44 -2M-44 2L-28 8L-18 0L-6 10L6 2L18 12L30 4L44 10',TH)+P('M-30 -32L-26 -18M-8 -36L-6 -22M14 -34L12 -22M32 -30L28 -18',TH+' '+FA)+P('M-30 32L-26 20M-8 38L-6 24M14 36L12 24M32 32L28 20',TH+' '+FA)+C(-12,-28,2,F)+C(20,30,2,F),
     'fusion:el:deep+forest':P('M-44 18C-30 12-18 24-4 18S20 12 44 18',TH)+P('M-20 18C-24 2-14 -10-4 -18M0 18C2 0 10 -6 14 -22M20 18C24 6 30 0 34 -10',TH)+C(-4,-22,6,SO)+C(-4,-22,6)+C(16,-28,5,SO)+C(16,-28,5),
     'fusion:el:deep+sky':P('M-30 -38C-10 -44 10 -44 30 -38',TH+' '+FA)+P('M-24 -30C-16 -10 -8 10 -4 36M24 -30C16 -10 8 10 4 36',TH)+P('M-18 -22C0 -16 6 -10 16 -20M-12 -2C-2 4 4 4 10 -2M-6 18C0 22 4 22 6 18')+E(0,38,18,5,TH),
     'fusion:el:deep+moon':P('M-44 30C-30 30-26 -6 -4 -20C14 -32 34 -20 30 -6C24 8 6 2 10 -10',SO)+P('M-44 30C-30 30-26 -6 -4 -20C14 -32 34 -20 30 -6C24 8 6 2 10 -10')+P('M-44 40H44',TH+' '+FA)+P('M30 -40A10 10 0 1 0 40 -30A8 8 0 1 1 30 -40Z',F),
@@ -447,7 +475,7 @@ const EF_DRAW={levi:drawLevi,pil:drawPil,ygg:drawYgg,bif:drawBif,bifb:drawBifb,b
     'fusion:el:forest+star':P('M0 40V-12M0 20L-14 10M0 20L14 10M0 4L-10 -4M0 4L10 -4',TH)+GL(0,-22,14)+GL(-16,8,5)+GL(16,8,5)+P('M-40 -40L-20 -20',TH+' '+FA)+C(-18,-18,3,F),
     'fusion:el:sky+sky':[0,1,2,3,4].map(i=>P('M-40 '+(30-i*0)+'A40 40 0 0 1 40 30',' transform="translate(0 '+(i*5)+') scale('+(1-i*0.12)+')" '+(i%2?TH:''))).join('')+P('M-24 6V44M0 -8V44M24 6V44',TH+' '+FA),
     'fusion:el:sky+moon':C(0,0,30,TH)+C(0,0,34,DA+' '+FA)+C(0,0,9,SO)+C(0,0,9)+GL(-32,0,8)+GL(32,0,8)+GL(0,-31,5)+GL(0,31,5),
-    'fusion:el:sky+star':P('M40 -40L14 -14M28 -44L-4 -12M44 -24L22 -2',TH+' '+FA)+P('M-36 6L-10 32',TH)+C(-8,34,5,F)+C(12,-12,4,F)+C(-2,-10,3,F)+C(22,0,3,F)+P('M-44 44H44',DA+' '+FA),
+    'fusion:el:sky+star':P('M-44 -6C-26 -18-12 4 4 -8S30 -20 44 -10',TH)+P('M-44 -6C-26 -18-12 4 4 -8S30 -20 44 -10L44 -40H-44Z',SO)+P('M-34 -10V-36M-20 -10V-30M-6 -4V-34M8 -10V-38M22 -14V-32M36 -12V-36',FA)+P('M-44 18C-26 8-12 26 4 16S30 6 44 14',TH+' '+FA)+P('M-26 24V40M0 22V44M24 14V38',TH)+GL(-26,38,5)+GL(24,38,5)+C(0,44,2.5,F),
     'fusion:el:moon+moon':C(0,0,24,F)+C(0,0,30,TH)+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const a=i*Math.PI/6,r0=32,r1=i%2?40:46;return P('M'+Math.round(Math.cos(a)*r0)+' '+Math.round(Math.sin(a)*r0)+'L'+Math.round(Math.cos(a)*r1)+' '+Math.round(Math.sin(a)*r1),TH+' '+FA);}).join('')+GL(18,-18,8),
     'fusion:el:moon+star':C(6,8,22,SO)+C(6,8,22)+C(-2,2,4,TH)+C(14,16,3,TH)+P('M-12 -10L-38 -40M-2 -14L-22 -44M-16 0L-44 -24',TH+' '+FA)+C(-36,26,4,F)+C(36,-20,3.5,F)+C(26,38,3,F)+E(6,30,30,6,DA+' '+FA),
     'fusion:el:star+star':C(0,0,6,F)+C(0,0,16,TH)+C(0,0,28,TH+' '+FA)+C(0,0,40,DA+' '+FA)+GL(-30,-24,5)+GL(32,18,6)+GL(-18,34,4)+GL(26,-32,4)

@@ -53,20 +53,20 @@ const SYNERGY=[
 ];
 /* 스킬 — el: 원소 (그 원소의 맵이 열려야 나온다). 수치는 CONFIG.SKILL */
 const SKILLS={
-  flare:{el:'deep',name:'발광탄',en:'FLARE',color:'#ffe9b0',desc:'커서 위치에 발광 덩이가 떨어져 0.45초 뒤 반경 115에 6P 폭발.',evo:[
+  flare:{el:'deep',name:'발광탄',en:'FLARE',color:'#ffe9b0',desc:'커서 위치에 발광 덩이가 떨어져 0.45초 뒤 반경 115에 8P 폭발.',evo:[
     {name:'산탄',en:'CLUSTER',desc:'폭발 뒤 주변 4곳에 반경·피해 45%의 소폭발이 이어진다.'},
     {name:'조명 지대',en:'LINGER',desc:'폭발 자리에 4초간 빛 장판이 남아 0.25초마다 0.6P. 장판 위 생물은 느려진다.'},
     {name:'대발광',en:'RADIANT BURST',desc:'반경 ×1.5, 피해 ×2. 한 번에 12마리 이상 처치하면 쿨타임 50% 환급.'},
     {name:'추적탄',en:'HOMING FLARE',desc:'커서 근처의 강적(보물상자·수호자·보스 약점)에 달라붙어 따라간다. 붙은 대상은 피해 2배.'},
     {name:'2연발',en:'TWIN CHARGE',desc:'발광탄을 2회까지 충전해 두고 연달아 던질 수 있다.'},
-    {name:'심해 분출',en:'ABYSSAL ERUPTION',desc:'폭발 뒤 화면 곳곳의 빽빽한 무리 밑에서 열수구 14곳이 솟아 분출한다(각 12P). 추적 중인 강적 밑에서는 3번 더 솟는다. 대신 쿨타임 2배.'}]},
-  current:{el:'deep',name:'전기뱀장어',en:'ELECTRIC EEL',color:'#8fd3ff',desc:'커서에서 가장 가까운 생물부터 8번 튀어 오르는 빛나는 전기뱀장어. 각 3P.',evo:[
+    {name:'심해 분출',en:'ABYSSAL ERUPTION',desc:'폭발 뒤 화면 곳곳의 빽빽한 무리 밑에서 열수구 14곳이 솟아 분출한다(각 14P). 추적 중인 강적 밑에서는 3번 더 솟는다. 대신 쿨타임 ×1.3.'}]},
+  current:{el:'deep',name:'전기뱀장어',en:'ELECTRIC EEL',color:'#8fd3ff',desc:'커서에서 가장 가까운 생물부터 8번 튀어 오르는 빛나는 전기뱀장어. 각 2.2P.',evo:[
     {name:'고압',en:'HIGH VOLTAGE',desc:'14번 점프, 점프 거리 170.'},
     {name:'이중 방전',en:'DOUBLE PULSE',desc:'0.2초 뒤 같은 경로로 60% 피해 재방전.'},
     {name:'살아있는 전류',en:'LIVING CURRENT',desc:'3초마다 커서 근처에서 8번 점프하는 자동 방전.'},
     {name:'감전',en:'ELECTROCUTE',desc:'뱀장어에 맞은 생물은 3초간 감전된다. 감전된 생물이 죽으면 주변으로 3번 튀는 방전이 터진다.'},
     {name:'축전',en:'CAPACITOR',desc:'클릭 펄스로 처치할 때마다 전기뱀장어 쿨타임 −0.12초 (초당 최대 −0.8초).'},
-    {name:'초전도',en:'SUPERCONDUCTOR',desc:'점프 한계가 사라진다. 최대 80번, 멀리 있는 적에게도 도약하며 점프마다 피해가 커진다(최대 ×5). 보스 약점에는 여러 번 튀고, 10번째 점프마다 가지를 치며, 재방전이 100% 피해가 된다.'}]},
+    {name:'초전도',en:'SUPERCONDUCTOR',desc:'점프 한계가 사라진다. 최대 80번, 멀리 있는 적에게도 도약하며 점프마다 피해가 커진다(최대 ×3). 보스 약점에는 여러 번 튀고, 10번째 점프마다 가지를 치며, 재방전이 100% 피해가 된다.'}]},
   sonar:{el:'deep',name:'음파',en:'SONAR',color:'#7dffd8',desc:'커서에서 음파 고리가 1초 동안 퍼진다(반경 420). 닿은 적에게 2P와 6초 표식 — 표식된 적은 모든 피해를 20% 더 받는다.',evo:[
     {name:'반향',en:'ECHO',desc:'고리가 끝까지 퍼진 뒤 되돌아오며 한 번 더 훑는다 (60% 피해, 표식 갱신).'},
     {name:'약점 탐지',en:'WEAK SPOT',desc:'표식된 적에게 클릭 펄스 치명타 확률 +30%.'},
@@ -74,21 +74,21 @@ const SKILLS={
     {name:'연쇄 음파',en:'CHAIN PING',desc:'표식된 적이 죽으면 그 자리에서 작은 음파(반경 120)가 퍼져 표식을 옮긴다.'},
     {name:'심해 지도',en:'DEEP MAP',desc:'표식된 적 1마리당 클릭 펄스 피해 +2% (최대 +40%).'},
     {name:'고래낙하',en:'WHALEFALL',desc:'음파가 끝나면 거대한 빛의 고래가 표식된 적들을 꿰뚫으며 화면을 가로지른다 (표식된 적 25P, 나머지 10P, 보스 약점은 3번 관통).'}]},
-  lure:{el:'deep',name:'아귀의 덫',en:'ANGLER TRAP',color:'#ff8ad8',desc:'커서 자리에 빛나는 미끼를 5초간 설치한다. 반경 260 안의 일반 몬스터를 천천히 끌어당기고, 8마리 이상 모이거나(보스는 1초 머물면) 시간이 다 되면 턱이 닫힌다 (반경 90, 12P).',evo:[
+  lure:{el:'deep',name:'아귀의 덫',en:'ANGLER TRAP',color:'#ff8ad8',desc:'커서 자리에 빛나는 미끼를 5초간 설치한다. 반경 260 안의 일반 몬스터를 천천히 끌어당기고, 8마리 이상 모이거나(보스는 1초 머물면) 시간이 다 되면 턱이 닫힌다 (반경 90, 18P).',evo:[
     {name:'큰 미끼',en:'BIG BAIT',desc:'끌어당기는 반경 +40%, 지속 +1초.'},
     {name:'이빨',en:'FANGS',desc:'턱 피해 ×1.5. 물린 적은 3초간 출혈 (초당 1P).'},
     {name:'사냥 연쇄',en:'HUNT CHAIN',desc:'턱이 닫힌 뒤 미끼가 다음 밀집 지점으로 옮겨 다시 설치된다 (총 2번 물기).'},
     {name:'독니',en:'VENOM',desc:'물린 적이 죽으면 독이 가까운 2마리에게 번진다 (3초 출혈).'},
     {name:'미끼 비',en:'BAIT RAIN',desc:'주변에 작은 미끼 3개가 함께 뿌려진다 (각 40% 위력).'},
     {name:'심해의 아가리',en:'ABYSS MAW',desc:'마지막 물기는 바닥에서 솟는 거대한 아가리 — 반경 220에 40P, 체력 20% 이하인 일반 몬스터는 즉시 처치.'}]},
-  prism:{el:'sky',name:'프리즘 광선',en:'PRISM BEAM',color:'#ffffff',desc:'커서를 지나는 화면 가로 전체 광선. 폭 26, 6P.',evo:[
+  prism:{el:'sky',name:'프리즘 광선',en:'PRISM BEAM',color:'#ffffff',desc:'커서를 지나는 화면 가로 전체 광선. 폭 26, 3P.',evo:[
     {name:'반사',en:'REFLECTION',desc:'광선이 비스듬히 쏘아져 화면 벽에서 3번 꺾여 튕긴다. 꺾이는 지점마다 빛이 터진다.'},
-    {name:'서리 결정',en:'FROST CRYSTAL',desc:'맞은 생물은 1.2초간 서리에 얼어붙어 멈추고 받는 피해 +25%. 얼어붙은 채 죽으면 얼음 조각이 튀며 주변에 피해.'},
+    {name:'서리 결정',en:'FROST CRYSTAL',desc:'맞은 생물은 1.2초간 서리에 얼어붙어 멈추고 받는 피해 +20%. 얼어붙은 채 죽으면 얼음 조각이 튀며 주변에 피해.'},
     {name:'회전',en:'SWEEP',desc:'반사 광선이 커서를 축으로 1.2초 동안 180° 회전하며 화면을 훑는다.'},
-    {name:'연소',en:'SCORCH',desc:'광선에 맞은 생물은 3초간 불탄다 (초당 4P).'},
+    {name:'연소',en:'SCORCH',desc:'광선에 맞은 생물은 3초간 불탄다 (초당 1.6P).'},
     {name:'프리즘 결정',en:'PRISM SHARD',desc:'시전 자리에 6초간 결정이 남아, 0.45초마다 커서 쪽으로 세 갈래 관통 광선을 쏜다.'},
-    {name:'수렴',en:'CONVERGENCE',desc:'회전이 끝나면 흩어진 빛이 커서로 모였다가, 가장 강한 적(보스 약점·밀집 지점)을 향해 거대한 백색 광선(15P, 5번 반사)을 쏜다.'}]},
-  mael:{el:'star',name:'블랙홀',en:'BLACK HOLE',color:'#ff9a5a',desc:'2.6초간 생물을 빨아들이는 블랙홀. 끝날 때 10P 붕괴 폭발.',evo:[
+    {name:'수렴',en:'CONVERGENCE',desc:'회전이 끝나면 흩어진 빛이 커서로 모였다가, 가장 강한 적(보스 약점·밀집 지점)을 향해 거대한 백색 광선(10P, 5번 반사)을 쏜다.'}]},
+  mael:{el:'star',name:'블랙홀',en:'BLACK HOLE',color:'#ff9a5a',desc:'2.6초간 생물을 빨아들이는 블랙홀. 끝날 때 8.5P 붕괴 폭발.',evo:[
     {name:'강착 원반',en:'ACCRETION DISK',desc:'반경 +30%, 지속 3.6초.'},
     {name:'압착',en:'CRUSH',desc:'흡입 중 0.3초마다 0.5P. 빨아들인 생물 수당 붕괴 피해 +4%(최대 +200%). 보스는 12마리로 친다.'},
     {name:'쌍성 병합',en:'BINARY MERGER',desc:'대칭 위치에 작은 블랙홀이 생겨 본체와 합쳐지며 반경·피해 ×1.4.'},
@@ -189,8 +189,8 @@ Object.assign(SKILLS,{
     {name:'휘감기',en:'ENTANGLE',desc:'덩굴 8갈래, 묶임 2초.'},
     {name:'흡수',en:'DRAIN',desc:'묶은 적 1마리당 등불 +0.5 (한 번에 최대 +5).'},
     {name:'개화',en:'BLOOM',desc:'묶인 채 죽은 적에서 꽃이 피어 주변 적을 다시 묶는다 (연쇄 속박).'},
-    {name:'세계수의 뿌리',en:'WORLD ROOT',desc:'덩굴 뒤에 화면 전체로 뿌리 그물이 솟아 모든 일반 몬스터를 2.5초 묶고 20P. 뿌리 끝마다 꽃이 핀다.'}]},
-  seed:{el:'forest',name:'씨앗 심기',en:'SEEDLING',color:'#c8f08a',desc:'커서 자리에 씨앗을 심는다 (최대 3개, 20초). 8초에 걸쳐 새싹(가시 1발) → 꽃봉오리(가시 2발) → 개화(가시 3발 + 2초마다 반경 120에 2P 꽃가루)로 자란다. 가시는 1초마다 0.6P.',evo:[
+    {name:'세계수의 뿌리',en:'WORLD ROOT',desc:'덩굴 뒤에 화면 전체로 뿌리 그물이 솟아 모든 일반 몬스터를 2.5초 묶고 10P. 뿌리 끝마다 꽃이 핀다.'}]},
+  seed:{el:'forest',name:'씨앗 심기',en:'SEEDLING',color:'#c8f08a',desc:'커서 자리에 씨앗을 심는다 (최대 3개, 20초). 8초에 걸쳐 새싹(가시 1발) → 꽃봉오리(가시 2발) → 개화(가시 3발 + 2초마다 반경 120에 2.6P 꽃가루)로 자란다. 가시는 1초마다 0.8P.',evo:[
     {name:'비옥한 땅',en:'FERTILE SOIL',desc:'자라는 속도 +40%.'},
     {name:'빛꽃',en:'GLOWBLOOM',desc:'꽃이 핀 식물이 1초마다 가장 강한 적에게 꽃빛 한 줄기 (0.6P).'},
     {name:'군락',en:'COLONY',desc:'최대 5개. 서로 150 안에 있으면 50% 더 빨리 자란다.'},
@@ -225,18 +225,18 @@ Object.assign(SRC_NAME,{vine:'덩굴 채찍',seed:'씨앗 심기',wisp:'도깨�
 Object.assign(SRC_COL,{vine:'#9be07a',seed:'#c8f08a',wisp:'#7fd8ff',thorn:'#d6e88a',spirit:'#ff8a6b',bubble:'#4fe8d4'});
 /* ---- 하늘 원소 (하늘 맵이 열리면 나온다) ---- */
 Object.assign(SKILLS,{
-  tornado:{el:'sky',name:'회오리',en:'TORNADO',color:'#bfe0ff',desc:'가장 빽빽한 무리에서 회오리가 생겨 5초 동안 커서 쪽으로 천천히 걸어온다 (반경 90). 닿은 일반 몬스터를 공중에 띄워 0.2초마다 1P, 끝나면 내던져 낙하 피해 5P. 보스·이벤트 몹은 뜨지 않고 피해만 받는다.',evo:[
+  tornado:{el:'sky',name:'회오리',en:'TORNADO',color:'#bfe0ff',desc:'가장 빽빽한 무리에서 회오리가 생겨 5초 동안 커서 쪽으로 천천히 걸어온다 (반경 90). 닿은 일반 몬스터를 공중에 띄워 0.2초마다 1.3P, 끝나면 내던져 낙하 피해 7P. 보스·이벤트 몹은 뜨지 않고 피해만 받는다.',evo:[
     {name:'돌풍',en:'GUST',desc:'이동 속도 +40%, 크기 +20%.'},
     {name:'쌍둥이 바람',en:'TWIN GALES',desc:'두 번째로 빽빽한 무리에서 회오리가 하나 더 생긴다.'},
     {name:'상승 기류',en:'UPDRAFT',desc:'낙하 피해 ×2, 떨어진 적은 0.5초 기절.'},
-    {name:'뇌우',en:'STORMCELL',desc:'회오리 안에서 0.4초마다 번개가 띄운 몬스터를 친다 (3P).'},
+    {name:'뇌우',en:'STORMCELL',desc:'회오리 안에서 0.4초마다 번개가 띄운 몬스터를 친다 (4P).'},
     {name:'폭풍의 눈',en:'EYE OF THE STORM',desc:'회오리가 커서에 닿으면 커서 주위를 돌며 따라다니고, 지속 +3초.'},
     {name:'슈퍼셀',en:'SUPERCELL',desc:'회오리 3개가 합쳐져 화면 1/3 크기의 슈퍼셀이 된다 (6초, 번개·우박 동반).'}]},
-  storm:{el:'sky',name:'낙뢰 구름',en:'STORM CLOUD',color:'#9fd8ff',desc:'커서 위치에 먹구름을 7초 띄운다 (반경 120). 0.6초마다 구름 아래 몬스터 1마리에 빛 표식을 찍고, 0.3초 뒤 낙뢰 4P (반경 34). 낙뢰마다 전하가 쌓여 구름이 밝아진다.',evo:[
+  storm:{el:'sky',name:'낙뢰 구름',en:'STORM CLOUD',color:'#9fd8ff',desc:'커서 위치에 먹구름을 7초 띄운다 (반경 120). 0.6초마다 구름 아래 몬스터 1마리에 빛 표식을 찍고, 0.3초 뒤 낙뢰 3.2P (반경 46). 낙뢰마다 전하가 쌓여 구름이 밝아진다.',evo:[
     {name:'먹구름',en:'DARK CLOUD',desc:'낙뢰 간격 0.6 → 0.4초, 구름 반경 +20%.'},
     {name:'갈래 번개',en:'FORKED BOLT',desc:'낙뢰가 땅에 닿으면 두 갈래로 갈라져 근처 2마리를 더 친다 (각 3P).'},
     {name:'천둥',en:'THUNDERCLAP',desc:'구름이 사라질 때 쌓인 전하를 터뜨린다: 구름 아래 전체에 전하 × 0.6P (최대 18P), 일반 몬스터 0.6초 기절.'},
-    {name:'피뢰침',en:'LIGHTNING ROD',desc:'구름 아래에 보스 약점·보물상자·수호자가 있으면 낙뢰 2번 중 1번이 그쪽으로 떨어지고, 그 낙뢰는 피해 ×2.'},
+    {name:'피뢰침',en:'LIGHTNING ROD',desc:'구름 아래에 보스 약점·보물상자·수호자가 있으면 낙뢰 2번 중 1번이 그쪽으로 떨어지고, 그 낙뢰는 피해 ×1.4.'},
     {name:'적란운',en:'CUMULONIMBUS',desc:'구름이 시간이 지날수록 커지고 (반경 → 220), 낙뢰가 한 번에 2개씩 떨어진다.'},
     {name:'폭풍 전선',en:'STORM FRONT',desc:'낙뢰로 처치한 자리에 작은 구름이 생겨 3초 동안 스스로 낙뢰를 떨어뜨린다 (최대 8개). 번개가 무리를 따라 번져 나간다.'}]}
 });
@@ -261,27 +261,27 @@ Object.assign(SRC_NAME,{tornado:'회오리',storm:'낙뢰 구름',static:'정전
 Object.assign(SRC_COL,{tornado:'#bfe0ff',storm:'#9fd8ff',static:'#9fd8ff',feather:'#f4f8ff',refract:'#ffd8f8',rush:'#bfe8ff',bird:'#ffe07a',weather:'#c8d8ff',skyray:'#ffd8f8'});
 /* ---- 달 원소 (달 맵이 열리면 나온다) ---- */
 Object.assign(SKILLS,{
-  crescent:{el:'moon',name:'초승달 칼날',en:'CRESCENT BLADE',color:'#e8eeff',desc:'가장 빽빽한 무리 쪽으로 초승달 칼날을 던진다 (사거리 380). 몬스터를 꿰뚫으며 날아갔다가 커서로 돌아오고, 갈 때와 올 때 각 4P. 커서를 움직이면 돌아오는 길이 휜다. 이 스킬은 치명타 확률 2배.',evo:[
+  crescent:{el:'moon',name:'초승달 칼날',en:'CRESCENT BLADE',color:'#e8eeff',desc:'가장 빽빽한 무리 쪽으로 초승달 칼날을 던진다 (사거리 380). 몬스터를 꿰뚫으며 날아갔다가 커서로 돌아오고, 갈 때와 올 때 각 7P. 커서를 움직이면 돌아오는 길이 휜다. 이 스킬은 치명타 확률 2배.',evo:[
     {name:'쌍월',en:'TWIN MOONS',desc:'칼날 2개를 V자로 던진다.'},
-    {name:'달빛 궤적',en:'MOON TRAIL',desc:'칼날이 지나간 길에 1.5초 동안 달빛 자국이 남아 0.25초마다 0.5P.'},
+    {name:'달빛 궤적',en:'MOON TRAIL',desc:'칼날이 지나간 길에 1.5초 동안 달빛 자국이 남아 0.25초마다 0.8P.'},
     {name:'되받기',en:'CATCH',desc:'돌아온 칼날이 커서에 닿는 순간(0.3초 안) 클릭하면 쿨타임 50% 환급.'},
     {name:'반달',en:'HALF MOON',desc:'칼날 크기 +60%, 이 스킬의 치명타 피해 +50%.'},
     {name:'삭망',en:'LUNAR CYCLE',desc:'돌아온 칼날이 반대 방향으로 한 번 더 날아갔다 온다 (2왕복).'},
     {name:'보름달',en:'FULL MOON',desc:'날아간 칼날이 끝에서 보름달 고리로 펼쳐져 3초 동안 그 자리에서 돌며 무리를 베고, 고리가 초승달 4개로 갈라져 돌아온다.'}]},
-  glade:{el:'moon',name:'달윤슬',en:'MOONGLADE',color:'#cfe0ff',desc:'커서 자리에 달빛이 0.8초 동안 고이며 커서를 천천히 따라오다가 은빛으로 반짝인다 (반경 70). 가운데에 맞을수록 피해가 크다: 중심 14P, 가장자리 6P.',evo:[
+  glade:{el:'moon',name:'달윤슬',en:'MOONGLADE',color:'#cfe0ff',desc:'커서 자리에 달빛이 0.8초 동안 고이며 커서를 천천히 따라오다가 은빛으로 반짝인다 (반경 70). 가운데에 맞을수록 피해가 크다: 중심 18P, 가장자리 8P.',evo:[
     {name:'잔잔한 물',en:'STILL WATER',desc:'고이는 시간 0.8 → 0.5초, 반경 +25%.'},
     {name:'은빛 이슬',en:'SILVER DEW',desc:'반짝인 자리에 3초 동안 이슬이 맺혀, 그 위 몬스터가 받는 치명타 확률 +20%.'},
     {name:'물수제비',en:'SKIPPING STONE',desc:'반짝임이 0.4초 간격으로 3번 이어진다 (2·3번째는 70% 피해, 매번 커서 쪽으로 옮겨 간다).'},
     {name:'물그림자',en:'REFLECTION',desc:'맞은 몬스터의 물에 비친 그림자가 1초 뒤 한 번 더 피해를 받는다 (처음 피해의 50%, 처음이 치명타였으면 100%).'},
     {name:'월장석',en:'MOONSTONE',desc:'처치한 자리에서 작은 윤슬이 한 번 더 반짝인다 (반경 40, 6P). 최대 6번 이어진다.'},
     {name:'달의 바다',en:'SEA OF THE MOON',desc:'5초 동안 커서 주위 반경 300이 은빛 수면이 되어 윤슬 24개가 차례로 반짝이고 (각 4.5P), 마지막에 커서 위치에서 큰 윤슬이 반짝인다 (반경 160, 30P).'}]},
-  moth:{el:'moon',name:'월광 위성',en:'LUNAR SATELLITES',color:'#cfe0ff',desc:'고리를 두른 작은 달 위성 4개가 6초 동안 등불 주위를 돌며, 0.6초마다 가까운 무리로 내려가 월광 파동을 일으킨다: 반경 80에 2P, 일반 몬스터는 0.3초 멈춘다.',evo:[
+  moth:{el:'moon',name:'월광 위성',en:'LUNAR SATELLITES',color:'#cfe0ff',desc:'고리를 두른 작은 달 위성 4개가 6초 동안 등불 주위를 돌며, 0.6초마다 가까운 무리로 내려가 월광 파동을 일으킨다: 반경 80에 1.2P, 일반 몬스터는 0.3초 멈춘다.',evo:[
     {name:'넓은 궤도',en:'WIDE ORBIT',desc:'파동 반경 +30%.'},
     {name:'빛 결정',en:'LIGHT CRYSTAL',desc:'파동을 5번 일으킬 때마다 빛 결정 1개가 떨어진다. 커서로 주우면 등불 +3.'},
-    {name:'편대 강하',en:'FORMATION',desc:'위성들이 2초마다 가장 빽빽한 무리로 함께 내려가 한꺼번에 파동을 일으킨다 (그 자리에 4P).'},
+    {name:'편대 강하',en:'FORMATION',desc:'위성들이 2초마다 가장 빽빽한 무리로 함께 내려가 한꺼번에 파동을 일으킨다 (그 자리에 3P).'},
     {name:'쌍둥이 궤도',en:'TWIN ORBIT',desc:'위성이 8개로 늘어난다 (파동 간격 절반).'},
     {name:'공명',en:'RESONANCE',desc:'빛 결정을 주우면 5초 동안 펄스 피해 +20%, 결정 회복 +2.'},
-    {name:'인공 달',en:'ARTIFICIAL MOON',desc:'커서 위로 두 겹 고리를 두른 인공 달이 내려와 8초 동안 머문다. 1초마다 화면 전체 몬스터에게 월광 파동 2.6P (일반 몬스터는 0.2초 멈춤), 떠날 때 큰 빛 결정을 남긴다 (등불 +15).'}]}
+    {name:'인공 달',en:'ARTIFICIAL MOON',desc:'커서 위로 두 겹 고리를 두른 인공 달이 내려와 8초 동안 머문다. 1초마다 화면 전체 몬스터에게 월광 파동 1.3P (일반 몬스터는 0.2초 멈춤), 떠날 때 큰 빛 결정을 남긴다 (등불 +15).'}]}
 });
 TECHS.push(
   {id:'ward',el:'moon',name:'월광 보호막',en:'MOONLIGHT WARD',max:3,color:'#e0e8ff',desc:'12초마다 보호막이 1겹 차오른다. 보호막은 등불이 받는 피해 1번을 막고 깨지며, 깨질 때 주변에 은빛 파동 (펄스 ×2).',v:l=>'최대 '+l+'겹'},
@@ -320,8 +320,8 @@ Object.assign(SKILLS,{
     {name:'완벽한 붕괴',en:'PERFECT COLLAPSE',desc:'최대 충전 직후 0.3초 안에 떼면 완벽한 붕괴: 피해 ×1.25, 쿨타임 25% 환급. 바깥 고리가 안쪽 고리에 겹치는 순간이 신호다.'},
     {name:'중성자별',en:'NEUTRON STAR',desc:'폭발 뒤 그 자리에 4초 동안 중성자별이 남아 주변 일반 몬스터를 끌어당기며 0.3초마다 1P.'},
     {name:'감마선 폭발',en:'GAMMA-RAY BURST',desc:'폭발 순간 위아래로 화면을 가로지르는 빛줄기 2개 (각 폭발 피해의 60%).'},
-    {name:'극초신성',en:'HYPERNOVA',desc:'최대 충전 뒤에도 1.5초 더 누르고 있으면 극초신성: 화면 전체가 최대 폭발 피해를 받고, 남은 자리에 블랙홀이 태어난다.'}]},
-  orbit:{el:'star',name:'행성 궤도',en:'PLANET ORBIT',color:'#ffc27a',desc:'작은 행성 3개가 6초 동안 등불 둘레(반경 110)를 돌며 닿는 적에게 2P (같은 적은 0.4초에 한 번). 지속 중에 키를 다시 누르면(또는 시간이 다 되면) 행성이 가장 가까운 적에게 날아가 4P로 부딪힌다.',evo:[
+    {name:'극초신성',en:'HYPERNOVA',desc:'최대 충전 뒤에도 1.5초 더 누르고 있으면 극초신성: 화면 전체가 최대 폭발 피해의 45%를 받고, 남은 자리에 블랙홀이 태어난다.'}]},
+  orbit:{el:'star',name:'행성 궤도',en:'PLANET ORBIT',color:'#ffc27a',desc:'작은 행성 3개가 6초 동안 등불 둘레(반경 110)를 돌며 닿는 적에게 2.4P (같은 적은 0.4초에 한 번). 지속 중에 키를 다시 누르면(또는 시간이 다 되면) 행성이 가장 가까운 적에게 날아가 4P로 부딪힌다.',evo:[
     {name:'고리',en:'RINGS',desc:'행성 +2개.'},
     {name:'궤도 진동',en:'OSCILLATION',desc:'공전 반경이 숨 쉬듯 80 ↔ 160으로 바뀐다.'},
     {name:'혜성 꼬리',en:'COMET TAIL',desc:'날려 보낸 행성이 꼬리를 남기며 몬스터를 꿰뚫고, 충돌 피해 ×2. 꼬리에 닿은 적도 피해를 받는다.'},

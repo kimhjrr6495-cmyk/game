@@ -17,9 +17,9 @@ const CONFIG={
     endless:[{o:0,n:90,hp:1,lum:1},{o:20,n:160,hp:1.1,lum:1.2},{o:40,n:240,hp:1.2,lum:1.5,swarm:'eel'}],endlessLen:60},
   LEVEL:{base:20,growth:1.2,skill2:6,techFrom:2,techChance:0.30,eye:0.04,slow:0.15,rare:0.14,legend:0.035,evoBase:0.05,evoPity:0.02,evoMax:0.35},
   PACE:{idle:20,count:40,frac:0.02,cd:30},
-  FUSION:{cd:45,storm:{r:200,dmg:14,chains:6,jumps:10,range:190,bolt:4},sing:{dur:3,vis:190,cr:320,dmg:30},
-    sun:{dur:4,r:170,tick:0.2,dmg:1.5,spokeTick:0.25,spoke:2.5,spin:1.1,endR:220,endDmg:12},thunder:{dur:4,r:260,strike:0.1,bolt:4,cr:200,dmg:14},
-    lattice:{rows:5,cols:6,gap:0.07,dmg:8,hw:14},horizon:{dur:3.2,vis:180,beam:3,beamTick:0.2,spin:3.9,cr:220,dmg:16}},
+  FUSION:{cd:30,storm:{r:200,dmg:252,chains:8,jumps:14,range:230,bolt:72},sing:{dur:3,vis:240,cr:380,dmg:510},
+    sun:{dur:5,r:210,tick:0.2,dmg:4.8,spokeTick:0.25,spoke:8.0,spin:1.1,endR:280,endDmg:38},thunder:{dur:4,r:260,strike:0.07,bolt:15,cr:260,dmg:52},
+    lattice:{rows:7,cols:9,gap:0.07,dmg:240,hw:22},horizon:{dur:3.2,vis:230,beam:24,beamTick:0.2,spin:3.9,cr:280,dmg:128}},
   LANTERN:{max:100,low:0.3,miss:20,bite:15,enrage:4,levelHeal:3,wick:15,metaWick:10,deathFade:1.2,ember:0.4,emberDmg:6},
   EVENT:{dev:[12,35,45],prism:[70,100,70,100],clam:[25,30,45],group:[35,40,55]},
   DEVOURER:{time:14,gold:0.3,rainbow:0.1,hpMul:[1,1.6,2.3,2.6],extraTime:1.5,early:22,floor:6,focus:4.5,lum:30,appear:1,stop:0.06},
@@ -31,49 +31,49 @@ const CONFIG={
     spark:[0.25,0.35,0.45],sparkSpeed:420,sparkLife:2,sparkDmg:0.9,imploR:1.3,imploPull:220,sporeDur:4,spore:[0.35,0.5,0.7],sporeR:80,sporeTick:0.25,
     tow:[2.2,3],towF:150,lensAdd:0.15,lensMax:6,lensT:1.5,depthCd:[4.5,3.8,3.2],depthWarn:0.6,depthR:90,depthDmg:4,denseSample:40,denseR:110,
     beaconLen:[220,280,340],beaconPeriod:2.4,beaconTick:0.15,beaconDmg:0.4,resoDelay:0.3,resoMul:0.5,carrierMul:1.3,snipeMul:2},
-  SKILL:{flare:{cd:10,evoCdMul:[1,1,1,1,1,2],delay:0.45,r:115,dmg:6,subN:4,subGap:0.15,subDist:0.7,subMul:0.45,zoneT:4,zoneR:0.8,zoneTick:0.25,zoneDmg:0.6,zoneSlow:0.4,novaR:1.5,novaD:2,novaKills:12,novaRefund:0.5,
-      stickR:260,stickMul:1,charges:2,fallN:14,fallGap:0.06,fallWarn:0.4,fallR:100,fallDmg:12,fallStick:1},
-    current:{cd:10,jumps:8,range:130,dmg:3,gap:0.035,hvJumps:14,hvRange:170,dblDelay:0.2,dblMul:0.6,autoCd:3,autoJumps:8,autoRange:260,
-      shockT:3,shockJumps:3,shockRange:130,shockDmg:1.5,capPer:0.12,capRate:0.8,scJumps:80,scRange:200,scLeap:3,scGap:0.02,scGrow:0.06,scGrowMax:5,scDbl:1,scLure:10,scFork:10,scForkN:8,scAuto:12},
+  SKILL:{flare:{cd:10,evoCdMul:[1,1,1,1,1,1.3],delay:0.45,r:115,dmg:8,subN:4,subGap:0.15,subDist:0.7,subMul:0.45,zoneT:4,zoneR:0.8,zoneTick:0.25,zoneDmg:0.6,zoneSlow:0.4,novaR:1.5,novaD:2,novaKills:12,novaRefund:0.5,
+      stickR:260,stickMul:1,charges:2,fallN:14,fallGap:0.06,fallWarn:0.4,fallR:100,fallDmg:14,fallStick:1},
+    current:{cd:10,jumps:8,range:130,dmg:2.2,gap:0.035,hvJumps:14,hvRange:170,dblDelay:0.2,dblMul:0.6,autoCd:3,autoJumps:8,autoRange:260,
+      shockT:3,shockJumps:3,shockRange:130,shockDmg:1.5,capPer:0.12,capRate:0.8,scJumps:80,scRange:200,scLeap:3,scGap:0.02,scGrow:0.06,scGrowMax:3,scDbl:1,scLure:10,scFork:10,scForkN:8,scAuto:12},
     /* 음파: 고리(ringT초 동안 반경 r까지) · 표식(markT초, 받는 피해 +markMul) · 반향 · 3연속 고리와 기절 · 연쇄 음파 · 심해 지도 · 고래낙하 */
     sonar:{cd:9,ringT:1,r:420,dmg:2,markT:6,markMul:0.2,echoT:0.8,echoMul:0.6,critAdd:0.3,rings:3,ringGap:0.3,stun:0.6,pingR:120,pingT:0.35,pingMax:24,mapPer:0.02,mapMax:0.4,
       whaleDelay:0.25,whaleT:1.5,whaleR:70,whaleMark:25,whaleDmg:10,whaleBoss:3,whaleTurn:2.4},
     /* 아귀의 덫: 미끼(dur초) · 끌어당김(pullR, pull) · gather마리가 gatherR 안에 모이면 턱이 닫힘(biteR, dmg) · 출혈 · 사냥 연쇄 · 독 · 미끼 비 · 아가리 */
-    lure:{cd:12,dur:5,bossT:1,pullR:260,pull:240,gather:8,gatherR:90,biteR:90,dmg:12,closeT:0.28,bigR:1.4,bigDur:1,fangMul:1.5,bleedT:3,bleedDps:1,huntDur:3,
+    lure:{cd:10,dur:5,bossT:1,pullR:260,pull:240,gather:8,gatherR:90,biteR:90,dmg:18,closeT:0.28,bigR:1.4,bigDur:1,fangMul:1.5,bleedT:3,bleedDps:1,huntDur:3,
       venomN:2,venomR:170,venomGen:3,rainN:3,rainMul:0.4,rainDist:190,rainR:0.6,rainGather:5,mawR:220,mawDmg:40,mawExec:0.2,mawT:0.45},
     /* 덩굴 채찍: n방향 덩굴(len, 굵기 hw)이 grow초에 뻗어 일반 몬스터를 root초 묶음 · 가시(받는 피해 +) · 가시밭 · 휘감기 · 흡수 · 개화 · 세계수의 뿌리 */
     vine:{cd:8,n:5,len:220,hw:14,grow:0.22,hold:0.5,dmg:8,root:1.2,thornMul:0.25,briarT:3,briarTick:0.25,briarDmg:0.9,n3:8,root3:2,drainPer:0.5,drainMax:5,
-      bloomR:90,bloomRoot:1.2,bloomDmg:3,bloomGen:3,worldDelay:0.35,worldDmg:20,worldRoot:2.5},
+      bloomR:90,bloomRoot:1.2,bloomDmg:3,bloomGen:3,worldDelay:0.35,worldDmg:10,worldRoot:2.5},
     /* 씨앗 심기: 씨앗(최대 max, life초)이 grow초에 새싹→꽃봉오리→개화 · 가시(1·2발) · 꽃가루 폭발 · 빛꽃 · 군락 · 꽃잠 · 씨앗 폭탄 · 고대 수목 */
-    seed:{cd:6,max:3,max3:5,life:20,grow:8,range:340,thornT:1,thornDmg:0.6,shotSpd:520,bloomT:2,bloomR:120,bloomDmg:2,fertile:1.4,glowT:1,glowDmg:0.6,glowRange:520,
+    seed:{cd:6,max:3,max3:5,life:20,grow:8,range:340,thornT:1,thornDmg:0.8,shotSpd:520,bloomT:2,bloomR:120,bloomDmg:2.6,fertile:1.4,glowT:1,glowDmg:0.6,glowRange:520,
       colonyR:150,colonyMul:1.5,sleepR:70,sleepHp:0.3,sleepT:0.3,burstN:3,burstR:120,burstDmg:10,treeT:30,treeShot:0.5,treeDmg:0.8,treeR:130,treeHeal:1},
     /* 도깨비불: n개가 dur초 동안 스스로 적을 찾아 부딪힘(dmg + burnT초 화상) · 무리 · 혼불 · 홀림 · 혼구슬 · 떠도는 불 · 불빛 행렬 */
     wisp:{cd:10,n:3,flock:5,dur:8,spd:280,dmg:2,burnT:2,burnDps:1,hitCd:0.35,begT:2,begR:60,begDps:6,soulR:160,orbChance:0.1,orbLum:12,wander:4,
       procN:30,procDmg:24,procSpd:420,procR:30},
-    tornado:{cd:12,dur:5,r:90,spd:60,tick:0.2,dmg:1,fall:5,capMax:30,gustSpd:1.4,gustR:1.2,fallMul:2,stun:0.5,boltT:0.4,boltDmg:3,eyeDur:3,orbitR:120,orbitSpd:1.6,
-      superDur:6,superR:0.17,superMerge:0.8,superSpd:45,superBoltT:0.22,hailT:0.1,hailR:40,hailDmg:3},
-    storm:{cd:12,dur:7,r:120,iv:0.6,delay:0.3,dmg:4,hitR:34,iv1:0.4,rMul1:1.2,forkN:2,forkDmg:3,forkR:150,clapPer:0.6,clapMax:18,clapStun:0.6,rodMul:2,growR:220,
+    tornado:{cd:12,dur:5,r:90,spd:60,tick:0.2,dmg:1.3,fall:7,capMax:30,gustSpd:1.4,gustR:1.2,fallMul:2,stun:0.5,boltT:0.4,boltDmg:4,eyeDur:3,orbitR:120,orbitSpd:1.6,
+      superDur:6,superR:0.17,superMerge:0.8,superSpd:45,superBoltT:0.22,hailT:0.1,hailR:40,hailDmg:4},
+    storm:{cd:12,dur:7,r:120,iv:0.6,delay:0.3,dmg:3.2,hitR:46,iv1:0.4,rMul1:1.2,forkN:2,forkDmg:3,forkR:150,clapPer:0.6,clapMax:18,clapStun:0.6,rodMul:1.4,growR:220,
       miniT:3,miniMax:8,miniIv:0.5,miniR:60},
-    mael:{cd:15,dur:2.6,r:150,cr:120,dmg:10,bigR:1.3,bigDur:3.6,crushTick:0.3,crushDmg:0.5,crushPer:0.04,crushMax:2,crushBoss:12,twinAt:1.5,twinMul:1.4,pull:520,
+    mael:{cd:15,dur:2.6,r:150,cr:120,dmg:8.5,bigR:1.3,bigDur:3.6,crushTick:0.3,crushDmg:0.5,crushPer:0.04,crushMax:2,crushBoss:12,twinAt:1.5,twinMul:1.4,pull:520,
       tideSpd:170,tideDur:1,rewPer:0.2,rewMax:0.3,gateWave:0.6,gatePull:900,gateDelay:0.75,gateMul:1.2,gateR:1.35},
-    prism:{cd:12,evoCd:[0,0,0,0,4,3],width:26,dmg:6,warn:0.12,show:0.35,tilt:0.5,bounces:3,crystT:1.2,crystMul:1.25,shatterR:55,shatterDmg:2,sweepT:1.2,sweepHit:0.3,convDelay:0.35,convW:60,convDmg:15,convBounce:5,convShow:0.55,
-      burnT:3,burnTick:0.25,burnDmg:1,shardT:6,shardTick:0.45,shardDmg:2.4,shardW:10,shardSide:0.45,shardSpread:0.42},
+    prism:{cd:12,evoCd:[0,0,0,0,4,3],width:26,dmg:3,warn:0.12,show:0.35,tilt:0.5,bounces:3,crystT:1.2,crystMul:1.2,shatterR:55,shatterDmg:2,sweepT:1.2,sweepHit:0.3,convDelay:0.35,convW:60,convDmg:10,convBounce:5,convShow:0.55,
+      burnT:3,burnTick:0.25,burnDmg:0.4,shardT:6,shardTick:0.45,shardDmg:1.4,shardW:10,shardSide:0.45,shardSpread:0.42},
     /* 초승달 칼날: 사거리 range까지 outT초에 날아갔다가 커서로 돌아옴(관통, 갈 때·올 때 각 dmg) · 치명타 확률 critK배 · 궤적 · 되받기 · 반달 · 삭망 · 보름달 고리 */
-    crescent:{cd:8,range:380,outT:0.42,spread:0.36,R:19,hw:15,dmg:4,critK:2,retAcc:2800,retMax:1150,turn:6,trailT:1.5,trailTick:0.25,trailDmg:0.5,trailHw:12,
+    crescent:{cd:7,range:380,outT:0.42,spread:0.36,R:19,hw:15,dmg:7,critK:2,retAcc:2800,retMax:1150,turn:6,trailT:1.5,trailTick:0.25,trailDmg:0.8,trailHw:12,
       catchWin:0.3,catchPre:0.12,catchRefund:0.5,big:1.6,critX4:1.5,ringT:3,ringR:110,ringTick:0.2,ringDmg:1.6,splitN:4,miniDmg:3,miniR:10,miniRange:320},
     /* 달윤슬: pool초 동안 커서를 따라 고였다가 반경 r에서 반짝임(중심 dmgC ~ 가장자리 dmgE) · 이슬 · 물수제비 · 물그림자 · 월장석 · 달의 바다 */
-    glade:{cd:11,pool:0.8,pool1:0.5,r:70,r1:1.25,dmgC:14,dmgE:6,follow:2.6,dewT:3,dewCrit:0.2,skipN:3,skipGap:0.4,skipMul:0.7,skipStep:0.45,reflT:1,reflMul:0.5,
+    glade:{cd:8,pool:0.8,pool1:0.5,r:70,r1:1.25,dmgC:18,dmgE:8,follow:2.6,dewT:3,dewCrit:0.2,skipN:3,skipGap:0.4,skipMul:0.7,skipStep:0.45,reflT:1,reflMul:0.5,
       stoneR:40,stoneDmg:6,stoneMax:6,seaT:5,seaR:300,seaN:24,seaDmg:4.5,seaEndR:160,seaEndDmg:30},
     /* 월광 위성: n개가 dur초 동안 등불 주위를 돌며 iv초마다 가까운 무리에 파동(반경 r, dmg, 일반 몬스터 sleep초 멈춤) · 빛 알갱이 · 불빛을 따라 · 날개 무늬 · 달맞이 · 나방의 밤 */
-    moth:{cd:13,n:4,n4:8,dur:6,orbit:72,iv:0.6,r:80,r1:1.3,dmg:2,sleep:0.3,reach:300,grainN:5,grainHeal:3,grainLife:10,grainR:30,swarmT:2,swarmDmg:4,
-      buffT:5,buffMul:0.2,buffHeal:2,bigT:8,flapT:1,flapDmg:2.6,flapSleep:0.2,bigHeal:15},
+    moth:{cd:13,n:4,n4:8,dur:6,orbit:72,iv:0.6,r:80,r1:1.3,dmg:1.2,sleep:0.3,reach:300,grainN:5,grainHeal:3,grainLife:10,grainR:30,swarmT:2,swarmDmg:3,
+      buffT:5,buffMul:0.2,buffHeal:2,bigT:8,flapT:1,flapDmg:1.3,flapSleep:0.2,bigHeal:15},
     /* 초신성: 누르고 있으면 charge초(I: charge1)까지 충전 → 떼면 커서에서 반경 r0→r1, 피해 d0→d1(P) 폭발. 충전 중 펄스 간격 ×slowInt
        성운(nebT초, 이동 ×nebSlow, nebTick마다 nebDmg) · 완벽한 붕괴(최대 충전 뒤 perfWin초 안, ×perfMul, 쿨 perfRefund 환급) · 중성자별 · 감마선 폭발 · 극초신성 */
     nova:{cd:11,charge:2.5,charge1:1.8,r0:80,r1:260,d0:6,d1:36,slowInt:1.5,nebT:5,nebR:0.85,nebSlow:0.6,nebTick:0.5,nebDmg:1,perfWin:0.3,perfMul:1.25,perfRefund:0.25,
-      nsT:4,nsR:1.15,nsPull:300,nsTick:0.3,nsDmg:1,nsHit:110,grbMul:0.6,grbW:30,hyperT:1.5,hyperMul:1,holdMax:7},
+      nsT:4,nsR:1.15,nsPull:300,nsTick:0.3,nsDmg:1,nsHit:110,grbMul:0.6,grbW:30,hyperT:1.5,hyperMul:0.45,holdMax:7},
     /* 행성 궤도: n개(I: n1)가 dur초 동안 등불 둘레 R을 돌며 닿으면 hit(P, 같은 적은 hitCd초에 한 번) · 다시 누르면(또는 끝나면) 가장 가까운 적에게 날아가 launch(P)
        궤도 진동(oscMin↔oscMax) · 혜성 꼬리(관통, ×cometMul) · 중력 포획 · 이중 궤도(바깥 ×outerK) · 행성계(행성 vi개, 작은 달 moonN개) */
-    orbit:{cd:12,n:3,n1:5,dur:6,R:110,spin:2.1,hit:2,hitCd:0.4,pr:10,launch:4,spd:760,turn:10,life:1.4,oscMin:80,oscMax:160,oscT:2.6,cometMul:2,tailHw:11,tailTick:0.12,tailDmg:0.6,
+    orbit:{cd:12,n:3,n1:5,dur:6,R:110,spin:2.1,hit:2.4,hitCd:0.4,pr:10,launch:4,spd:760,turn:10,life:1.4,oscMin:80,oscMax:160,oscT:2.6,cometMul:2,tailHw:11,tailTick:0.12,tailDmg:0.6,
       capDmg:2,capCd:0.3,outerK:1.6,vi:4,moonN:2,moonR:24,moonHit:1,moonDmg:3},
     /* 웜홀: dur초 동안 입구(커서, 반경 r)와 출구(가장 빽빽한 무리) · 입구에서 터진 펄스가 출구에서 echo배로 · 입구에 닿은 일반 몬스터는 출구로 · 출구는 tick초마다 시공 파동(tickR, tickDmg)
        넓은 입구(×r1) · 되먹임(echo2) · 흡입(inflowR) · 시공 일그러짐(distT초, 이동 ×distSlow, 받는 피해 +distMul) · 다중 출구(exits) · 시공의 다리(bridge배) */

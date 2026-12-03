@@ -18,9 +18,21 @@ const DRAW={
     c.moveTo(R*1.5,0);c.quadraticCurveTo(R*0.4,-R*0.5,-R*0.7,-R*(1.9+fl));c.lineTo(-R*0.35,-R*0.25);c.lineTo(-R*1.5,-R*0.45);c.lineTo(-R*1.05,0);c.lineTo(-R*1.5,R*0.45);c.lineTo(-R*0.35,R*0.25);c.lineTo(-R*0.7,R*(1.9+fl));c.quadraticCurveTo(R*0.4,R*0.5,R*1.5,0);c.fill();
     c.fillStyle='#ffffff';c.globalAlpha=a*0.8;c.beginPath();c.arc(R*0.85,0,R*0.2,0,TAU);c.fill();c.restore();},
   falcon(c,o,R,col,a){DRAW.bird(c,o,R,col,a,true);},
-  rabbit(c,o,R,col,a){if(o.st===1&&Math.floor(o.age*30)%2)col='#ffffff';const hop=Math.abs(Math.sin(o.age*7+o.ph)),dir=Math.cos(o.ang)>=0?1:-1;c.save();c.translate(o.x,o.y-hop*R*0.6);c.scale(dir,1);c.fillStyle=col;
-    c.beginPath();c.ellipse(-R*0.2,R*0.2,R*1.05,R*0.8*(1-0.12*hop),0,0,TAU);c.fill();c.beginPath();c.arc(R*0.85,-R*0.35,R*0.6,0,TAU);c.fill();
-    const tw=Math.max(0,Math.sin(o.age*2.6+o.ph*2)-0.88)*5;c.beginPath();c.ellipse(R*0.7,-R*1.45,R*0.2,R*0.75,-0.25-tw*0.35,0,TAU);c.fill();c.beginPath();c.ellipse(R*1.05,-R*1.4,R*0.2,R*0.7,0.2+tw*0.5,0,TAU);c.fill();c.globalAlpha=a*0.45;c.fillStyle='#ffffff';c.beginPath();c.ellipse(R*0.7,-R*1.4,R*0.08,R*0.45,-0.25-tw*0.35,0,TAU);c.fill();c.globalAlpha=a;c.fillStyle=col;c.globalAlpha=a*0.9;c.fillStyle='#ffffff';c.beginPath();c.arc(-R*1.2,R*0.1,R*0.3,0,TAU);c.fill();c.restore();},
+  /* 월면 탐사 드론: 납작한 캡슐 몸체, 외눈 렌즈, 뒤쪽 추진 불꽃. st1 = 돌진 예고(깜빡임), st2 = 돌진 */
+  probe(c,o,R,col,a){const t=o.age,bob=Math.sin(t*3+o.ph)*R*0.15,dir=Math.cos(o.ang)>=0?1:-1,warn=o.st===1&&Math.floor(t*30)%2,dash=o.st===2,lc=warn?'#ffffff':col;
+    c.save();c.translate(o.x,o.y+bob);c.scale(dir,1);c.rotate(Math.sin(t*2+o.ph)*0.07);
+    const fl=dash?1.9:0.75+0.2*Math.sin(t*22+o.ph);c.globalCompositeOperation='lighter';dg(col,-R*1.2,0,R*(0.8+fl*0.6),0.32*a);
+    c.globalAlpha=a*0.75;c.fillStyle=col;c.beginPath();c.moveTo(-R*0.92,-R*0.2);c.lineTo(-R*(1.05+fl*0.95),0);c.lineTo(-R*0.92,R*0.2);c.closePath();c.fill();
+    c.globalAlpha=a;c.fillStyle='#ffffff';c.beginPath();c.moveTo(-R*0.92,-R*0.09);c.lineTo(-R*(1.0+fl*0.45),0);c.lineTo(-R*0.92,R*0.09);c.closePath();c.fill();
+    c.globalCompositeOperation='source-over';c.fillStyle='#11152a';c.strokeStyle=lc;c.lineWidth=1.3;
+    c.beginPath();c.moveTo(-R*0.35,R*0.42);c.lineTo(-R*0.85,R*0.9);c.lineTo(-R*0.05,R*0.5);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.ellipse(-R*0.12,-R*0.3,R*0.55,R*0.36,0,Math.PI,TAU);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.ellipse(0,0,R*1.05,R*0.52,0,0,TAU);c.fill();c.stroke();
+    c.globalAlpha=a*0.45;c.beginPath();c.moveTo(-R*0.82,R*0.08);c.lineTo(R*0.3,R*0.08);c.moveTo(-R*0.3,-R*0.28);c.lineTo(-R*0.3,R*0.08);c.stroke();
+    c.globalAlpha=a;c.beginPath();c.moveTo(-R*0.3,-R*0.64);c.lineTo(-R*0.55,-R*1.15);c.stroke();
+    c.globalCompositeOperation='lighter';const bl=Math.sin(t*4+o.ph)>0.55;if(bl)dg(col,-R*0.55,-R*1.15,R*0.45,0.8*a);c.fillStyle=bl?'#ffffff':col;c.beginPath();c.arc(-R*0.55,-R*1.15,R*0.09,0,TAU);c.fill();
+    const ex=R*0.6+Math.sin(t*1.7+o.ph)*R*0.06;dg(lc,ex,0,R*(dash?1.3:0.95),(dash?0.7:0.5)*a);c.fillStyle=lc;c.beginPath();c.arc(ex,0,R*0.24,0,TAU);c.fill();c.fillStyle='#ffffff';c.beginPath();c.arc(ex+R*0.05,-R*0.05,R*0.09,0,TAU);c.fill();
+    c.restore();},
   meteor(c,o,R,col,a){c.save();c.translate(o.x,o.y);c.rotate(o.ang);const L=o.st===2?R*7:R*3.5,g=c.createLinearGradient(0,0,-L,0);g.addColorStop(0,col);g.addColorStop(1,'rgba(255,180,120,0)');c.fillStyle=g;c.globalAlpha=a*0.8;c.beginPath();c.moveTo(0,-R*0.8);c.lineTo(-L,0);c.lineTo(0,R*0.8);c.fill();
     c.globalAlpha=a;c.fillStyle=o.st===1&&Math.floor(o.age*30)%2?'#ffffff':'#ffe9c8';polyPath(c,0,0,6,R,o.age*2);c.fill();c.restore();},
   comet(c,o,R,col,a,rb){const L=R*6,an=o.ang+Math.PI;c.save();c.translate(o.x,o.y);c.rotate(an);const g=c.createLinearGradient(0,0,L,0);g.addColorStop(0,col);g.addColorStop(1,'rgba(160,239,255,0)');c.fillStyle=g;c.globalAlpha=a*0.7;c.beginPath();c.moveTo(0,-R);c.quadraticCurveTo(L*0.5,-R*0.6,L,Math.sin(o.age*4)*R*0.6);c.quadraticCurveTo(L*0.5,R*0.6,0,R);c.fill();c.restore();
@@ -206,10 +218,22 @@ DRAW.g_moon=function(c,o,R,col,a){const k=o.gk,t=o.age,gc=o.flash>0?'#ffffff':co
   if(k===0){c.fillStyle='#16182a';c.strokeStyle=gc;c.lineWidth=1.6;c.beginPath();c.arc(o.x,o.y,R*0.9,0,TAU);c.fill();c.stroke();
     c.lineWidth=1;c.globalAlpha=a*0.5;for(let i=0;i<5;i++){const an=i*2.3+0.4,d=R*(0.2+0.12*i);c.beginPath();c.arc(o.x+Math.cos(an)*d,o.y+Math.sin(an)*d,R*(0.1+0.03*i),0,TAU);c.stroke();}
     c.fillStyle='#a8c8ff';for(let i=0;i<6;i++){const an=t*0.15+i*TAU/6,bx=o.x+Math.cos(an)*R*0.88,by=o.y+Math.sin(an)*R*0.88;c.save();c.translate(bx,by);c.rotate(an+Math.PI/2);c.globalAlpha=a*0.9;c.beginPath();c.moveTo(-R*0.12,0);c.lineTo(0,-R*0.55);c.lineTo(R*0.12,0);c.closePath();c.fill();c.restore();}}
-  else if(k===1){const hop=Math.abs(Math.sin(t*2));c.save();c.translate(o.x,o.y-hop*R*0.1);c.fillStyle=gc;c.globalAlpha=a*0.9;c.beginPath();c.ellipse(-R*0.15,R*0.25,R*0.85,R*0.65,0,0,TAU);c.fill();c.beginPath();c.arc(R*0.55,-R*0.3,R*0.45,0,TAU);c.fill();
-    c.beginPath();c.ellipse(R*0.4,-R*1.1,R*0.15,R*0.55,-0.25,0,TAU);c.fill();c.beginPath();c.ellipse(R*0.72,-R*1.05,R*0.15,R*0.52,0.2,0,TAU);c.fill();
-    c.globalAlpha=a;c.strokeStyle='#fff3c4';c.lineWidth=2;c.beginPath();c.arc(R*0.55,-R*0.75,R*0.3,Math.PI*1.15,Math.PI*1.85);c.stroke();c.fillStyle='#fff3c4';c.beginPath();c.arc(R*0.55,-R*1.08,R*0.07,0,TAU);c.fill();
-    c.fillStyle='#ffffff';c.globalAlpha=a*0.9;c.beginPath();c.arc(-R*0.95,R*0.15,R*0.22,0,TAU);c.fill();c.restore();}
+  else if(k===1){/* 궤도 감시자: 태양광 날개 두 장, 팔각 몸체, 거대한 외눈, 몸체를 도는 궤도 고리 */
+    const hv=Math.sin(t*1.3)*R*0.08,sw=Math.sin(t*0.6)*0.08;c.save();c.translate(o.x,o.y+hv);c.rotate(sw);
+    c.strokeStyle=gc;c.fillStyle='#10142a';c.lineWidth=1.4;
+    for(const sd of[-1,1]){c.globalAlpha=a*0.9;c.beginPath();c.moveTo(sd*R*0.62,0);c.lineTo(sd*R*0.95,0);c.stroke();
+      c.save();c.translate(sd*R*1.45,0);c.rotate(Math.sin(t*0.8)*0.12*sd);c.fillStyle='#141c3a';c.beginPath();c.rect(-R*0.5,-R*0.36,R*1.0,R*0.72);c.fill();c.stroke();
+      c.globalAlpha=a*0.45;c.beginPath();for(let g=1;g<4;g++){c.moveTo(-R*0.5+g*R*0.25,-R*0.36);c.lineTo(-R*0.5+g*R*0.25,R*0.36);}c.moveTo(-R*0.5,0);c.lineTo(R*0.5,0);c.stroke();
+      c.globalCompositeOperation='lighter';const sh=((t*0.5+sd*0.3)%1.6)-0.3;if(sh>-0.2&&sh<1.2){c.globalAlpha=a*0.35;c.fillStyle=gc;c.fillRect(-R*0.5+sh*R*0.8,-R*0.36,R*0.14,R*0.72);}c.globalCompositeOperation='source-over';c.restore();}
+    c.globalAlpha=a;c.beginPath();for(let i=0;i<8;i++){const an=i*TAU/8+TAU/16;c.lineTo(Math.cos(an)*R*0.68,Math.sin(an)*R*0.68);}c.closePath();c.fill();c.stroke();
+    c.globalAlpha=a*0.5;c.beginPath();for(let i=0;i<8;i++){const an=i*TAU/8+TAU/16;c.lineTo(Math.cos(an)*R*0.5,Math.sin(an)*R*0.5);}c.closePath();c.stroke();
+    c.globalAlpha=a;c.beginPath();c.moveTo(0,-R*0.68);c.lineTo(0,-R*1.1);c.stroke();c.globalCompositeOperation='lighter';
+    const bk=Math.sin(t*3)>0.5;if(bk)dg(gc,0,-R*1.1,R*0.4,0.8*a);c.fillStyle=bk?'#ffffff':gc;c.beginPath();c.arc(0,-R*1.1,R*0.07,0,TAU);c.fill();
+    const lx=Math.sin(t*0.9)*R*0.1,ly=Math.cos(t*1.1)*R*0.07;dg(gc,lx,ly,R*1.3,0.4*a);dg('#ffffff',lx,ly,R*0.45,0.5*a);
+    c.globalAlpha=a;c.fillStyle=gc;c.beginPath();c.arc(lx,ly,R*0.3,0,TAU);c.fill();c.fillStyle='#10142a';c.beginPath();c.arc(lx,ly,R*0.14,0,TAU);c.fill();c.fillStyle='#ffffff';c.beginPath();c.arc(lx+R*0.08,ly-R*0.08,R*0.06,0,TAU);c.fill();
+    c.globalAlpha=a*0.55;c.strokeStyle=gc;c.lineWidth=1;c.setLineDash([3,6]);c.lineDashOffset=-t*20;c.beginPath();c.ellipse(0,0,R*1.25,R*0.38,-0.3,0,TAU);c.stroke();c.setLineDash([]);
+    const oa=t*1.6;dg(gc,Math.cos(oa)*R*1.25*Math.cos(-0.3)-Math.sin(oa)*R*0.38*Math.sin(-0.3),Math.cos(oa)*R*1.25*Math.sin(-0.3)+Math.sin(oa)*R*0.38*Math.cos(-0.3),R*0.3,0.9*a);
+    c.restore();}
   else{c.fillStyle='#120e1c';c.strokeStyle=gc;c.lineWidth=1.6;c.beginPath();c.moveTo(o.x,o.y-R*1.2);c.lineTo(o.x+R*0.8,o.y);c.lineTo(o.x,o.y+R*1.2);c.lineTo(o.x-R*0.8,o.y);c.closePath();c.fill();c.stroke();
     c.globalAlpha=a*0.7;c.beginPath();for(let i=0;i<16;i++){const an=t*0.4+i*TAU/16,L=R*(0.55+0.12*Math.sin(t*3+i));c.moveTo(o.x+Math.cos(an)*R*0.42,o.y+Math.sin(an)*R*0.42);c.lineTo(o.x+Math.cos(an)*L,o.y+Math.sin(an)*L);}c.stroke();
     c.globalAlpha=a;c.fillStyle='#000000';c.beginPath();c.arc(o.x,o.y,R*0.38,0,TAU);c.fill();c.strokeStyle='#ffffff';c.lineWidth=1.2;c.beginPath();c.arc(o.x,o.y,R*0.38,0,TAU);c.stroke();}};

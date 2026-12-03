@@ -39,7 +39,7 @@ function trailFx(c){if(S.pmul<0.7||!onScreen(c)||c.age<c.fade)return;const d=c.d
     case'lantern':if(r<0.12)part(c.x+rnd(-c.r*0.4,c.r*0.4),c.y+c.r,rnd(-6,6),rnd(10,30),rnd(0.6,1),'#ffb070',rnd(1.2,2),1,10,5);break;
     case'comet':if(r<0.55)part(c.x+rnd(-3,3),c.y+rnd(-3,3),-c.vx*0.2+rnd(-15,15),-c.vy*0.2+rnd(-15,15),rnd(0.3,0.6),pick([c.color,'#ffffff']),rnd(1.2,2.2),2,0,c.type==='prismj'?2:5);break;
     case'meteor':if(c.st===2&&r<0.6)part(c.x,c.y,-c.vx*0.15+rnd(-20,20),-c.vy*0.15+rnd(-20,20),rnd(0.25,0.5),pick(['#ffb070','#ffe9c8']),rnd(1.4,2.4),3,0,5);break;
-    case'fox':case'rabbit':case'bird':if(c.st===2&&r<0.4)part(c.x,c.y,-c.vx*0.1,-c.vy*0.1,0.3,c.color,1.6,4,0,1);break;
+    case'fox':case'probe':case'bird':if(c.st===2&&r<0.4)part(c.x,c.y,-c.vx*0.1,-c.vy*0.1,0.3,c.color,1.6,4,0,1);break;
     case'dragon':if(r<0.2)part(c.x,c.y,-c.vx*0.4,-c.vy*0.4,0.35,'#e8f8ff',1.2,2,0,1);break;
     case'moth':if(r<0.08)part(c.x+rnd(-c.r,c.r),c.y+rnd(-c.r,c.r),rnd(-10,10),rnd(5,25),rnd(0.6,1.1),c.type==='prismj'?pick(HUES):c.color,1.3,1.2,8,5);break;
     case'mushroom':if(r<0.04)part(c.x+rnd(-c.r,c.r),c.y-c.r*0.6,rnd(-8,8),rnd(-30,-12),rnd(1,1.6),c.color,1.4,0.8,-8,5);break;
