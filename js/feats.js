@@ -1,125 +1,11 @@
 'use strict';
 /* ABYSS LANTERN — 만렙 스킬 개편
-   1. 프리즘 VI 분광 폭주: 게이지형 (처치로 충전, 누르고 있는 동안 소모)
    2. 고대 수목 · 세계수: 돌아가며 펼치는 공격 패턴 (꽃잎 폭풍 · 공명파 · 가시 채찍 · 포자 폭탄)
    3. 도깨비불 VI 불씨 군단: 처치하면 불씨가 태어나고, 다시 누르면 모두 모여 터진다
    4. 초승달 칼날: 키를 누르고 있으면 경로가 보이고, 마우스로 방향을 정해 떼면 던진다 */
-Object.assign(CONFIG.SKILL.prism,{g:{kill:1.2,cap:4.5,idle:0.9,boss:2.6,drain:16,min:8,tick:0.1,dmg:1.75,ramp:2,w0:30,w1:70,finR:300,fin:50}});
 Object.assign(CONFIG.SKILL.seed,{pat:2.2,pPetal:0.8,pSonic:1.3,pThorn:2,pSpore:1.6});
 Object.assign(CONFIG.SKILL.wisp,{legionN:6,legionMax:12,emberT:3,splashR:55,splash:0.4,recallR:190,recall:5,recallPer:0.08});
 Object.assign(EF.ygg,{pat:1.1,pPetal:4,pSonic:6,pThorn:10,pSpore:7});efDescs();/* 세계수 설명은 위 수치가 들어간 뒤에 다시 만든다 */
-const PG=CONFIG.SKILL.prism.g;
-
-/* ================= 1. 프리즘 분광 폭주 — 렌즈 포대 =================
-   화면 가장자리에 결정 렌즈 포대가 나타나 커서의 가로줄·세로줄을 따라 굵은 광선을 쏜다.
-   0~20% 좌우 벽 가로 포대 → 20~50% 위아래 세로 포대 → 50~90% 십자 쌍 → 90~100% 네 방향 대포대 + 분광 폭발 */
-function prismG(){if(!run.skills)return null;const s=run.skills.find(k=>k.id==='prism');return s&&s.evo>=6?s:null;}
-function pgMode(s){return!!s&&!s.fusion&&s.id==='prism'&&s.evo>=6;}
-SKILL_RECAST.prism=s=>{if(s.evo<6)return false;if(run.shK!==1)return true;if(!run.pg&&(s.g||0)>=PG.min)pgStart(s);return true;};
-function pgStart(s){run.pg={s:s,key:s.key,t:0,prog:0,cd:0,n:0,ph:-1,sw:rnd(TAU),grand:null};sfx('prism');ring(S.mx,S.my,70,8,0.3,'#ffffff',2,{a:1});}
-function pgPhase(p){return p<20?0:p<50?1:p<90?2:3;}
-function pgB(){return run.pgb||(run.pgb=[]);}
-function pgFx(){return run.pgfx||(run.pgfx=[]);}
-/* 포대: ax 0 가로(좌우 벽) / 1 세로(위아래 벽), sd +1 = 왼쪽·위에서 + 방향으로 쏨 */
-function pgSpawn(ax,sd,q,grand,fast){const b={ax:ax,sd:sd,pos:ax?S.mx:S.my,t:0,tA:grand?0.5:fast?0.26:0.34,tF:grand?99:0.4,tO:0.26,q:q,g:!!grand,sc:(grand?1.8:1.45)*(1+q*0.4),
-    w:lerp(PG.w0,PG.w1,q)*(grand?1.35:1),D:skillDmg(PG.dmg)*(1+PG.ramp*q)*(grand?1.3:1),i:Math.floor(rnd(12)),tick:0,st:0,rel:-1,gid:grand&&run.pg?run.pg.grand:null};
-  b.tF+=b.tA;pgB().push(b);spaceSfx('charge',0.35+q*0.4);return b;}
-/* 포대 위치: 가장자리에서 미끄러져 들어오고, 쏠 때 반동으로 밀린다 */
-function pgEmXY(b){const into=eOC(clamp(b.t/0.16,0,1)),out=b.st===2?clamp((b.t-b.tE)/b.tO,0,1):0,rec=b.st>=1?Math.min(1,(b.t-b.tA)/0.08)*(1-0.6*clamp((b.t-b.tA-0.08)/0.3,0,1)):0;
-  const m=lerp(-80,46*b.sc,into*(1-eIC(out)))-rec*14*b.sc,L=b.ax?H:W,e=b.sd>0?m:L-m;return b.ax?[b.pos,e]:[e,b.pos];}
-function eIC(u){return u*u*u;}
-function pgSeg(b){const p=pgEmXY(b),L=b.ax?H:W,s0=(b.ax?p[1]:p[0])+b.sd*18*b.sc,s1=b.sd>0?L+40:-40;return b.ax?[b.pos,s0,b.pos,s1]:[s0,b.pos,s1,b.pos];}
-/* 발사 중 굵기: 확 열렸다가 끝에 가늘어진다 */
-function pgWk(b){if(b.st!==1)return 0;const f=b.t-b.tA,end=b.g?(b.rel>=0?b.rel+0.25:1e9):b.tF;return eOC(clamp(f/0.06,0,1))*clamp((end-b.t)/0.16,0,1)*(1+0.06*Math.sin(b.t*60));}
-function pgHit(b){const g=pgSeg(b),hw=b.w*0.5,cs=run.creatures;
-  segEach(g[0],g[1],g[2],g[3],hw,c=>{if(c.dead)return;crystallize(c);ignite(c);beamDmg(c,b.D,'skill',b);});
-  const h=segBoss(g[0],g[1],g[2],g[3],hw);if(h){ignite(run.boss);beamDmg(h,b.D,'skill',b);}}
-function updPgB(dt){const L=run.pgb;if(!L||!L.length)return;const p=run.pg;
-  for(const b of L){b.t+=dt;
-    if(b.st===0){b.pos+=((b.ax?S.mx:S.my)-b.pos)*Math.min(1,dt*(b.t<b.tA-0.1?16:5));
-      if(b.t>=b.tA){b.st=1;b.tick=0;sfx(b.g?'flare':'ray');shake(b.g?0.25:0.08);const g=pgSeg(b);ring(g[0],g[1],10,40*b.sc,0.3,'#ffffff',2,{a:1});}}
-    if(b.st===1){if(b.g){b.pos+=((b.ax?S.mx:S.my)-b.pos)*Math.min(1,dt*4);if(b.rel<0&&(!p||p.grand!==b.gid))b.rel=b.t;}
-      b.tick-=dt;if(b.tick<=0){b.tick+=PG.tick;pgHit(b);}
-      if(Math.random()<(0.6+b.q)*S.pmul){const g=pgSeg(b),u=Math.random();part(lerp(g[0],g[2],u),lerp(g[1],g[3],u),rnd(-40,40),rnd(-40,40),0.35,pick(HUES),1.6+b.q*2,2,0);}
-      const end=b.g?(b.rel>=0?b.rel+0.25:1e9):b.tF;if(b.t>=end){b.st=2;b.tE=b.t;}}}
-  run.pgb=L.filter(b=>!(b.st===2&&b.t>=b.tE+b.tO));}
-function pgBurst(p){const q=p.prog/100,x=S.mx,y=S.my,R=PG.finR*(0.7+0.3*q),D=skillDmg(PG.fin)*(1+PG.ramp*q)/(1+PG.ramp);
-  aoe(x,y,R,D,'skill',null);for(let k=0;k<4;k++)lineHit(x,y,k*Math.PI/2,D*0.35,24);
-  sfx('collapse');shake(0.7);flash(0.35);run.hitstop=Math.max(run.hitstop,0.05);
-  for(let i=0;i<6;i++)ring(x,y,12,R*(0.6+i*0.12),0.6+i*0.06,HUES[i*2],3-i*0.3,{a:1,delay:i*0.04});ring(x,y,R*1.1,10,0.35,'#ffffff',2,{a:0.8});
-  for(let k=0;k<80;k++){const a=rnd(TAU),s=rnd(120,560);part(x,y,Math.cos(a)*s,Math.sin(a)*s,rnd(0.5,1.1),pick(HUES),rnd(1.5,3.2),2,0);}
-  pgFx().push({k:'burst',x:x,y:y,R:R,t:0,dur:0.9,w:lerp(PG.w0,PG.w1,q)*2.2});}
-function updPrismG(dt){const s=prismG();
-  if(s){if(!(s.g>=0))s.g=0;const dk=run.kills-(run.pgK===undefined?run.kills:run.pgK);run.pgK=run.kills;
-    s.gq=Math.min(40,(s.gq||0)+Math.max(0,dk)*PG.kill);
-    if(!run.pg){const kq=Math.min(s.gq,PG.cap*dt);s.gq-=kq;s.g=Math.min(100,s.g+kq+dt*(PG.idle+(bossUp()?PG.boss:0)));}
-    if(s.g>=100&&!s.full){s.full=true;s.blink=0.6;sfx('ready');}if(s.g<99)s.full=false;}
-  const fx=pgFx();for(const f of fx)f.t+=dt;run.pgfx=fx.filter(f=>f.t<f.dur);
-  updPgB(dt);
-  const p=run.pg;if(!p)return;if(!s||p.s!==s||run.ended||run.dying>=0){pgStop();return;}
-  p.t+=dt;const held=!!S.keys[p.key];
-  if(held&&p.prog<100&&s.g>0){const d=Math.min(s.g,PG.drain*dt);s.g-=d;p.prog=Math.min(100,p.prog+d);}
-  if(p.prog>=90&&(p.prog>=100||!held||s.g<=0.01)){pgBurst(p);pgStop();return;}
-  if(!held||s.g<=0.01){pgStop();return;}
-  const ph=pgPhase(p.prog),q=p.prog/100;
-  if(ph!==p.ph){p.ph=ph;p.cd=Math.min(p.cd,0.05);sfx('shard');}
-  if(ph<3){p.cd-=dt;if(p.cd<=0){p.n++;
-      if(ph===0){pgSpawn(0,p.n%2?1:-1,q);p.cd=0.3;}
-      else if(ph===1){pgSpawn(1,p.n%2?1:-1,q);p.cd=0.27;}
-      else{const s1=p.n%2?1:-1;pgSpawn(0,s1,q,false,true);pgSpawn(1,-s1,q,false,true);p.cd=0.3;}}}
-  else if(!p.grand){p.grand={};for(const v of[[0,1],[0,-1],[1,1],[1,-1]])pgSpawn(v[0],v[1],q,true);spaceSfx('charge',1);}}
-function pgStop(){run.pg=null;}
-/* ---- 그림: 결정 렌즈 포대 ---- */
-function pgEmitter(c,b,t){const p=pgEmXY(b),sc=b.sc,fire=b.st===1?1:b.st===2?1-clamp((b.t-b.tE)/b.tO,0,1):0,chg=b.st===0?clamp(b.t/b.tA,0,1):1,
-    op=b.st===0?0.12*chg:0.55*fire+0.12,fade=b.st===2?1-clamp((b.t-b.tE)/b.tO,0,1):1,ang=b.ax?(b.sd>0?Math.PI/2:-Math.PI/2):(b.sd>0?0:Math.PI),hue=HUES[(b.i+Math.floor(t*8))%12];
-  c.save();c.translate(p[0],p[1]);c.rotate(ang);c.scale(sc,sc);
-  /* 뒤쪽 빛 */
-  c.globalCompositeOperation='lighter';dg(hue,-6,0,46,0.35*fade);
-  /* 날개 — 위아래 결정판이 벌어진다 */
-  for(const s of[1,-1]){c.save();c.translate(4,s*6);c.rotate(s*op);
-    c.globalCompositeOperation='source-over';c.globalAlpha=0.92*fade;c.fillStyle='#141a2e';c.beginPath();c.moveTo(-30,0);c.lineTo(-8,s*16);c.lineTo(18,s*7);c.lineTo(22,0);c.closePath();c.fill();
-    const g=c.createLinearGradient(-30,0,22,s*14);g.addColorStop(0,'#9fb4ff');g.addColorStop(0.5,'#e8f4ff');g.addColorStop(1,'#ffd6f0');
-    c.globalCompositeOperation='lighter';c.globalAlpha=0.55*fade;c.fillStyle=g;c.beginPath();c.moveTo(-24,s*2);c.lineTo(-8,s*12);c.lineTo(15,s*6);c.lineTo(18,s*1.5);c.closePath();c.fill();
-    c.globalAlpha=0.9*fade;c.strokeStyle='#ffffff';c.lineWidth=1.1;c.beginPath();c.moveTo(-30,0);c.lineTo(-8,s*16);c.lineTo(18,s*7);c.lineTo(22,0);c.stroke();
-    c.globalAlpha=0.5*fade;c.lineWidth=0.7;c.beginPath();c.moveTo(-8,s*16);c.lineTo(0,s*3);c.lineTo(18,s*7);c.stroke();c.restore();}
-  /* 몸통 — 길쭉한 육각 결정 */
-  c.globalCompositeOperation='source-over';c.globalAlpha=0.95*fade;c.fillStyle='#0d1222';c.beginPath();c.moveTo(-36,0);c.lineTo(-24,-9);c.lineTo(6,-8);c.lineTo(12,0);c.lineTo(6,8);c.lineTo(-24,9);c.closePath();c.fill();
-  c.globalCompositeOperation='lighter';c.strokeStyle='#cfe0ff';c.lineWidth=1.2;c.globalAlpha=0.85*fade;c.stroke();
-  c.globalAlpha=0.45*fade;c.lineWidth=0.7;c.beginPath();c.moveTo(-36,0);c.lineTo(12,0);c.moveTo(-24,-9);c.lineTo(-18,0);c.lineTo(-24,9);c.stroke();
-  /* 결 따라 흐르는 무지개 */
-  for(let k=0;k<3;k++){const u=(t*1.6+k/3)%1;c.globalAlpha=0.7*fade*(1-u);c.fillStyle=HUES[(b.i+k*4)%12];c.fillRect(-34+u*42,-1,3,2);}
-  /* 렌즈 — 모일수록 밝아진다 */
-  const lr=4+chg*3+fire*3;dg(hue,14,0,22+chg*16+fire*26,(0.4+0.5*chg)*fade);dg('#ffffff',14,0,lr*1.6,(0.6+0.4*fire)*fade);
-  c.globalAlpha=fade;c.fillStyle='#ffffff';c.beginPath();c.arc(14,0,lr*0.6,0,TAU);c.fill();
-  if(b.st===0){for(let k=0;k<3;k++){const u=(chg*2+k/3)%1,r=(1-u)*30;c.globalAlpha=0.6*u*fade;c.strokeStyle=HUES[(b.i+k*4)%12];c.lineWidth=1.2;c.beginPath();c.arc(14,0,r,0,TAU);c.stroke();}}
-  c.restore();}
-function pgBeamDraw(c,b,t){const g=pgSeg(b);
-  if(b.st===0){const k=clamp(b.t/b.tA,0,1);c.globalAlpha=0.18+0.4*k;c.strokeStyle=HUES[(b.i+Math.floor(t*10))%12];c.lineWidth=1+k*2;c.setLineDash([10,8]);c.lineDashOffset=-t*120*b.sd;
-    c.beginPath();c.moveTo(g[0],g[1]);c.lineTo(g[2],g[3]);c.stroke();c.setLineDash([]);
-    c.globalAlpha=0.07*k;c.lineWidth=b.w*k;c.strokeStyle='#ffffff';c.stroke();return;}
-  const wk=pgWk(b);if(wk<=0.01)return;const w=b.w*wk,nx=b.ax?1:0,ny=b.ax?0:1,ln=(o)=>{c.beginPath();c.moveTo(g[0]+nx*o,g[1]+ny*o);c.lineTo(g[2]+nx*o,g[3]+ny*o);c.stroke();};
-  c.globalAlpha=0.16;c.lineWidth=w*2.2;c.strokeStyle=HUES[(b.i+Math.floor(t*10))%12];ln(0);
-  const sp=w*0.3;c.globalAlpha=0.5;c.lineWidth=w*0.55;c.strokeStyle='#ff6a9a';ln(sp);c.strokeStyle='#5ad8ff';ln(-sp);
-  c.globalAlpha=0.35;c.lineWidth=w*0.8;c.strokeStyle='#fff3a8';ln(0);
-  c.globalAlpha=0.95;c.strokeStyle='#ffffff';c.lineWidth=w*0.5;ln(0);
-  /* 흐르는 빛줄 */
-  c.globalAlpha=0.55;c.lineWidth=Math.max(1,w*0.12);c.setLineDash([26,40]);c.lineDashOffset=-t*900*b.sd;c.strokeStyle='#ffffff';ln(w*0.18);c.lineDashOffset=-t*700*b.sd+13;ln(-w*0.18);c.setLineDash([]);
-  dg('#ffffff',g[0],g[1],w*1.3,0.7*wk);}
-function drawPrismG(c){const t=run.clock,p=run.pg;c.save();c.globalCompositeOperation='lighter';c.lineCap='butt';
-  for(const f of run.pgfx||[]){const u=f.t/f.dur,a=1-u;dg('#ffffff',f.x,f.y,f.R*(0.4+0.8*u),0.5*a*a);
-    const w=f.w*(1-eOC(u));for(let k=0;k<4;k++){const an=k*Math.PI/2,L=Math.hypot(W,H);c.globalAlpha=0.35*a;c.strokeStyle=HUES[k*3];c.lineWidth=w*1.6+1;c.beginPath();c.moveTo(f.x,f.y);c.lineTo(f.x+Math.cos(an)*L,f.y+Math.sin(an)*L);c.stroke();
-      c.globalAlpha=0.9*a;c.strokeStyle='#ffffff';c.lineWidth=w*0.5+0.5;c.stroke();}}
-  const L=run.pgb||[];for(const b of L)pgBeamDraw(c,b,t);
-  for(const b of L)pgEmitter(c,b,t);
-  c.globalCompositeOperation='lighter';
-  if(p){const q=p.prog/100,cx=S.mx,cy=S.my;dg('#ffffff',cx,cy,22+q*40,0.5);
-    if(p.ph===3){const k=clamp((p.prog-90)/10,0,1);dg('#ffffff',cx,cy,40+k*120,0.3+0.5*k);for(let i=0;i<3;i++){c.globalAlpha=0.7*k;c.strokeStyle=HUES[(i*4+Math.floor(t*14))%12];c.lineWidth=2;c.beginPath();c.arc(cx,cy,(1-((t*2.4+i/3)%1))*(120+60*k),0,TAU);c.stroke();}}
-    /* 커서 둘레 게이지 + 진행 눈금 */
-    const g=p.s.g/100;c.globalAlpha=0.25;c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.arc(cx,cy,34,0,TAU);c.stroke();
-    c.globalAlpha=0.95;c.strokeStyle=HUES[Math.floor(t*12)%12];c.lineWidth=3;c.beginPath();c.arc(cx,cy,34,-Math.PI/2,-Math.PI/2+TAU*g);c.stroke();
-    c.globalAlpha=0.8;c.strokeStyle='#ffffff';c.lineWidth=1.4;c.beginPath();c.arc(cx,cy,40,-Math.PI/2,-Math.PI/2+TAU*q);c.stroke();
-    for(const m of[0.2,0.5,0.9]){const a=-Math.PI/2+TAU*m;c.globalAlpha=q>=m?0.9:0.35;c.beginPath();c.moveTo(cx+Math.cos(a)*37,cy+Math.sin(a)*37);c.lineTo(cx+Math.cos(a)*44,cy+Math.sin(a)*44);c.stroke();}}
-  c.restore();}
 
 /* ================= 2. 나무 공격 패턴 ================= */
 const TREE_PAT=['petal','sonic','thorn','spore'];
@@ -200,5 +86,5 @@ function drawCresAim(c){const m=run.caim;if(!m)return;const K=CONFIG.SKILL.cresc
   c.restore();}
 
 /* ---- 매 프레임 ---- */
-function updFeats(dt){updPrismG(dt);updTreeFx(dt);updWispRecall(dt);updCresAim(dt);}
-function drawFeats(c){drawTreeFx(c);drawCresAim(c);drawPrismG(c);}
+function updFeats(dt){updTreeFx(dt);updWispRecall(dt);updCresAim(dt);}
+function drawFeats(c){drawTreeFx(c);drawCresAim(c);}

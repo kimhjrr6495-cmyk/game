@@ -483,15 +483,10 @@ h2::after{content:none}
 .slot.ready{border-color:color-mix(in srgb,var(--sc) 38%,rgba(214,226,240,.18))}
 .slot.ready .si,.slot.maxed.ready .si{filter:none}
 .slot.maxed.ready{animation:none;border-color:color-mix(in srgb,var(--sc) 55%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--sc) 60%,transparent)}
-.slot.maxed.ready:not(.gauge)::after{content:none}
+.slot.maxed.ready::after{content:none}
 .slot.glow{box-shadow:none;border-color:var(--sc,#fff)}
 @keyframes slb{0%{background:rgba(255,255,255,.3)}100%{background:rgba(5,9,16,.82)}}
 .slot .eld{left:5px;top:5px}
-.slot.gauge .cov{background:rgba(0,0,0,.5);border-top:1px solid rgba(255,255,255,.3)}
-.slot.gauge::after{height:2px;background:#f4f6ff;animation:none;box-shadow:none;opacity:.85}
-.slot.gauge.full{animation:none;border-color:rgba(255,255,255,.65)}
-.slot.gauge.full .cdn{text-shadow:none}
-.slot.gauge.firing{box-shadow:none;border-color:#fff}
 
 /* ---------- 배너 · 토스트 ---------- */
 #bnT{font:300 24px var(--f-body);letter-spacing:.26em;padding-left:.26em;color:var(--ink);text-shadow:none}

@@ -56,8 +56,10 @@ const CONFIG={
       miniT:3,miniMax:8,miniIv:0.5,miniR:60},
     mael:{cd:15,dur:2.6,r:150,cr:120,dmg:8.5,bigR:1.3,bigDur:3.6,crushTick:0.3,crushDmg:0.5,crushPer:0.04,crushMax:2,crushBoss:12,twinAt:1.5,twinMul:1.4,pull:520,
       tideSpd:170,tideDur:1,rewPer:0.2,rewMax:0.3,gateWave:0.6,gatePull:900,gateDelay:0.75,gateMul:1.2,gateR:1.35},
-    prism:{cd:12,evoCd:[0,0,0,0,4,3],width:26,dmg:3,warn:0.12,show:0.35,tilt:0.5,bounces:3,crystT:1.2,crystMul:1.2,shatterR:55,shatterDmg:2,sweepT:1.2,sweepHit:0.3,convDelay:0.35,convW:60,convDmg:10,convBounce:5,convShow:0.55,
-      burnT:3,burnTick:0.25,burnDmg:0.4,shardT:6,shardTick:0.45,shardDmg:1.4,shardW:10,shardSide:0.45,shardSpread:0.42},
+    /* 프리즘 광선: 시전하면 life초 동안 커서를 따라다니는 결정이 끊김 없이 광선을 쏜다. follow = 따라붙는 속도(클수록 빠름), 대상마다 tick초에 한 번 dmg
+       I 반사(기울기 tilt, 벽 반사 bounces) · II 서리(같은 대상 frzCd초마다 crystT초 얼림) · III 회전(spin rad/s, 지속 +lifeSpin) · IV 연소 · V 분광 갈래(±fanA, 피해 ×fanMul) · VI 백색 수렴(rampT초 동안 폭·피해 증가, 끝에 finR 폭발) */
+    prism:{cd:12,evoCd:[0,0,0,0,0,2],life:4,lifeSpin:1,lifeVI:2,follow:30,width:24,dmg:0.75,tick:0.2,warn:0.12,fade:0.3,tilt:0.42,bounces:2,crystT:1.2,crystMul:1.2,frzCd:2.2,shatterR:55,shatterDmg:2,
+      spin:0.85,burnT:3,burnTick:0.25,burnDmg:0.4,fanA:0.3,fanMul:0.5,fanW:0.42,rampT:6,peakW:52,rampDmg:1.5,finR:240,finDmg:14},
     /* 초승달 칼날: 사거리 range까지 outT초에 날아갔다가 커서로 돌아옴(관통, 갈 때·올 때 각 dmg) · 치명타 확률 critK배 · 궤적 · 되받기 · 반달 · 삭망 · 보름달 고리 */
     crescent:{cd:7,range:380,outT:0.42,spread:0.36,R:19,hw:15,dmg:7,critK:2,retAcc:2800,retMax:1150,turn:6,trailT:1.5,trailTick:0.25,trailDmg:0.8,trailHw:12,
       catchWin:0.3,catchPre:0.12,catchRefund:0.5,big:1.6,critX4:1.5,ringT:3,ringR:110,ringTick:0.2,ringDmg:1.6,splitN:4,miniDmg:3,miniR:10,miniRange:320},

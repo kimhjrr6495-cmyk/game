@@ -61,7 +61,7 @@ const ICON={};
     'evo:prism:1':P('M0 -34L29 -17V17L0 34L-29 17V-17Z',SO)+P('M0 -34L29 -17V17L0 34L-29 17V-17Z')+P('M0 -34V0L29 17M0 0L-29 17',TH)+P('M-44 0H-29M29 0H44',TH+' '+FA),
     'evo:prism:2':[0,1,2,3,4].map(i=>{const t=-PI/2+i*PI/8;return P('M0 0L'+r1(Math.cos(t)*42)+' '+r1(Math.sin(t)*42),'opacity="'+(0.25+i*0.18).toFixed(2)+'"');}).join('')+P('M-30 22A36 36 0 0 0 30 22',TH+' '+DA)+C(0,0,5,F),
     'evo:prism:3':P('M-42 14H42')+flame('translate(-22 -6) scale(.34)')+flame('translate(0 -10) scale(.42)')+flame('translate(22 -6) scale(.34)'),
-    'evo:prism:4':P('M-12 6L2 -18L16 6L2 30Z',SO)+P('M-12 6L2 -18L16 6L2 30Z')+P('M14 0L44 -20',TH)+C(44,-20,3.5,F)+P('M-14 6L-42 22',TH+' '+FA),
+    'evo:prism:4':P('M-42 0L-20 -14V14Z',SO)+P('M-42 0L-20 -14V14Z')+P('M-20 0H44')+P('M-20 0L42 -26','stroke="#7fdcff" stroke-width="2.4"')+P('M-20 0L42 26','stroke="#ff9ccc" stroke-width="2.4"'),
     'evo:prism:5':[0,1,2,3,4,5].map(i=>{const t=PI*0.55+i*PI*0.18,x=r1(Math.cos(t)*42),y=r1(Math.sin(t)*42);return P('M'+x+' '+y+'L-6 0','stroke="'+RB[i]+'" stroke-width="2.4"');}).join('')+C(-6,0,7,F)+P('M2 0H46','stroke-width="9" opacity=".9"'),
     'fusion:current+flare':C(0,0,9,F)+RAYS(8,14,21,PI/8)+[0,1,2].map(i=>G('rotate('+(i*120-90)+')',ZZ([[24,0],[30,-6],[34,4],[42,-2]],TH))).join(''),
     'fusion:flare+mael':SPI(26,2,0)+RAYS(12,32,42,0,TH)+C(0,0,4,F),
