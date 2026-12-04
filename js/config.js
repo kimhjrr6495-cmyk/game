@@ -108,7 +108,7 @@ const CONFIG={
   CURSE:{chance:0.12,fromLv:4,pactDmg:1.35,pactLantern:25,greedLum:1.5,frenzyInt:0.75,frenzyR:0.8,darkCrit:0.2,darkLight:0.55,predInt:0.7,predHp:1.5},
   GUARD:{lead:14,focus:9,aoeShare:1.2,floor:40,snapEvery:[4,5,3.2],snapR:95,snapDmg:10,summonEvery:6,summonN:8,heal:15,lum:60,stop:0.08},
   ENDLESS:{bossEvery:120,tier:30,hpStep:0.35,bossStep:0.6,warn:30,heal:30,pressure:0.4},
-  MOB:{shellCycle:3.5,shellShut:1.5,ghostCycle:3.5,ghostGone:1.5,anglerHit:5,anglerR:12,anglerMax:3,anglerEvery:4,mineR:80,mineDmg:4,splitGen:2},
+  MOB:{vis:1.15,shellCycle:3.5,shellShut:1.5,ghostCycle:3.5,ghostGone:1.5,anglerHit:5,anglerR:12,anglerMax:3,anglerEvery:4,mineR:80,mineDmg:4,splitGen:2},
   RELIC:{heartMax:40,heartHeal:3,twinMul:0.5,hungryPer:0.002,hungryMax:1,glassDmg:1.6,glassLantern:0.5,chronoCd:0.7,gillLum:1.4,gillBuff:2,echoChance:0.35,
     starCd:4,starN:5,starR:50,starDmg:6,eyeMul:1.5,eyeHeal:10,overN:10,overDmg:3,overR:2,ward:0.7},
   SHAKE:{max:10,decay:1.6,skill:0.25,devourer:0.5},

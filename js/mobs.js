@@ -341,7 +341,7 @@ function drawCreatures(){const c=ctx,cs=run.creatures,n=cs.length,SOV=spaceOvOn(
       default:dg(o.color,o.x,o.y,o.r*sc*2.6,a*0.38);}
   }
   c.globalCompositeOperation='source-over';
-  for(let i=0;i<n;i++){const o=cs[i],a=o._a;if(!(a>0))continue;const R=o.r*o._s,fl=o.flash>0;let col=fl?'#ffffff':o.color;c.globalAlpha=a;
+  for(let i=0;i<n;i++){const o=cs[i],a=o._a;if(!(a>0))continue;const R=o.r*o._s*(o.dr&&!o.ev&&o.type!=='guardian'&&o.type!=='cage'?CONFIG.MOB.vis:1),fl=o.flash>0;let col=fl?'#ffffff':o.color;c.globalAlpha=a;
     const dr=o.dr&&DRAW[o.dr],ov=false;if(dr&&o.type==='prismj'&&!fl)col=HUES[Math.floor(o.age*5)%12];
     if(dr&&!ov)dr(c,o,R,col,a);else switch(o.type){
       case'plankton':case'gold':c.fillStyle=col;c.beginPath();c.arc(o.x,o.y,R,0,TAU);c.fill();break;

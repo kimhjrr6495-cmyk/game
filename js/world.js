@@ -63,7 +63,7 @@ function updCreatures(dt){const cs=run.creatures,n=cs.length,m=44;let normal=0,i
         break;}
       case'shell':c.shield=((c.age+c.ph)%CONFIG.MOB.shellCycle)<CONFIG.MOB.shellShut;break;
       case'phantom':c.ghost=((c.age+c.ph)%CONFIG.MOB.ghostCycle)>CONFIG.MOB.ghostCycle-CONFIG.MOB.ghostGone;break;
-      case'eel':c.ang+=Math.sin(c.age*3+c.ph)*1.8*dt;c.vx=Math.cos(c.ang)*c.spd;c.vy=Math.sin(c.ang)*c.spd;if(!c.tr)c.tr=[];c.tr.push(c.x,c.y);if(c.tr.length>20)c.tr.splice(0,2);break;
+      case'eel':c.ang+=Math.sin(c.age*3+c.ph)*1.8*dt;c.vx=Math.cos(c.ang)*c.spd;c.vy=Math.sin(c.ang)*c.spd;if(!c.tr)c.tr=[c.x,c.y];{const n=c.tr.length;if(Math.hypot(c.x-c.tr[n-2],c.y-c.tr[n-1])>2.6){c.tr.push(c.x,c.y);if(c.tr.length>26)c.tr.splice(0,2);}}break;
       case'angler':{const dx=S.mx-c.x,dy=S.my-c.y,d=Math.hypot(dx,dy)||1;let da=Math.atan2(dy,dx)-c.ang;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;c.ang+=clamp(da,-2.2*dt,2.2*dt);c.vx=Math.cos(c.ang)*c.spd;c.vy=Math.sin(c.ang)*c.spd;
         if(!run.title&&c.age>c.fade&&d<c.r+CONFIG.MOB.anglerR){c.dead=true;burst(c.x,c.y,COL.coral,14,150,0.4,2);ring(c.x,c.y,6,40,0.3,COL.coral,2,{a:0.9});hurt(CONFIG.MOB.anglerHit);continue;}
         break;}
