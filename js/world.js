@@ -239,7 +239,7 @@ function devourerKilled(c){const D=CONFIG.DEVOURER;run.hitstop=Math.max(run.hits
   rewardMotes(c.x,c.y,Z().lum*D.lum*lumMul(),COL.pale);if(run.relics.eye)run.lantern=Math.min(run.lanternMax,run.lantern+CONFIG.RELIC.eyeHeal);
   if(c.tier===4)checkFusion();else for(let i=0;i<(c.tier||1);i++)queueCard('evolve');}
 function spawnGuardian(k){const G=CONFIG.GUARD,z=Z(),hp=Math.max(G.floor*z.hp,stDps()*G.focus+dps30()*G.aoeShare)*abRbHp();
-  const gd=MAP().guards[k],c=mk('guardian',W/2+rnd(-120,120),H*0.4+rnd(-60,60),{ev:true,fade:1,gk:k,gs:gd.s,color:gd.c,hp:hp,t:3,tm:G.summonEvery});if(!c)return;if(MAP().id!=='abyss')c.dr='g_'+MAP().id;run.guard=c;entrance(c.x,c.y,gd.c,{r:70,rings:5,n:44,w:150,dur:1.6,shake:0.45});run.vign=Math.max(run.vign,0.6);sfx('devour');banner('수호자 · '+gd.n,'구역의 끝을 지키는 존재',2.2);}
+  const gd=MAP().guards[k],c=mk('guardian',W/2+rnd(-120,120),H*0.4+rnd(-60,60),{ev:true,fade:1,gk:k,gs:gd.s,color:gd.c,hp:hp,t:3,tm:G.summonEvery});if(!c)return;c.dr='g_'+MAP().id;run.guard=c;entrance(c.x,c.y,gd.c,{r:70,rings:5,n:44,w:150,dur:1.6,shake:0.45});run.vign=Math.max(run.vign,0.6);sfx('devour');banner('수호자 · '+gd.n,'구역의 끝을 지키는 존재',2.2);}
 function guardianKilled(c){const G=CONFIG.GUARD;run.guard=null;run.guardKills++;discover('guard',gkey(run.map,c.gk));run.hitstop=Math.max(run.hitstop,G.stop);shake(0.6);flash(0.22);sfx('chord');
   for(let i=0;i<5;i++)ring(c.x,c.y,c.r,120+i*50,0.6,i%2?COL.white:c.color,2.2,{a:1,delay:i*0.06});burst(c.x,c.y,c.color,50,300,0.8,2.5);
   rewardMotes(c.x,c.y,Z().lum*G.lum*lumMul(),c.color);run.lantern=Math.min(run.lanternMax,run.lantern+G.heal);
