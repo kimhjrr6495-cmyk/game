@@ -83,7 +83,10 @@ function drawProj(){const c=ctx,K=CONFIG.SKILL,lx=S.mx,ly=S.my;c.globalComposite
   for(let i=0;i<bs.length;i++){const b=bs[i],sg=b.segs;if(!sg.length)continue;
     if(b.t<0){c.globalAlpha=0.6;c.strokeStyle=COL.white;c.lineWidth=1;c.beginPath();for(const g of sg){c.moveTo(g[0],g[1]);c.lineTo(g[2],g[3]);}c.stroke();continue;}
     const p=clamp(b.t/b.dur,0,1),thin=b.refl&&!b.giant?0.5:1,w=(b.giant?b.w*(1-eOC(p))+3:b.sweep?b.w*(p>0.85?(1-p)/0.15:1):b.w*1.6*(1-eOC(p))+1)*thin,edge=b.giant?'#ffd98a':b.burn?'#ffb86b':b.cryst?'#9fefff':null;
-    c.globalAlpha=b.giant?0.3:0.16;c.lineWidth=w*2.2;for(let k=0;k<sg.length;k++){c.strokeStyle=edge||HUES[(k*3+Math.floor(run.clock*8))%12];c.beginPath();c.moveTo(sg[k][0],sg[k][1]);c.lineTo(sg[k][2],sg[k][3]);c.stroke();}
+    if(edge){c.globalAlpha=b.giant?0.3:0.14;c.lineWidth=w*2.4;c.strokeStyle=edge;c.beginPath();for(const g of sg){c.moveTo(g[0],g[1]);c.lineTo(g[2],g[3]);}c.stroke();}
+    else{const HW=w*1.5+3;c.globalAlpha=1;c.lineWidth=HW*2;for(const g of sg){const dx=g[2]-g[0],dy=g[3]-g[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*HW,ny=dx/l*HW,mx=(g[0]+g[2])/2,my=(g[1]+g[3])/2,gr=c.createLinearGradient(mx-nx,my-ny,mx+nx,my+ny);
+      gr.addColorStop(0,'rgba(160,130,255,0)');gr.addColorStop(0.16,'rgba(160,130,255,0.16)');gr.addColorStop(0.3,'rgba(110,220,255,0.42)');gr.addColorStop(0.42,'rgba(230,245,255,0.22)');gr.addColorStop(0.58,'rgba(255,245,230,0.22)');gr.addColorStop(0.7,'rgba(255,212,130,0.42)');gr.addColorStop(0.84,'rgba(255,140,185,0.16)');gr.addColorStop(1,'rgba(255,140,185,0)');
+      c.strokeStyle=gr;c.beginPath();c.moveTo(g[0],g[1]);c.lineTo(g[2],g[3]);c.stroke();}}
     c.globalAlpha=b.giant?1:0.86;c.lineWidth=w;c.strokeStyle=COL.white;c.shadowColor=edge||'#ffffff';c.shadowBlur=b.giant?30:12;c.beginPath();for(const g of sg){c.moveTo(g[0],g[1]);c.lineTo(g[2],g[3]);}c.stroke();c.shadowBlur=0;
     if(!b.giant){dg('#ffffff',b.x,b.y,w*1.3+14,0.85);c.globalAlpha=0.6;c.strokeStyle='#ffffff';c.lineWidth=1;const L=w*2.2+18;c.beginPath();for(let k=0;k<3;k++){const an=b.a+k*Math.PI/3+0.5;c.moveTo(b.x-Math.cos(an)*L,b.y-Math.sin(an)*L);c.lineTo(b.x+Math.cos(an)*L,b.y+Math.sin(an)*L);}c.stroke();}
     for(const g of sg)if(g[4]>0){dg(edge||HUES[(g[4]*4)%12],g[0],g[1],w*1.6+14,0.9);dg(COL.white,g[0],g[1],w*0.6+5,1);}

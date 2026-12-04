@@ -12,7 +12,7 @@ function skyImpact(x,y,r,col){glowFx(x,y,r*2.4,col,0.35,0.9);ring(x,y,4,r*1.3,0.
 
 /* ================= 회오리 ================= */
 function tornR(ev){const K=CONFIG.SKILL.tornado;return K.r*(ev>=1?K.gustR:1)*skyTornMul();}
-function mkTorn(x,y,ev,o){const K=CONFIG.SKILL.tornado;return Object.assign({x:x,y:y,t:0,dur:K.dur,ev:ev,r:tornR(ev),cap:[],tick:0,bt:K.boltT,eye:false,oa:0,sup:false,hail:K.hailT,ph:rnd(TAU),fl:0,flx:x,fly:y,pf:mkPuffs(7),dead:false},o);}
+function mkTorn(x,y,ev,o){const K=CONFIG.SKILL.tornado;return Object.assign({x:x,y:y,t:0,dur:K.dur,ev:ev,r:tornR(ev),cap:[],tick:0,bt:K.boltT,eye:false,oa:0,sup:false,hail:K.hailT,ph:rnd(TAU),fl:0,flx:x,fly:y,pf:mkPuffs(10),dead:false},o);}
 function castTornado(s,x,y){const ev=s.evo,n=ev>=6?3:ev>=2?2:1,spots=densest(n);sfx('mael');
   while(spots.length<n){const a=rnd(TAU),d=rnd(170,280);spots.push({x:clamp(x+Math.cos(a)*d,60,W-60),y:clamp(y+Math.sin(a)*d,80,H-60)});}
   let g=null;if(ev>=6){g={x:0,y:0,done:false};for(const p of spots){g.x+=p.x/n;g.y+=p.y/n;}}
@@ -218,7 +218,7 @@ function drawTornado(c,o,t){const f=tornFade(o);if(f<=0)return;if(o.sup){drawSup
   skirt(true);
   dg('#e8f4ff',x,y,R*0.45,0.22*f);
   /* 꼭대기 구름 (IV부터 속에서 번개가 번쩍인다) */
-  const tp=L[N-1],B=puffBlobs(o.pf,tp[0],tp[1]-R*0.04,R*0.95,R*0.34,R*0.36,t*1.6);drawBlobs(c,B,f,CAP_PAL,0.9);
+  const tp=L[N-1],B=puffBlobs(o.pf,tp[0],tp[1]-R*0.08,R*1.05,R*0.26,R*0.47,t*1.6);c.globalCompositeOperation='lighter';dg('#8fa8d8',tp[0],tp[1]-R*0.05,R*1.25,0.1*f);drawBlobs(c,B,f,CAP_PAL,0.9);
   c.globalCompositeOperation='lighter';if(o.ev>=4){const fl=0.5+0.5*Math.sin(t*19+o.ph)*Math.sin(t*6.1);dg('#bfe4ff',tp[0],tp[1],R*0.75,(0.1+0.16*fl)*f);
     const slot=Math.floor(t*10+o.ph);if(h01(slot,o.ph)<0.35){const a=B[Math.floor(h01(slot,o.ph+1)*B.length)],b=B[Math.floor(h01(slot,o.ph+2)*B.length)];if(a!==b)crawl(c,a[0],a[1],b[0],b[1],0.7*f,'#bfe4ff');}}
   if(o.fl>0)dg('#ffffff',o.flx,o.fly,R*0.5,o.fl*2.4*f);}

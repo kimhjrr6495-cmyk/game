@@ -181,19 +181,18 @@ function drawBait(c,b,col,t,fi){const R=b.br,sc=b.small?0.7:1,g=clamp(b.n/b.gat,
   const pu=0.75+0.25*Math.sin(t*6+b.ph)+0.25*g;c.strokeStyle=col;c.lineWidth=0.8;for(let k=-1;k<=1;k++){c.globalAlpha=0.4*fi;c.beginPath();c.moveTo(bx+k*2*sc,by+3*sc);c.quadraticCurveTo(bx+k*4*sc+Math.sin(t*2.5+k)*3,by+9*sc,bx+k*3*sc+Math.sin(t*2+k*1.7)*4,by+(14+Math.abs(k)*-3)*sc);c.stroke();}
   dg(col,bx,by,(b.small?28:46)*pu,0.7*fi);c.globalAlpha=0.9*fi;c.fillStyle=col;c.beginPath();c.arc(bx,by,4.6*sc,0,TAU);c.fill();dg(COL.white,bx,by,(b.small?4:6)*pu,fi);}
 function jawPath(c,x,ey,w,R,s,depth){c.beginPath();c.moveTo(x-w,ey);c.quadraticCurveTo(x,ey+s*R*0.1,x+w,ey);c.bezierCurveTo(x+w*1.02,ey+s*depth*0.7,x+w*0.55,ey+s*depth,x,ey+s*depth);c.bezierCurveTo(x-w*0.55,ey+s*depth,x-w*1.02,ey+s*depth*0.7,x-w,ey);c.closePath();}
-function drawJaws(c,x,y,R,o,fa,col,maw,snap){const w=R*(maw?1.05:0.95),gap=R*0.72*o+1,n=maw?11:7,dep=R*(maw?0.75:0.62);
+function drawJaws(c,x,y,R,o,fa,col,maw,snap){const w=R*(maw?1.05:0.95),gap=R*0.72*o+1,n=maw?13:9,dep=R*(maw?0.75:0.62),ck=run.clock||0;
   for(let s=-1;s<=1;s+=2){const ey=y+s*gap;
-    /* 턱 살 */
+    /* 껍데기: 어두운 반투명 조개껍데기 두 장 */
     c.globalCompositeOperation='source-over';const gr=c.createLinearGradient(0,ey,0,ey+s*dep);gr.addColorStop(0,'#2a0f26');gr.addColorStop(1,'#070209');c.fillStyle=gr;c.globalAlpha=0.82*fa;jawPath(c,x,ey,w,R,s,dep);c.fill();
-    /* 바늘 이빨 (위아래 엇갈림, 가운데가 길다) */
-    c.fillStyle=snap?'#ffffff':'#f6e6f0';for(let i=0;i<n;i++){const u=(i+0.5+(s>0?0.5:0))/(n+0.5),tx=x-w*0.92+w*1.84*u,cu=(tx-x)/w,ly=ey+s*R*0.1*(1-cu*cu)*0.5,
-        L=R*(maw?0.3:0.24)*(0.45+0.55*(1-cu*cu))*(0.75+0.25*Math.abs(Math.sin(i*2.7+s))),bw=R*(maw?0.05:0.045),bend=cu*R*0.06;
-      c.globalAlpha=0.9*fa;c.beginPath();c.moveTo(tx-bw,ly);c.quadraticCurveTo(tx-bw*0.3+bend*0.5,ly-s*L*0.6,tx+bend,ly-s*L);c.quadraticCurveTo(tx+bw*0.5+bend*0.5,ly-s*L*0.5,tx+bw,ly);c.closePath();c.fill();}
+    c.globalCompositeOperation='lighter';c.strokeStyle=col;c.lineWidth=1;c.globalAlpha=0.16*fa;c.beginPath();for(let k=1;k<5;k++){const u=k/5*2-1;c.moveTo(x+u*w*0.92,ey+s*R*0.06*(1-u*u));c.quadraticCurveTo(x+u*w*0.75,ey+s*dep*0.6,x+u*w*0.3,ey+s*dep*0.95);}c.stroke();
+    /* 빛 섬모: 입술에서 안쪽으로 뻗는 가는 빛줄기와 끝의 구슬 (이빨 대신) */
+    c.strokeStyle=snap?'#ffffff':col;c.lineWidth=1;for(let i=0;i<n;i++){const u=(i+0.5+(s>0?0.5:0))/(n+0.5),tx=x-w*0.92+w*1.84*u,cu=(tx-x)/w,ly=ey+s*R*0.1*(1-cu*cu)*0.5,L=R*(maw?0.26:0.2)*(0.5+0.5*(1-cu*cu)),sw=Math.sin(ck*4+i*1.7)*R*0.025;
+      c.globalAlpha=0.5*fa;c.beginPath();c.moveTo(tx,ly);c.quadraticCurveTo(tx+sw,ly-s*L*0.6,tx+sw*1.5,ly-s*L);c.stroke();dg(snap?COL.white:col,tx+sw*1.5,ly-s*L,maw?5:3.5,0.65*fa);}
     /* 테두리 빛 · 발광점 */
-    c.globalCompositeOperation='lighter';c.strokeStyle=col;c.lineWidth=maw?2.4:1.6;c.globalAlpha=0.8*fa;jawPath(c,x,ey,w,R,s,dep);c.stroke();
+    c.strokeStyle=col;c.lineWidth=maw?2.2:1.5;c.globalAlpha=0.75*fa;jawPath(c,x,ey,w,R,s,dep);c.stroke();
     c.globalAlpha=0.35*fa;c.lineWidth=1;c.beginPath();c.moveTo(x-w,ey);c.quadraticCurveTo(x,ey+s*R*0.1,x+w,ey);c.stroke();
-    for(const q of[-0.55,0,0.55]){const px=x+q*w*0.8,py=ey+s*dep*(0.62+0.25*(1-q*q));dg(col,px,py,maw?10:6,0.45*fa);}
-    if(s<0&&maw){for(const q of[-0.42,0.42]){const px=x+q*w,py=ey-dep*0.55;dg(col,px,py,R*0.14,0.45*fa);c.globalAlpha=0.9*fa;c.fillStyle=col;c.beginPath();c.ellipse(px,py,R*0.05,R*0.018,q*0.5,0,TAU);c.fill();c.fillStyle='#ffffff';c.globalAlpha=0.8*fa;c.beginPath();c.arc(px,py,R*0.012+0.5,0,TAU);c.fill();}}}
-  if(maw)dg(col,x,y,R*0.9,0.22*fa);if(snap)dg(COL.white,x,y,R*0.6,0.5*fa);}
+    for(const q of[-0.55,0,0.55]){const px=x+q*w*0.8,py=ey+s*dep*(0.62+0.25*(1-q*q));dg(col,px,py,maw?10:6,0.45*fa);}}
+  if(maw)dg(col,x,y,R*0.9,0.22*fa);if(snap)dg(COL.white,x,y,R*0.6,0.5*fa);c.globalCompositeOperation='source-over';}
 SKILL_CAST.sonar=castSonar;
 SKILL_CAST.lure=castLure;

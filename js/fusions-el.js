@@ -181,18 +181,22 @@ function updEcl(o,dt){const F=EF.ecl;if(o.done)return;if(o.t>=F.dur||!run.ecl){o
   if(d>0){efMobs(c=>{if(o.rays.length<40)o.rays.push([c.x,c.y]);damage(c,d,'skill',{crit:true});});efBossAll(d);if(bossUp()&&o.rays.length<40)o.rays.push([run.boss.x,run.boss.y]);}
   o.endT=o.t;}}
 function drawEclOver(c,o,t){const F=EF.ecl,on=o.t<F.dur,f=on?Math.min(1,o.t/0.4):clamp(1-(o.t-F.dur)/0.8,0,1);
-  c.globalCompositeOperation='source-over';c.globalAlpha=0.38*f;c.fillStyle='#0c0206';c.fillRect(0,0,W,H);
-  const vg=c.createRadialGradient(W/2,H/2,Math.min(W,H)*0.25,W/2,H/2,Math.hypot(W,H)*0.6);vg.addColorStop(0,'rgba(90,6,14,0)');vg.addColorStop(1,'rgba(120,10,20,0.5)');c.globalAlpha=f;c.fillStyle=vg;c.fillRect(0,0,W,H);
-  const mx=o.x,my=o.y,R=56;c.globalCompositeOperation='lighter';dg('#ff4a3a',mx,my,170,0.45*f);dg('#ff9a6a',mx,my,96,0.55*f);
-  c.save();c.translate(mx,my);c.rotate(t*0.08);for(let k=0;k<14;k++){const an=k*TAU/14+Math.sin(t*0.7+k)*0.05,L=R*(1.5+0.5*Math.sin(t*1.3+k*2.1));
-    const g=c.createLinearGradient(0,0,Math.cos(an)*L*1.6,Math.sin(an)*L*1.6);g.addColorStop(0.35,rgba('#ff7a5a',0.5*f));g.addColorStop(1,'rgba(255,90,70,0)');c.fillStyle=g;c.globalAlpha=1;
-    c.beginPath();c.moveTo(Math.cos(an-0.12)*R,Math.sin(an-0.12)*R);c.lineTo(Math.cos(an)*L*1.6,Math.sin(an)*L*1.6);c.lineTo(Math.cos(an+0.12)*R,Math.sin(an+0.12)*R);c.closePath();c.fill();}c.restore();
-  c.globalCompositeOperation='source-over';c.globalAlpha=f;c.fillStyle='#050208';c.beginPath();c.arc(mx,my,R,0,TAU);c.fill();
-  const rim=c.createRadialGradient(mx,my,R*0.7,mx,my,R);rim.addColorStop(0,'rgba(60,8,12,0)');rim.addColorStop(1,'rgba(150,30,30,0.55)');c.fillStyle=rim;c.fill();
-  c.globalCompositeOperation='lighter';c.globalAlpha=0.85*f;c.strokeStyle='#ff8a6a';c.lineWidth=1.6;c.beginPath();c.arc(mx,my,R+0.5,0,TAU);c.stroke();
+  /* 화면: 붉은 기운이 도는 깊은 어둠 (지구 그림자 속) */
+  c.globalCompositeOperation='source-over';c.globalAlpha=0.34*f;c.fillStyle='#07030a';c.fillRect(0,0,W,H);
+  const vg=c.createRadialGradient(W/2,H/2,Math.min(W,H)*0.25,W/2,H/2,Math.hypot(W,H)*0.6);vg.addColorStop(0,'rgba(70,14,22,0)');vg.addColorStop(1,'rgba(84,18,26,0.4)');c.globalAlpha=f;c.fillStyle=vg;c.fillRect(0,0,W,H);
+  const mx=o.x,my=o.y,R=56;c.globalCompositeOperation='lighter';dg('#b8452e',mx,my,R*2.9,0.32*f);dg('#ff9a6a',mx,my,R*1.6,0.2*f);
+  /* 지구 그림자 테: 천천히 도는 가는 점선 두 줄 */
+  c.lineWidth=1;c.strokeStyle='#ffb49a';c.globalAlpha=0.22*f;c.setLineDash([2,7]);c.lineDashOffset=-t*6;c.beginPath();c.arc(mx,my,R*1.55,0,TAU);c.stroke();
+  c.globalAlpha=0.12*f;c.setLineDash([18,10]);c.lineDashOffset=t*4;c.beginPath();c.arc(mx,my,R*2.05,0,TAU);c.stroke();c.setLineDash([]);
+  /* 붉게 물든 달: 한쪽 가장자리만 살짝 밝다 */
+  c.globalCompositeOperation='source-over';const mg=c.createRadialGradient(mx-R*0.38,my-R*0.32,R*0.1,mx,my,R);mg.addColorStop(0,'#93432c');mg.addColorStop(0.55,'#55190f');mg.addColorStop(1,'#1c0709');
+  c.globalAlpha=f;c.fillStyle=mg;c.beginPath();c.arc(mx,my,R,0,TAU);c.fill();
+  c.save();c.clip();c.fillStyle='#2a0a0c';c.globalAlpha=0.35*f;for(const m of[[-0.25,-0.1,0.32],[0.22,0.18,0.26],[0.05,-0.42,0.18],[-0.35,0.35,0.2]]){c.beginPath();c.ellipse(mx+m[0]*R,my+m[1]*R,m[2]*R,m[2]*R*0.8,0.4,0,TAU);c.fill();}c.restore();
+  c.globalCompositeOperation='lighter';c.lineWidth=2;c.strokeStyle='#7fd6e0';c.globalAlpha=0.3*f;c.beginPath();c.arc(mx,my,R-1,Math.PI*1.02,Math.PI*1.58);c.stroke();
+  c.lineWidth=1.2;c.strokeStyle='#ffb08a';c.globalAlpha=0.55*f;c.beginPath();c.arc(mx,my,R+0.5,0,TAU);c.stroke();
   if(o.t<0.7){const q=1-o.t/0.7;drawGlint(c,mx+R*0.7,my-R*0.7,40*q+6,q,0);dg('#ffffff',mx+R*0.7,my-R*0.7,26,q);}
-  if(on&&run.ecl){c.globalAlpha=0.85*f;c.fillStyle='#ffb0a0';c.font='600 12px ui-monospace,monospace';c.textAlign='center';c.fillText(Math.round(Math.min(run.ecl.sum*F.share,skillDmg(F.cap))).toLocaleString(),mx,my+R+22);c.textAlign='left';}
-  if(o.endT!==undefined){const q=clamp(1-(o.t-o.endT)/0.6,0,1);if(q>0)for(const r of o.rays){c.globalAlpha=0.5*q;c.strokeStyle='#ff6a5a';c.lineWidth=5*q+1;c.beginPath();c.moveTo(mx,my);c.lineTo(r[0],r[1]);c.stroke();c.globalAlpha=0.9*q;c.strokeStyle='#ffd0c0';c.lineWidth=1;c.stroke();dg('#ff6a5a',r[0],r[1],24,0.8*q);}}}
+  if(on&&run.ecl){c.globalAlpha=0.8*f;c.fillStyle='#ffc8b4';c.font='500 12px ui-monospace,monospace';c.textAlign='center';c.fillText(Math.round(Math.min(run.ecl.sum*F.share,skillDmg(F.cap))).toLocaleString(),mx,my+R+24);c.textAlign='left';}
+  if(o.endT!==undefined){const q=clamp(1-(o.t-o.endT)/0.6,0,1);if(q>0)for(const r of o.rays){c.globalAlpha=0.45*q;c.strokeStyle='#ff8a6a';c.lineWidth=4*q+1;c.beginPath();c.moveTo(mx,my);c.lineTo(r[0],r[1]);c.stroke();c.globalAlpha=0.9*q;c.strokeStyle='#ffe0d0';c.lineWidth=1;c.stroke();dg('#ff8a6a',r[0],r[1],22,0.8*q);}}}
 
 /* ============ 5. 빅뱅 BIG BANG — 별+별 ============ */
 function efBang(x,y){const R=Math.max(Math.hypot(x,y),Math.hypot(W-x,y),Math.hypot(x,H-y),Math.hypot(W-x,H-y))+40,dust=[];
