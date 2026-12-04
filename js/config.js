@@ -134,7 +134,7 @@ const CREATURES={
   spore:{r:9,hp:3,lum:3,color:'#8dffb5',spd:[6,12]},
   urchin:{r:13,hp:9,lum:15,color:'#8fa3c8',spd:[5,9],cap:0.34},
   gold:{r:[3.5,5],hp:1,lum:1,color:'#ffe9a8',spd:[10,22]},
-  devourer:{r:34,hp:1,lum:0,color:'#ff5d73',spd:[7,11],sp:1},
+  devourer:{r:25,hp:1,lum:0,color:'#ff5d73',spd:[7,11],sp:1},
   prismj:{r:18,hp:1,lum:0,color:'#ffffff',spd:[14,20],sp:2},
   clam:{r:16,hp:1,lum:0,color:'#ffe9a8',spd:[5,8],sp:3},
   shell:{r:10,hp:6,lum:9,color:'#7fd0c0',spd:[6,10]},
