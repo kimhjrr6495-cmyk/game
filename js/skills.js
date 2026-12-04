@@ -7,8 +7,18 @@ function skCd(s){return(s.fusion?CONFIG.FUSION.cd*spaceFuseCd():baseCd(s.id,s.ev
 function maxCh(s){return s.id==='flare'&&s.evo>=5?CONFIG.SKILL.flare.charges:1;}
 function newSkill(id,key){return{id:id,key:key,evo:0,cd:0,max:1,ch:1,blink:0,glow:0,auto:CONFIG.SKILL.current.autoCd};}
 function spendCharge(s){s.ch--;if(s.cd<=0)s.cd=s.max=skCd(s);}
+/* 쿨타임은 시전한 효과(광선 · 블랙홀 · 구름 …)가 다 끝난 뒤부터 돈다. 도깨비불 · 초승달 칼날 · 씨앗 심기는 예외.
+   시전 순간 새로 생긴 본체 효과에 own=스킬을 붙여 두고, own이 살아 있는 동안 쿨타임을 멈춘다 (최대 HOLD_MAX초). */
+const HOLD_ARR=['flares','sonars','whales','baits','beams','vortex','vines','briars','vroots','tornados','storms','glades','moths','novas','orbitG','worms','suns'];
+const NO_HOLD={wisp:1,crescent:1,seed:1},HOLD_MAX=20;
+function holdCast(s,fn){if(s.id&&NO_HOLD[s.id]){fn();return;}s.holdAt=run.clock;holdTag(s,fn);}
+/* fn 동안 새로 생긴 본체 효과와 예약(schedule)에 주인을 붙인다 — 예약이 실행될 때도 다시 불린다 */
+function holdTag(s,fn){const L=HOLD_ARR.map(k=>run[k]?run[k].length:0),prev=run.holdOwner;run.holdOwner=s;
+  try{fn();}finally{run.holdOwner=prev;for(let i=0;i<HOLD_ARR.length;i++){const a=run[HOLD_ARR[i]];if(a)for(let j=L[i];j<a.length;j++)if(!a[j].own)a[j].own=s;}}}
+function holdSet(){const o=new Set();for(const e of run.sched)if(e.own&&!e.done)o.add(e.own);for(const k of HOLD_ARR){const a=run[k];if(a)for(let j=0;j<a.length;j++){const e=a[j];if(e.own&&!e.dead)o.add(e.own);}}return o;}
+function skHeld(s,hs){return hs.has(s)&&run.clock-(s.holdAt||0)<HOLD_MAX;}
 function castSkill(key){if(S.state!=='PLAYING'||run.ended||run.dying>=0)return;const s=run.skills.find(k=>k.key===key);if(!s)return;if(SKILL_RECAST[s.id]&&SKILL_RECAST[s.id](s))return;if(s.ch<=0)return;
-  spendCharge(s);SKILL_CAST[s.id](s,S.mx,S.my);skyOnCast(s);moonOnCast(s);spaceOnCast(s);
+  spendCharge(s);holdCast(s,()=>SKILL_CAST[s.id](s,S.mx,S.my));skyOnCast(s);moonOnCast(s);spaceOnCast(s);
   if(run.relics.echo&&Math.random()<CONFIG.RELIC.echoChance){s.ch=Math.min(maxCh(s),s.ch+1);if(s.ch>=maxCh(s))s.cd=0;s.blink=0.5;sfx('ready');ring(S.mx,S.my,10,70,0.4,RELIC_COL,2,{a:1});}}
 function chainBolt(x,y,jumps,range,first,coef,hit,s,eel){const K=CONFIG.SKILL.current;let px=x,py=y;eel=eel||!!s;jumps+=spaceChainAdd();
   for(let i=0;i<jumps;i++)schedule(i*K.gap,()=>{const t=findTarget(px,py,'near',i===0?first:range,hit);if(!t)return;hit.add(t);bolt(px,py,t.x,t.y,eel);px=t.x;py=t.y;sfx('zap');zap(s||null,t,coef);});}
@@ -20,7 +30,7 @@ function fusionKey(){const ps=fusePairs();if(run.fusePick&&ps.includes(run.fuseP
 function checkFusion(){if(run.fusion||!fusePairs().length)return;const id=fusionKey(),d=FUSIONS[id];if(!d)return;
   discover('fusion',id);run.fusion={id:id,key:'T',fusion:true,evo:0,cd:0,max:1,ch:1,blink:0,glow:3,auto:0};buildSkillHud();
   schedule(0.5,()=>{banner('융합 스킬 해금 · '+d.name,'[T] 키로 시전 — '+d.desc,3.2);sfx('syn');for(let i=0;i<4;i++)ring(S.mx,S.my,14,140+i*50,0.7,i%2?d.color:COL.white,2.2,{a:1,delay:i*0.08});flash(0.2);});}
-function castFusion(){const f=run.fusion;if(!f||f.ch<=0||S.state!=='PLAYING'||run.ended||run.dying>=0)return;spendCharge(f);shake(0.3);FUSION_CAST[f.id](S.mx,S.my);skyOnCast(f);moonOnCast(f);}
+function castFusion(){const f=run.fusion;if(!f||f.ch<=0||S.state!=='PLAYING'||run.ended||run.dying>=0)return;spendCharge(f);shake(0.3);holdCast(f,()=>FUSION_CAST[f.id](S.mx,S.my));skyOnCast(f);moonOnCast(f);}
 function fuseVortex(x,y,r,cr,dur,f){run.vortex.push({x:x,y:y,r:r,cr:cr,dur:dur,t:0,evo:0,mult:1,seen:new Set(),tick:9,sub:null,dead:false,st:0,ba:rnd(TAU),bt:0,f:f});}
 function fuseStorm(x,y){const F=CONFIG.FUSION.storm,K=CONFIG.SKILL.flare;sfx('flareDrop');run.flares.push({x:x,y:y,t:K.delay,max:K.delay,dead:false});
   schedule(K.delay,()=>{flareBoom(x,y,F.r,1.5);aoe(x,y,F.r,skillDmg(F.dmg),'skill',null);const hit=new Set();for(let k=0;k<F.chains;k++)schedule(0.05+k*0.06,()=>chainBolt(x,y,F.jumps,F.range,1e5,F.bolt,hit));});}
@@ -42,8 +52,9 @@ function updSuns(dt){const su=run.suns,F=CONFIG.FUSION.sun;
 const SKILL_CAST={};
 function updSkills(dt){const K=CONFIG.SKILL,sk=hudSkills(),rate=(run.buffs.rapids>0?2.5:1)*skyCdRate();
   run.capB=Math.min(K.current.capRate,(run.capB||0)+K.current.capRate*dt);
-  for(let i=0;i<sk.length;i++){const s=sk[i],mc=maxCh(s);
-    if(s.ch<mc){if(s.cd<=0)s.cd=s.max=skCd(s);s.cd-=dt*rate;if(s.cd<=0){s.ch++;s.cd=0;s.blink=0.5;sfx('ready');if(s.ch<mc)s.cd=s.max=skCd(s);}}
+  const hs=holdSet();
+  for(let i=0;i<sk.length;i++){const s=sk[i],mc=maxCh(s);s.held=s.ch<mc&&skHeld(s,hs);
+    if(s.ch<mc){if(s.cd<=0)s.cd=s.max=skCd(s);if(!s.held)s.cd-=dt*rate;if(s.cd<=0){s.ch++;s.cd=0;s.blink=0.5;sfx('ready');if(s.ch<mc)s.cd=s.max=skCd(s);}}
     else{s.ch=mc;s.cd=0;}
     if(s.blink>0)s.blink-=dt;if(s.glow>0)s.glow-=dt;
     if(s.id==='current'&&s.evo>=3){s.auto-=dt;if(s.auto<=0){s.auto=K.current.autoCd;castCurrent(s,S.mx,S.my,true);}}}

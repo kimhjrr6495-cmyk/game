@@ -71,7 +71,7 @@ function updTornados(dt){const K=CONFIG.SKILL.tornado,ts=run.tornados,t=run.cloc
       ring(c.x,c.y+c.r*0.6,c.r,c.r*2.6,0.3,'#d8e4f4',1.4,{a:0.6});if(Math.random()<0.7*S.pmul)burst(c.x,c.y+c.r*0.5,'#c8d4e4',4,90,0.35,1.6,80);}}}
 /* VI: 세 회오리가 한 점으로 모여 슈퍼셀이 된다 */
 function superMerge(g){const K=CONFIG.SKILL.tornado,ms=run.tornados.filter(o=>o.mg===g&&!o.dead),caps=[];for(const o of ms){o.dead=true;for(const c of o.cap)caps.push(c);}
-  const s=mkTorn(g.x,g.y,6,{sup:true,dur:K.superDur,r:Math.hypot(W,H)*K.superR*skyTornMul()});s.cap=caps;for(const c of caps){c.lift=s;c.lt=0;c.lx=c.x;c.ly=c.y;}run.tornados.push(s);
+  const s=mkTorn(g.x,g.y,6,{sup:true,dur:K.superDur,r:Math.hypot(W,H)*K.superR*skyTornMul()});s.cap=caps;s.own=ms.length?ms[0].own:null;for(const c of caps){c.lift=s;c.lt=0;c.lx=c.x;c.ly=c.y;}run.tornados.push(s);
   shake(0.5);flash(0.16);sfx('collapse');sfx('zap');glowFx(g.x,g.y,s.r*0.8,'#cfe4ff',0.6,0.9);
   for(let k=0;k<3;k++)ring(g.x,g.y,20,s.r*(0.7+0.25*k),0.6,k%2?'#ffffff':'#bfe0ff',2.4-k*0.5,{a:0.9,delay:k*0.08});burst(g.x,g.y,'#e8f4ff',30,420,0.7,2.4);}
 /* 끝: 잡힌 몬스터를 바깥으로 내던진다 → 떨어지면 낙하 피해 (III: ×2 · 기절) */

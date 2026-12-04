@@ -46,7 +46,10 @@ function worldRoot(x,y){const K=CONFIG.SKILL.vine,segs=[],tips=[],L=Math.hypot(W
 function castSeed(s,x,y){const K=CONFIG.SKILL.seed,ev=s.evo;sfx('lure');
   if(ev>=6&&!run.seeds.some(q=>q.tree&&!q.dead)){run.seeds.push(mkSeed(x,y,ev,{tree:true,g:1,life:K.treeT}));ring(x,y,10,K.treeR,0.6,'#c8f08a',2,{a:0.9});burst(x,y,'#c8f08a',24,220,0.6,2.4);return;}
   const mx=ev>=3?K.max3:K.max,own=run.seeds.filter(q=>!q.dead&&!q.tree);if(own.length>=mx){own[0].dead=true;burst(own[0].x,own[0].y,'#6fae5a',8,90,0.4,1.6);}
-  run.seeds.push(mkSeed(x,y,ev,{}));ring(x,y,4,40,0.3,SKILLS.seed.color,1.6,{a:0.8});burst(x,y,'#8a6a3a',6,80,0.35,1.6,120);}
+  run.seeds.push(mkSeed(x,y,ev,{}));ring(x,y,4,40,0.3,SKILLS.seed.color,1.6,{a:0.8});burst(x,y,'#8a6a3a',6,80,0.35,1.6,120);seedPlant(x,y);}
+/* 심는 순간 흙을 뚫고 뿌리가 솟는다 */
+function seedPlant(x,y){const K=CONFIG.SKILL.seed;aoe(x,y,K.plantR,skillDmg(K.plantDmg)*sumMul(),'seed',null);ring(x,y,10,K.plantR,0.35,'#9be07a',1.4,{a:0.7});
+  for(let k=0;k<7;k++){const a=k*TAU/7+rnd(-0.2,0.2),d=rnd(20,K.plantR*0.8);part(x+Math.cos(a)*d,y+Math.sin(a)*d,Math.cos(a)*30,-rnd(60,120),0.45,pick(['#9be07a','#c8f08a','#6f8a4a']),1.8,2,160);}}
 function mkSeed(x,y,ev,o){const K=CONFIG.SKILL.seed;return Object.assign({x:x,y:y,t:0,g:0,life:K.life,ev:ev,shot:0.4,pol:K.bloomT*0.5,glw:0,slp:0,tree:false,gen:0,ph:rnd(TAU),dead:false},o);}
 function seedEvo(){const s=run.skills.find(k=>k.id==='seed');return s?s.evo:-1;}
 function seedShot(x,y,t,dmg,big){if(run.sproj.length>=80)return;const a=Math.atan2(t.y-y,t.x-x)+rnd(-0.5,0.5),sp=CONFIG.SKILL.seed.shotSpd*0.6;run.sproj.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,tgt:t,dmg:dmg,life:1.6,big:!!big,dead:false});}

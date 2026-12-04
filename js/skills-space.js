@@ -167,15 +167,15 @@ function drawHyperOver(c,t){let hy=0;const K=CONFIG.SKILL.nova;for(const n of ru
 /* ================= 행성 궤도 PLANET ORBIT ================= */
 const ORB_LOOK=[{c0:'#ffe2b0',c1:'#e8a050',c2:'#6a3010',band:1,ring:0},{c0:'#ffc8a8',c1:'#d8704a',c2:'#4a1608',band:0,ring:0},{c0:'#e0f6ff',c1:'#7ac0e8',c2:'#183a68',band:1,ring:0},{c0:'#f0dcff',c1:'#a886e0',c2:'#2a1858',band:0,ring:1},{c0:'#fff0b0',c1:'#e8c060',c2:'#5a4010',band:1,ring:1}];
 const MOON_LOOK={c0:'#f4f6ff',c1:'#a8b0c8',c2:'#2a3048',band:0,ring:0};
-function orbitR(g,ri){const K=CONFIG.SKILL.orbit;let r=g.ev>=2?lerp(K.oscMin,K.oscMax,0.5-0.5*Math.cos(TAU*g.t/K.oscT)):K.R;if(ri)r*=K.outerK;return r*eOC(Math.min(1,g.t/0.35));}
+function orbitR(g,ri){const K=CONFIG.SKILL.orbit;let r=K.R*(g.ev>=2?K.wideK:1);if(ri)r*=K.outerK;return r*eOC(Math.min(1,g.t/0.35));}
 function castOrbit(s,x,y){const K=CONFIG.SKILL.orbit,ev=s.evo,g={s:s,ev:ev,t:0,dur:K.dur,rot:rnd(TAU),cx:x,cy:y,follow:run.shK===1,launched:false,dead:false};run.orbitG.push(g);
   const rings=ev>=5?2:1,per=ev>=6?K.vi/2:ev>=1?K.n1:K.n;let li=Math.floor(rnd(5));
-  for(let ri=0;ri<rings;ri++)for(let i=0;i<per;i++){const big=ev>=6,p={g:g,ri:ri,ph:i*TAU/per+(ri?Math.PI/per:0),x:x,y:y,st:'orbit',R:big?K.pr*1.45:K.pr,look:ORB_LOOK[(li++)%ORB_LOOK.length],tilt:rnd(-0.5,0.5),sp:rnd(TAU),hm:new Map(),cap:null,capT:0,moons:[],trail:[],vx:0,vy:0,tgt:null,life:0,hit:null,tailT:0,big:big,mini:false,dead:false};
+  for(let ri=0;ri<rings;ri++)for(let i=0;i<per;i++){const big=ev>=6,p={g:g,ri:ri,ph:i*TAU/per+(ri?Math.PI/per:0),x:x,y:y,st:'orbit',R:(big?K.pr*1.45:K.pr)*(ev>=2?K.wideP:1),look:ORB_LOOK[(li++)%ORB_LOOK.length],tilt:rnd(-0.5,0.5),sp:rnd(TAU),hm:new Map(),cap:null,capT:0,moons:[],trail:[],vx:0,vy:0,tgt:null,life:0,hit:null,tailT:0,big:big,mini:false,dead:false};
     if(big)for(let j=0;j<K.moonN;j++)p.moons.push({a:j*Math.PI+rnd(0.5),x:x,y:y,hm:new Map()});run.orbits.push(p);}
   spaceSfx('orbit');ring(x,y,10,K.R,0.4,'#ffc27a',1.6,{a:0.9});ring(x,y,K.R*1.1,K.R*0.6,0.35,'#ffffff',1,{a:0.5});glowFx(x,y,60,'#ffd8a0',0.35,0.6);}
 function orbitLaunch(g){if(g.launched)return;g.launched=true;spaceSfx('launch');const taken=new Set();
   for(const p of run.orbits){if(p.g!==g||p.st!=='orbit')continue;let t=findTarget(p.x,p.y,'near',1400,taken);if(!t)t=findTarget(p.x,p.y,'near',1400,null);if(t)taken.add(t);
-    const cx=g.follow?S.mx:g.cx,cy=g.follow?S.my:g.cy,ox=p.x-cx,oy=p.y-cy,ol=Math.hypot(ox,oy)||1,tx=-oy/ol*(p.ri?-1:1),ty=ox/ol*(p.ri?-1:1),K=CONFIG.SKILL.orbit;
+    const cx=g.cx,cy=g.cy,ox=p.x-cx,oy=p.y-cy,ol=Math.hypot(ox,oy)||1,tx=-oy/ol*(p.ri?-1:1),ty=ox/ol*(p.ri?-1:1),K=CONFIG.SKILL.orbit;
     let dx=t?t.x-p.x:ox,dy=t?t.y-p.y:oy;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
     p.st='fly';p.tgt=t;p.life=K.life;p.hit=new Set();p.vx=(dx*0.55+tx*0.45)*K.spd;p.vy=(dy*0.55+ty*0.45)*K.spd;p.trail.length=0;
     if(p.cap){const c=p.cap;c.capd=null;c.ix+=ox/ol*320;c.iy+=oy/ol*320;p.cap=null;}
@@ -189,11 +189,11 @@ function planetBurst(p){const K=CONFIG.SKILL.orbit,x=p.x,y=p.y;spaceSfx('impact'
   for(const m of p.moons){const taken=new Set(),t=findTarget(x,y,'near',900,taken),a=rnd(TAU);run.orbits.push({g:p.g,ri:0,ph:0,x:x,y:y,st:'fly',R:4,look:MOON_LOOK,tilt:0,sp:0,hm:new Map(),cap:null,moons:[],trail:[],vx:Math.cos(a)*K.spd*0.8,vy:Math.sin(a)*K.spd*0.8,tgt:t,life:K.life*0.8,hit:new Set(),tailT:0,big:false,mini:true,dead:false});}
   p.moons.length=0;}
 function updOrbits(dt){const K=CONFIG.SKILL.orbit;
-  for(const g of run.orbitG){g.t+=dt;g.rot+=K.spin*dt;if(!g.launched&&g.t>=g.dur)orbitLaunch(g);if(g.launched&&!run.orbits.some(p=>p.g===g))g.dead=true;}
+  for(const g of run.orbitG){g.t+=dt;g.rot+=K.spin*dt;if(g.follow&&!g.launched){const f=1-Math.exp(-K.follow*dt);g.cx+=(S.mx-g.cx)*f;g.cy+=(S.my-g.cy)*f;}if(!g.launched&&g.t>=g.dur)orbitLaunch(g);if(g.launched&&!run.orbits.some(p=>p.g===g))g.dead=true;}
   const ps=run.orbits;for(let i=0;i<ps.length;i++){const p=ps[i],g=p.g;if(p.dead)continue;
-    if(p.st==='orbit'){const cx=g.follow?S.mx:g.cx,cy=g.follow?S.my:g.cy,rr=orbitR(g,p.ri),an=g.rot*(p.ri?-0.8:1)+p.ph;p.x=cx+Math.cos(an)*rr;p.y=cy+Math.sin(an)*rr;
+    if(p.st==='orbit'){const cx=g.cx,cy=g.cy,rr=orbitR(g,p.ri),an=g.rot*(p.ri?-0.8:1)+p.ph;p.x=cx+Math.cos(an)*rr;p.y=cy+Math.sin(an)*rr;
       p.trail.push(an);if(p.trail.length>10)p.trail.shift();const o={hm:p.hm,kx:cx,ky:cy},d=skillDmg(K.hit);
-      inCircle(p.x,p.y,p.R+2,c=>orbitHit(p,c,d,o));const bh=bossHit(p.x,p.y,p.R);if(bh)orbitHit(p,bh===2?run.boss.lure:run.boss,d,o);
+      inCircle(p.x,p.y,p.R+K.reach,c=>orbitHit(p,c,d,o));const bh=bossHit(p.x,p.y,p.R+K.reach);if(bh)orbitHit(p,bh===2?run.boss.lure:run.boss,d,o);
       for(const m of p.moons){const ma=g.t*4.2+m.a;m.x=p.x+Math.cos(ma)*K.moonR;m.y=p.y+Math.sin(ma)*K.moonR*0.85;const mo={hm:m.hm,kx:p.x,ky:p.y},md=skillDmg(K.moonHit);inCircle(m.x,m.y,4,c=>orbitHit(p,c,md,mo));}
       if(g.ev>=4){if(p.cap&&(p.cap.dead||p.cap.capd!==p))p.cap=null;
         if(!p.cap)inCircle(p.x,p.y,p.R+4,c=>{if(!p.cap&&canCC(c)&&!c.capd){p.cap=c;c.capd=p;ring(c.x,c.y,c.r,c.r+12,0.3,'#ffc27a',1.4,{a:0.9});}});
@@ -213,11 +213,11 @@ function updOrbits(dt){const K=CONFIG.SKILL.orbit;
       if(p.life<=0||p.x<-120||p.x>W+120||p.y<-120||p.y>H+120){p.dead=true;if(p.big)planetBurst(p);else burst(p.x,p.y,p.look.c0,6,120,0.35,1.4);}}}}
 SKILL_CAST.orbit=castOrbit;
 function drawOrbits(c,t){const K=CONFIG.SKILL.orbit;
-  for(const g of run.orbitG){if(g.launched)continue;const cx=g.follow?S.mx:g.cx,cy=g.follow?S.my:g.cy,fa=Math.min(1,g.t/0.3);c.globalCompositeOperation='lighter';
+  for(const g of run.orbitG){if(g.launched)continue;const cx=g.cx,cy=g.cy,fa=Math.min(1,g.t/0.3);c.globalCompositeOperation='lighter';
     for(let ri=0;ri<(g.ev>=5?2:1);ri++){const rr=orbitR(g,ri);c.strokeStyle=ri?'#c8a8ff':'#ffc27a';c.lineWidth=1;c.globalAlpha=0.13*fa;c.setLineDash([2,7]);c.lineDashOffset=t*(ri?-12:12);c.beginPath();c.arc(cx,cy,rr,0,TAU);c.stroke();}c.setLineDash([]);
     const left=g.dur-g.t;if(left<1.2){c.strokeStyle='#ffe2b0';c.lineWidth=1.4;c.globalAlpha=0.4;c.beginPath();c.arc(cx,cy,orbitR(g,0)+14,-Math.PI/2,-Math.PI/2+TAU*left/1.2);c.stroke();}}
   for(const p of run.orbits){const g=p.g,L=p.look;
-    if(p.st==='orbit'){const cx=g.follow?S.mx:g.cx,cy=g.follow?S.my:g.cy,rr=orbitR(g,p.ri),dir=p.ri?-1:1;c.globalCompositeOperation='lighter';
+    if(p.st==='orbit'){const cx=g.cx,cy=g.cy,rr=orbitR(g,p.ri),dir=p.ri?-1:1;c.globalCompositeOperation='lighter';
       /* 공전 자취 */
       if(p.trail.length>2){c.strokeStyle=L.c1;c.lineCap='round';for(let k=1;k<p.trail.length;k++){c.lineWidth=p.R*0.9*k/p.trail.length;c.globalAlpha=0.16*k/p.trail.length;c.beginPath();c.arc(cx,cy,rr,Math.min(p.trail[k-1],p.trail[k]),Math.max(p.trail[k-1],p.trail[k]));c.stroke();}c.lineCap='butt';}
       if(p.cap&&!p.cap.dead){const m=p.cap;c.strokeStyle='#ffc27a';c.lineWidth=1;c.globalAlpha=0.5;c.setLineDash([2,3]);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(m.x,m.y);c.stroke();c.setLineDash([]);c.globalAlpha=0.45;c.beginPath();c.arc(m.x,m.y,m.r+4,t*3,t*3+4.5);c.stroke();}

@@ -44,11 +44,11 @@ const CONFIG={
     /* 덩굴 채찍: n방향 덩굴(len, 굵기 hw)이 grow초에 뻗어 일반 몬스터를 root초 묶음 · 가시(받는 피해 +) · 가시밭 · 휘감기 · 흡수 · 개화 · 세계수의 뿌리 */
     vine:{cd:8,n:5,len:220,hw:14,grow:0.22,hold:0.5,dmg:8,root:1.2,thornMul:0.25,briarT:3,briarTick:0.25,briarDmg:0.9,n3:8,root3:2,drainPer:0.5,drainMax:5,
       bloomR:90,bloomRoot:1.2,bloomDmg:3,bloomGen:3,worldDelay:0.35,worldDmg:10,worldRoot:2.5},
-    /* 씨앗 심기: 씨앗(최대 max, life초)이 grow초에 새싹→꽃봉오리→개화 · 가시(1·2발) · 꽃가루 폭발 · 빛꽃 · 군락 · 꽃잠 · 씨앗 폭탄 · 고대 수목 */
-    seed:{cd:6,max:3,max3:5,life:20,grow:8,range:340,thornT:1,thornDmg:0.8,shotSpd:520,bloomT:2,bloomR:120,bloomDmg:2.6,fertile:1.4,glowT:1,glowDmg:0.6,glowRange:520,
+    /* 씨앗 심기: 심는 순간 뿌리가 솟아 plantR 안에 plantDmg · 씨앗(최대 max, life초)이 grow초에 새싹→꽃봉오리→개화 · 가시(1·2발) · 꽃가루 폭발 · 빛꽃 · 군락 · 꽃잠 · 씨앗 폭탄 · 고대 수목 */
+    seed:{cd:6,max:3,max3:5,life:20,grow:5,range:420,thornT:0.7,thornDmg:1.1,shotSpd:560,bloomT:2,bloomR:140,bloomDmg:3.6,fertile:1.4,glowT:1,glowDmg:1,glowRange:520,plantR:90,plantDmg:3,
       colonyR:150,colonyMul:1.5,sleepR:70,sleepHp:0.3,sleepT:0.3,burstN:3,burstR:120,burstDmg:10,treeT:30,treeShot:0.5,treeDmg:0.8,treeR:130,treeHeal:1},
     /* 도깨비불: n개가 dur초 동안 스스로 적을 찾아 부딪힘(dmg + burnT초 화상) · 무리 · 혼불 · 홀림 · 혼구슬 · 떠도는 불 · 불빛 행렬 */
-    wisp:{cd:10,n:3,flock:5,dur:8,spd:280,dmg:2,burnT:2,burnDps:1,hitCd:0.35,begT:2,begR:60,begDps:6,soulR:160,orbChance:0.1,orbLum:12,wander:4,
+    wisp:{cd:10,n:4,flock:6,dur:9,spd:340,dmg:3,burnT:2,burnDps:1.6,hitCd:0.3,begT:2,begR:60,begDps:6,soulR:160,orbChance:0.1,orbLum:12,wander:4,
       procN:30,procDmg:24,procSpd:420,procR:30},
     tornado:{cd:12,dur:5,r:90,spd:60,tick:0.2,dmg:1.3,fall:7,capMax:30,gustSpd:1.4,gustR:1.2,fallMul:2,stun:0.5,boltT:0.4,boltDmg:4,eyeDur:3,orbitR:120,orbitSpd:1.6,
       superDur:6,superR:0.17,superMerge:0.8,superSpd:45,superBoltT:0.22,hailT:0.1,hailR:40,hailDmg:4},
@@ -73,9 +73,9 @@ const CONFIG={
        성운(nebT초, 이동 ×nebSlow, nebTick마다 nebDmg) · 완벽한 붕괴(최대 충전 뒤 perfWin초 안, ×perfMul, 쿨 perfRefund 환급) · 중성자별 · 감마선 폭발 · 극초신성 */
     nova:{cd:11,charge:2.5,charge1:1.8,r0:80,r1:260,d0:6,d1:36,slowInt:1.5,nebT:5,nebR:0.85,nebSlow:0.6,nebTick:0.5,nebDmg:1,perfWin:0.3,perfMul:1.25,perfRefund:0.25,
       nsT:4,nsR:1.15,nsPull:300,nsTick:0.3,nsDmg:1,nsHit:110,grbMul:0.6,grbW:30,hyperT:1.5,hyperMul:0.45,holdMax:7},
-    /* 행성 궤도: n개(I: n1)가 dur초 동안 등불 둘레 R을 돌며 닿으면 hit(P, 같은 적은 hitCd초에 한 번) · 다시 누르면(또는 끝나면) 가장 가까운 적에게 날아가 launch(P)
-       궤도 진동(oscMin↔oscMax) · 혜성 꼬리(관통, ×cometMul) · 중력 포획 · 이중 궤도(바깥 ×outerK) · 행성계(행성 vi개, 작은 달 moonN개) */
-    orbit:{cd:12,n:3,n1:5,dur:6,R:110,spin:2.1,hit:2.4,hitCd:0.4,pr:10,launch:4,spd:760,turn:10,life:1.4,oscMin:80,oscMax:160,oscT:2.6,cometMul:2,tailHw:11,tailTick:0.12,tailDmg:0.6,
+    /* 행성 궤도: n개(I: n1)가 dur초 동안 등불 둘레 R을 일정하게 돌며 (중심은 follow 속도로 커서를 부드럽게 따라감, 판정 반경 +reach) 닿으면 hit(P, 같은 적은 hitCd초에 한 번) · 다시 누르면(또는 끝나면) 가장 가까운 적에게 날아가 launch(P)
+       넓은 궤도(반경 ×wideK, 행성 ×wideP) · 혜성 꼬리(관통, ×cometMul) · 중력 포획 · 이중 궤도(바깥 ×outerK) · 행성계(행성 vi개, 작은 달 moonN개) */
+    orbit:{cd:12,n:3,n1:5,dur:6,R:110,spin:2.1,follow:14,reach:8,hit:3.2,hitCd:0.3,pr:12,launch:5,spd:760,turn:10,life:1.4,wideK:1.35,wideP:1.3,cometMul:2,tailHw:11,tailTick:0.12,tailDmg:0.6,
       capDmg:2,capCd:0.3,outerK:1.6,vi:4,moonN:2,moonR:24,moonHit:1,moonDmg:3},
     /* 웜홀: dur초 동안 입구(커서, 반경 r)와 출구(가장 빽빽한 무리) · 입구에서 터진 펄스가 출구에서 echo배로 · 입구에 닿은 일반 몬스터는 출구로 · 출구는 tick초마다 시공 파동(tickR, tickDmg)
        넓은 입구(×r1) · 되먹임(echo2) · 흡입(inflowR) · 시공 일그러짐(distT초, 이동 ×distSlow, 받는 피해 +distMul) · 다중 출구(exits) · 시공의 다리(bridge배) */

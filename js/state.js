@@ -26,8 +26,8 @@ function resetRun(title){
   for(let i=0;i<30;i++)run.dmgLog.push({});
   useMap(clamp(S.map||0,0,MAPS.length-1));run.wIdx=0;const n=title?CONFIG.SPAWN.title:CONFIG.WAVES.on?CONFIG.WAVES.list[0].n:CONFIG.SPAWN.base;for(let i=0;i<n;i++)spawnNormal(true);
 }
-function schedule(d,fn){run.sched.push({at:run.clock+d,fn:fn,sh:run.shK,done:false});}
-function runSched(){const s=run.sched,n=s.length;let any=false;for(let i=0;i<n;i++){const e=s[i];if(!e.done&&e.at<=run.clock){e.done=true;any=true;if(e.sh&&e.sh!==1)shCtx(e.sh,e.fn);else e.fn();}}if(any)run.sched=run.sched.filter(e=>!e.done);}
+function schedule(d,fn){run.sched.push({at:run.clock+d,fn:fn,sh:run.shK,own:run.holdOwner||null,done:false});}
+function runSched(){const s=run.sched,n=s.length;let any=false;for(let i=0;i<n;i++){const e=s[i];if(!e.done&&e.at<=run.clock){e.done=true;any=true;const f=e.own?()=>holdTag(e.own,e.fn):e.fn;if(e.sh&&e.sh!==1)shCtx(e.sh,f);else f();}}if(any)run.sched=run.sched.filter(e=>!e.done);}
 function tl(id){return run.techs[id]||0;}
 function toast(t){S.toastQ.push(ko(t));}
 function toastTick(){if(S.rt<S.toastEnd||!S.toastQ.length)return;const el=$('toast');el.textContent=S.toastQ.shift();el.classList.remove('show');void el.offsetWidth;el.classList.add('show');S.toastEnd=S.rt+2.8;sfx('buff');}
