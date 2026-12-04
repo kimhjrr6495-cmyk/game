@@ -20,6 +20,8 @@ function fmt(n){return Math.round(fin(n)).toLocaleString('en-US');}
 function fmtTime(s){s=Math.floor(fin(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1;const t=clamp(((px-x1)*dx+(py-y1)*dy)/l,0,1);return Math.hypot(px-x1-dx*t,py-y1-dy*t);}
 function compact(a){let j=0;for(let i=0;i<a.length;i++){const o=a[i];if(!o.dead)a[j++]=o;}a.length=j;}
+/* '이끼 거인 MOSS COLOSSUS' → '이끼 거인' (로마 숫자 · 숫자가 섞인 꼬리는 그대로) */
+function ko(s){return String(s).replace(/\s+(?![IVX]+$)[A-Z][A-Z'’.&\- ]{2,}$/,'');}
 function setT(el,s){if(el._t!==s){el._t=s;el.textContent=s;}}
 function setW(el,p){const s=(clamp(fin(p),0,1)*100).toFixed(1)+'%';if(el._w!==s){el._w=s;el.style.width=s;}}
 function show(el,on){el.classList.toggle('hide',!on);}

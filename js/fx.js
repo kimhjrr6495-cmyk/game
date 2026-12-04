@@ -6,7 +6,7 @@ function part(x,y,vx,vy,life,col,size,drag,gy,k){const P=run.parts;if(P.length>=
 function burst(x,y,col,n,spd,life,size,gy){n=Math.ceil(n*S.pmul);for(let i=0;i<n;i++){const a=rnd(TAU),s=spd*rnd(0.35,1);part(x,y,Math.cos(a)*s,Math.sin(a)*s,life*rnd(0.6,1),col,size,3,gy);}}
 function shake(v){run.trauma=Math.min(1,run.trauma+v*(1+0.4*(run.j||0)));}
 function flash(a,max){run.flash=Math.min(max||CONFIG.FLASH.max,Math.max(run.flash,a));}
-function banner(t,s,dur){const el=$('banner');if(run)el.style.setProperty('--bc',MAP().col);$('bnT').textContent=t;$('bnS').textContent=s||'';el.style.setProperty('--bd',(dur||2)+'s');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
+function banner(t,s,dur){const el=$('banner');if(run)el.style.setProperty('--bc',MAP().col);$('bnT').textContent=ko(t);$('bnS').textContent=s||'';el.style.setProperty('--bd',(dur||2)+'s');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
 function dmgNum(x,y,v,crit,weak){if(!(v>0))return;const n=run.nums,big=crit||weak;
   const o={x:x+rnd(-6,6),y:y,s:v<10?String(Math.round(v*10)/10):v>=1000?fmt(v):String(Math.round(v)),t:0,crit:!!big,weak:!!weak,dead:false};
   if(n.length>=CONFIG.CAP.nums){if(!big)return;for(let i=0;i<n.length;i++)if(!n[i].crit){n[i]=o;return;}return;}

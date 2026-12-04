@@ -35,7 +35,7 @@ function abShade(b){if(abG()<10||run.endless||b.shade||run.title)return false;co
   shake(0.9);flash(0.35);sfx('roar');run.hitstop=Math.max(run.hitstop,0.08);run.vign=Math.max(run.vign,0.8);
   for(let i=0;i<6;i++)ring(b.x,b.y,40,Math.max(W,H)*0.55,0.9,i%2?'#8a5aff':'#c8b0ff',3,{a:1,delay:i*0.1});
   for(let k=0;k<60;k++){const a=rnd(TAU),s=rnd(80,320);part(b.x+Math.cos(a)*B.rx*0.6,b.y+Math.sin(a)*B.ry*0.6,Math.cos(a)*s,Math.sin(a)*s-60,rnd(0.8,1.6),k%3?'#7a4aff':'#d8c8ff',rnd(1.5,3),1.4,-30);}
-  banner('심연의 그림자 ABYSSAL SHADE','쓰러진 '+MAP().lord+'의 그림자가 다시 일어선다',2.6);return true;}
+  banner('심연의 그림자','쓰러진 '+MAP().lord+'의 그림자가 다시 일어선다',2.6);return true;}
 function drawShadeOv(){const b=run.boss;if(!b||!b.shade||b.fade<=0)return;const c=ctx,B=CONFIG.BOSS,t=run.clock,a=b.dead?b.fade:1;
   c.save();c.globalCompositeOperation='source-over';c.globalAlpha=0.32*a;const g=c.createRadialGradient(b.x,b.y,B.ry*0.2,b.x,b.y,B.rx*1.3);g.addColorStop(0,'rgba(10,4,24,0.9)');g.addColorStop(1,'rgba(10,4,24,0)');c.fillStyle=g;
   c.beginPath();c.ellipse(b.x,b.y,B.rx*1.3,B.ry*1.3,0,0,TAU);c.fill();
@@ -51,7 +51,7 @@ function lampOpen(k){return k==='gold'||!!abMeta().lamps[k];}
 function lamp(){const k=abMeta().lamp;return LAMPS[lampOpen(k)?k:'gold'];}
 /* 여정 선택 화면 */
 function renderAbyss(){const row=$('abRow');if(!row)return;const on=abOpen();show(row,on);if(!on)return;const A=abMeta(),mx=abMaxSel();if(A.sel>mx)A.sel=mx;
-  let h='<div class="abH">심연 등급 ABYSS GRADE'+(A.best?' · 최고 '+A.best:'')+'</div><div class="abG">';
+  let h='<div class="abH">심연 등급'+(A.best?' · 최고 '+A.best:'')+'</div><div class="abG">';
   for(let g=0;g<=AB.max;g++){const lk=g>mx;h+='<button class="abB ui'+(A.sel===g?' on':'')+(lk?' lock':'')+'"'+(lk?'':' data-a="ab:g:'+g+'"')+'>'+(g?g:'—')+'</button>';}
   h+='</div><div class="abD">'+abDesc(A.sel)+'</div><div class="abL"><span>등불 색</span>';
   for(const k in LAMPS){const L=LAMPS[k],op=lampOpen(k);h+='<button class="abS ui'+(A.lamp===k&&op?' on':'')+(op?'':' lock')+'" style="--lc:'+L.c+'" title="'+(op?L.name:'심연 등급 '+L.need+' 클리어 시 해금')+'"'+(op?' data-a="ab:l:'+k+'"':'')+'></button>';}
@@ -60,4 +60,4 @@ function abDesc(g){if(!g)return'<b>등급 없음</b> — 평소의 심연. 다�
   const cur=AB_TXT[g],prev=[];for(let i=1;i<g;i++)prev.push(i);
   return'<b>등급 '+g+'</b> — '+cur+(prev.length?'<br><span class="abP">누적: '+prev.map(i=>AB_TXT[i].split(' — ')[0]).join(' · ')+'</span>':'')+'<br><i>보상 ×'+(1+AB.rew*g).toFixed(2)+(g>=5&&!abMeta().lamps.blue?' · 첫 클리어 시 등불 색 해금':g>=10&&!abMeta().lamps.violet?' · 첫 클리어 시 등불 색 해금':'')+'</i>';}
 function abAct(a){const A=abMeta(),p=a.split(':');if(p[1]==='g'){const g=clamp(+p[2]|0,0,abMaxSel());A.sel=g;}else if(p[1]==='l'&&LAMPS[p[2]]&&lampOpen(p[2]))A.lamp=p[2];saveMeta();renderAbyss();}
-function abPause(){const g=abG();if(!g)return'';return'<h3>심연 등급 ABYSS GRADE '+g+'</h3>'+prow('보상 ×'+abRew().toFixed(2),AB_TXT.slice(1,g+1).map(s=>s.split(' — ')[0]).join(' · '));}
+function abPause(){const g=abG();if(!g)return'';return'<h3>심연 등급 '+g+'</h3>'+prow('보상 ×'+abRew().toFixed(2),AB_TXT.slice(1,g+1).map(s=>s.split(' — ')[0]).join(' · '));}

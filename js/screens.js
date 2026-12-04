@@ -13,26 +13,26 @@ function openMaps(){audioInit();renderMaps();setState('MAPS');}
 function renderMaps(){const row=$('mRow');row.innerHTML='';$('mSub').textContent=CONFIG.MAPS_OPEN?'테스트용으로 모든 맵이 열려 있습니다 · 숫자 키 1–5로 바로 선택':'맵을 하나 깰 때마다 다음 맵이 열립니다';
   MAPS.forEach((M,i)=>{const open=mapUnlocked(i),cl=meta.mapClear[i]||0,el=document.createElement('div'),rg=hexRgb(M.col);el.className='card ui mapc'+(open?'':' lock');el.style.animationDelay=(i*CONFIG.CARD_STAGGER)+'ms';el.style.setProperty('--cc',M.col);el.style.setProperty('--ic',M.col);el.style.setProperty('--ig','rgba('+rg.join(',')+',.22)');
     if(open)el.dataset.a='map:'+i;
-    el.innerHTML='<div class="tag">MAP '+(i+1)+'</div><div class="kn num">'+(i+1)+'</div><div class="art">'+icon('map:'+M.id)+'</div><div class="nm">'+M.name+'</div><div class="en">'+M.en+'</div><div class="ds">'+M.sub+'</div><div class="bdl">'+elBadge(M.el)+'<br>'+bundleText(i)+'</div><div class="dl num">'+(open?(cl?'클리어 '+cl+'회':'처음 도전'):'이전 맵을 깨면 열림')+'</div>';
+    el.innerHTML='<div class="tag num">'+String(i+1).padStart(2,'0')+'</div><div class="kn num">'+(i+1)+'</div><div class="art">'+icon('map:'+M.id)+'</div><div class="nm">'+M.name+'</div><div class="en">'+M.en+'</div><div class="ds">'+M.sub+'</div><div class="bdl">'+elBadge(M.el)+'<br>'+bundleText(i)+'</div><div class="dl num">'+(open?(cl?'클리어 '+cl+'회':'처음 도전'):'이전 맵을 깨면 열림')+'</div>';
     el.addEventListener('pointerenter',()=>{if(!open)return;sfx('hover');previewMap(i);});row.appendChild(el);});renderArcana();renderAbyss();}
 function previewMap(i){if(S.map===i&&run&&run.title)return;S.map=i;resetRun(true);}
 function startDive(i){if(typeof i==='number'&&i>=0&&i<MAPS.length)S.map=i;meta.lastMap=S.map||0;saveMeta();audioInit();resetRun(false);abStart();moonStart();spaceStart();HD.depth=0;HD.kills=0;HD.lum=0;buildSkillHud();audioLow(false);setState('PLAYING');}
 function openPause(){if(S.state!=='PLAYING')return;renderPause();setState('PAUSE');}
 function prow(a,b){return'<div class="row"><span>'+a+'</span><b class="num">'+b+'</b></div>';}
-function renderPause(){let h='<h2>일시정지</h2>'+devPause()+'<h3>스킬 SKILLS</h3>';
-  run.skills.forEach(s=>{const d=SKILLS[s.id];h+=prow(elDot(d.el)+'['+s.key+'] '+d.name+' '+d.en,s.evo?ROMAN[s.evo]+' · '+d.evo.slice(0,s.evo).map(e=>e.name).join(', '):'기본');});
-  if(run.fusion){const d=FUSIONS[run.fusion.id];h+=prow('[T] '+d.name+' '+d.en,d.desc);}else if(run.skills.length>=2)h+=prow('[T] 융합 스킬','두 스킬 모두 VI 달성 후 융합의 상자를 열면 해금');
+function renderPause(){let h='<h2>일시정지</h2>'+devPause()+'<h3>스킬</h3>';
+  run.skills.forEach(s=>{const d=SKILLS[s.id];h+=prow(elDot(d.el)+'['+s.key+'] '+d.name,s.evo?ROMAN[s.evo]+' · '+d.evo.slice(0,s.evo).map(e=>e.name).join(', '):'기본');});
+  if(run.fusion){const d=FUSIONS[run.fusion.id];h+=prow('[T] '+d.name,d.desc);}else if(run.skills.length>=2)h+=prow('[T] 융합 스킬','두 스킬 모두 VI 달성 후 융합의 상자를 열면 해금');
   h+=fusePause()+abPause();
-  h+='<h3>기술 TECHNIQUES</h3>';const ts=TECHS.filter(d=>tl(d.id)>0);h+=ts.length?ts.map(d=>prow(elDot(d.el)+d.name+' '+d.en,'LV '+tl(d.id)+' · '+d.v(tl(d.id)))).join(''):prow('없음','—');
-  h+='<h3>유물 RELICS</h3>';const rl=RELICS.filter(r=>run.relics[r.id]);h+=rl.length?rl.map(r=>prow(r.name+' '+r.en,r.desc)).join(''):prow('없음','구역이 바뀔 때 획득');
-  const cl=CURSES.filter(d=>run.curses[d.id]);if(cl.length)h+='<h3>저주 CURSES</h3>'+cl.map(d=>prow(d.name+' '+d.en,d.desc)).join('');
+  h+='<h3>기술</h3>';const ts=TECHS.filter(d=>tl(d.id)>0);h+=ts.length?ts.map(d=>prow(elDot(d.el)+d.name,'LV '+tl(d.id)+' · '+d.v(tl(d.id)))).join(''):prow('없음','—');
+  h+='<h3>유물</h3>';const rl=RELICS.filter(r=>run.relics[r.id]);h+=rl.length?rl.map(r=>prow(r.name,r.desc)).join(''):prow('없음','구역이 바뀔 때 획득');
+  const cl=CURSES.filter(d=>run.curses[d.id]);if(cl.length)h+='<h3>저주</h3>'+cl.map(d=>prow(d.name,d.desc)).join('');
   h+=harmPause();h+=skyPause();h+=moonPause();
-  h+='<h3>시너지 SYNERGY</h3>';const sy=SYNERGY.filter(s=>run.syn[s.id]);h+=sy.length?sy.map(s=>prow(s.name+' '+s.en,s.desc)).join(''):prow('없음','—');
-  h+='<h3>능력치 STATS</h3><div class="stlg"><i class="s-lv">레벨업</i><i class="s-pl">진주 강화</i><i class="s-ot">유물·저주·버프</i></div><div class="stg">'+STATS.map(d=>{const I=statInfo(d.id,run.stats[d.id]);return'<div class="str"><span class="stn">'+d.name+'</span><b class="stt num">'+I.t+'</b><span class="stp num">'+I.p.map(q=>'<i class="s-'+q[0]+'">('+q[1]+')</i>').join('')+'</span></div>';}).join('')+'</div>';
+  h+='<h3>시너지</h3>';const sy=SYNERGY.filter(s=>run.syn[s.id]);h+=sy.length?sy.map(s=>prow(s.name,s.desc)).join(''):prow('없음','—');
+  h+='<h3>능력치</h3><div class="stlg"><i class="s-lv">레벨업</i><i class="s-pl">진주 강화</i><i class="s-ot">유물·저주·버프</i></div><div class="stg">'+STATS.map(d=>{const I=statInfo(d.id,run.stats[d.id]);return'<div class="str"><span class="stn">'+d.name+'</span><b class="stt num">'+I.t+'</b><span class="stp num">'+I.p.map(q=>'<i class="s-'+q[0]+'">('+q[1]+')</i>').join('')+'</span></div>';}).join('')+'</div>';
   const sum={};let tot=0;run.dmgLog.forEach(b=>{for(const k in b){sum[k]=(sum[k]||0)+b[k];tot+=b[k];}});
   h+='<h3>최근 30초 피해 비중</h3>';const ks=Object.keys(sum).sort((a,b)=>sum[b]-sum[a]);
   h+=ks.length?ks.map(k=>'<div class="dbar"><span>'+(SRC_NAME[k]||k)+'</span><div class="bar"><i style="width:'+(sum[k]/tot*100).toFixed(1)+'%;background:'+(SRC_COL[k]||'#fff')+'"></i></div><em class="num">'+Math.round(sum[k]/tot*100)+'%</em></div>').join(''):prow('기록 없음','—');
-  h+='<h3>설정 SETTINGS</h3><div><button class="btn sm'+(meta.mute?' on':'')+'" data-a="mute">음소거 [M] '+(meta.mute?'켜짐':'꺼짐')+'</button> 화면 흔들림 '
+  h+='<h3>설정</h3><div><button class="btn sm'+(meta.mute?' on':'')+'" data-a="mute">음소거 [M] '+(meta.mute?'켜짐':'꺼짐')+'</button> 화면 흔들림 '
     +[0,0.5,1].map(v=>'<button class="btn sm'+(meta.shake===v?' on':'')+'" data-a="shake:'+v+'">'+(v*100)+'%</button>').join('')+'</div><div style="margin-top:4px">배경음악 '
     +[0,0.5,1].map(v=>'<button class="btn sm'+(meta.music===v?' on':'')+'" data-a="music:'+v+'">'+(v?v*100+'%':'끄기')+'</button>').join('')+'</div>';
   h+='<div class="ctr"><button class="btn pri" data-a="resume">계속하기 [ESC]</button><button class="btn" data-a="title">타이틀로</button></div>';
@@ -41,26 +41,26 @@ function showResult(clear){const firstClear=clear&&!run.endless&&!(meta.mapClear
   meta.pearls+=pearls;meta.best.depth=Math.max(meta.best.depth,Math.round(depth));meta.best.level=Math.max(meta.best.level,run.level);if(clear)meta.best.clears++;
   meta.totalKills+=run.kills-run.killsPaid;run.killsPaid=run.kills;saveMeta();checkAch();
   const cu=(v,f)=>'<b class="num cu" data-v="'+fin(v)+'" data-f="'+f+'">0</b>',win=clear&&!run.endless;
-  const M=MAP(),ttl=win?M.clear[0]:run.endless?M.lost:'등불이 꺼졌다',sub=win?M.clear[1]:run.endless?M.endless[1]+' · ×'+run.bossKills:M.en+' · LIGHTS OUT';
-  let h='<div id="rTitle" style="text-align:center;color:'+(run.cleared?COL.gold:'#9fb3c9')+'">'+ttl+'</div><div style="text-align:center;font-size:11px;letter-spacing:5px;color:#8fb4d8;margin-bottom:14px">'+sub+'</div>';
+  const M=MAP(),ttl=win?M.clear[0]:run.endless?M.lost:'등불이 꺼졌다',sub=win?M.clear[1]:run.endless?M.endless[1]+' · ×'+run.bossKills:M.name;
+  let h='<div id="rTitle" style="text-align:center;color:'+(run.cleared?COL.gold:'#9fb3c9')+'">'+ttl+'</div><div class="rSub">'+sub+'</div>';
   h+='<div class="grid2"><div class="row"><span>'+M.distLabel+'</span>'+cu(depth,'m')+'</div><div class="row"><span>처치 수</span>'+cu(run.kills,'i')+'</div><div class="row"><span>레벨</span>'+cu(run.level,'i')+'</div><div class="row"><span>플레이 시간</span>'+cu(run.time,'t')+'</div><div class="row"><span>수호자 처치</span>'+cu(run.guardKills,'i')+'</div><div class="row"><span>보유 진주</span>'+cu(meta.pearls,'i')+'</div></div>';
-  h+='<h3>스킬 SKILLS</h3>'+(run.skills.length?run.skills.map(s=>prow(SKILLS[s.id].name+' '+SKILLS[s.id].en,s.evo?'진화 '+ROMAN[s.evo]:'기본')).join(''):prow('없음','—'))+(run.fusion?prow(FUSIONS[run.fusion.id].name+' '+FUSIONS[run.fusion.id].en,'융합 T'):'');
-  const ts=TECHS.filter(d=>tl(d.id)>0);h+='<h3>기술 TECHNIQUES</h3><div style="font-size:13px;line-height:1.7;color:#c6d6e6">'+(ts.length?ts.map(d=>d.name+' LV '+tl(d.id)).join(' · '):'없음')+'</div>';
+  h+='<h3>스킬</h3>'+(run.skills.length?run.skills.map(s=>prow(SKILLS[s.id].name,s.evo?'진화 '+ROMAN[s.evo]:'기본')).join(''):prow('없음','—'))+(run.fusion?prow(FUSIONS[run.fusion.id].name,'융합 T'):'');
+  const ts=TECHS.filter(d=>tl(d.id)>0);h+='<h3>기술</h3><div style="font-size:13px;line-height:1.7;color:var(--ink2)">'+(ts.length?ts.map(d=>d.name+' LV '+tl(d.id)).join(' · '):'없음')+'</div>';
   const rl=RELICS.filter(r=>run.relics[r.id]),cl=CURSES.filter(d=>run.curses[d.id]);
-  h+='<h3>유물 · 저주</h3><div style="font-size:13px;line-height:1.7"><span style="color:#f0b8ff">'+(rl.length?rl.map(r=>r.name).join(' · '):'유물 없음')+'</span>'+(cl.length?'<br><span style="color:#ff7d9c">'+cl.map(d=>d.name).join(' · ')+'</span>':'')+'</div>';
-  if(run.newAch.length)h+='<h3>달성한 업적</h3><div style="font-size:13px;line-height:1.7;color:#ffd98a">'+run.newAch.map(a=>a.name+' (+'+a.pearl+')').join(' · ')+'</div>';
+  h+='<h3>유물 · 저주</h3><div style="font-size:13px;line-height:1.7"><span style="color:#d2b6e6">'+(rl.length?rl.map(r=>r.name).join(' · '):'유물 없음')+'</span>'+(cl.length?'<br><span style="color:#e3909c">'+cl.map(d=>d.name).join(' · ')+'</span>':'')+'</div>';
+  if(run.newAch.length)h+='<h3>달성한 업적</h3><div style="font-size:13px;line-height:1.7;color:var(--amb2)">'+run.newAch.map(a=>a.name+' (+'+a.pearl+')').join(' · ')+'</div>';
   if(firstClear&&!CONFIG.MAPS_OPEN&&run.map<MAPS.length-1){const nx=run.map+1,E=ELEMENTS[MAPS[nx].el];h+='<div class="unl" style="--ec:'+E.col+'"><b>새로 열림 · '+MAPS[nx].name+'</b> — '+E.name+' 원소 묶음 ('+(bundleNames(nx)||'다음 업데이트')+'). 이제 모든 맵에서 나옵니다.</div>';}
   h+='<div id="rPearl">획득 진주 +'+cu(pearls,'i')+'</div><div class="ctr">'+(win&&run.map<MAPS.length-1?'<button class="btn pri" data-a="next">다음 맵 · '+MAPS[run.map+1].name+' ▶</button>':'')+(win?'<button class="btn'+(run.map<MAPS.length-1?'':' pri')+'" data-a="endless">'+M.endless[0]+' ▶</button>':'')+'<button class="btn'+(win?'':' pri')+'" data-a="dive">다시 도전</button><button class="btn" data-a="maps">맵 선택</button><button class="btn" data-a="shop">진주 상점</button></div>';
   $('rPanel').innerHTML=h;S.resAt=S.rt;S.resDone=false;audioLow(false);setState('RESULT');}
 function openCodex(){const cx=(on,a,b)=>'<div class="cx'+(on?'':' no')+'"><b>'+(on?a:'???')+'</b><span>'+b+'</span></div>',C=meta.codex;
   let h='<h2>도감</h2><h3>융합 스킬 '+cnt(C.fusion)+' / '+Object.keys(FUSIONS).length+'</h3>';
-  for(const id in FUSIONS){const d=FUSIONS[id],pair=fusePairText(id);h+=cx(C.fusion[id],d.name+' '+d.en,C.fusion[id]?pair+' — '+d.desc:pair+' 을(를) 모두 VI까지 올린 뒤 융합의 상자 열기');}
-  h+='<h3>시너지 '+cnt(C.syn)+' / '+SYNERGY.length+'</h3>'+SYNERGY.map(s=>cx(C.syn[s.id],s.name+' '+s.en,C.syn[s.id]?s.desc:'기술 두 가지의 조합')).join('');
+  for(const id in FUSIONS){const d=FUSIONS[id],pair=fusePairText(id);h+=cx(C.fusion[id],d.name,C.fusion[id]?pair+' — '+d.desc:pair+' 을(를) 모두 VI까지 올린 뒤 융합의 상자 열기');}
+  h+='<h3>시너지 '+cnt(C.syn)+' / '+SYNERGY.length+'</h3>'+SYNERGY.map(s=>cx(C.syn[s.id],s.name,C.syn[s.id]?s.desc:'기술 두 가지의 조합')).join('');
   h+='<h3>유물 '+cnt(C.relic)+' / '+RELICS.length+'</h3>'+RELICS.map(r=>cx(C.relic[r.id],r.name,C.relic[r.id]?r.desc:'구역이 바뀔 때 발견')).join('');
   h+='<h3>저주 '+cnt(C.curse)+' / '+CURSES.length+'</h3>'+CURSES.map(d=>cx(C.curse[d.id],d.name,C.curse[d.id]?d.desc:'레벨업 카드에 드물게 등장')).join('');
-  h+='<h3>수호자 '+cnt(C.guard)+' / '+MAPS.length*3+'</h3>'+MAPS.map((M,mi)=>M.guards.map((g,i)=>{const k=gkey(mi,i);return cx(C.guard[k],g.n,(C.guard[k]?'':'')+M.name+' · '+M.zones[i].name+'의 끝');}).join('')).join('');
-  h+='<h3>보스 '+cnt(C.boss)+' / '+BOSS_KINDS.length+'</h3>'+BOSS_KINDS.map((k,i)=>{const M=MAPS.find(m=>m.bosses.indexOf(i)>=0);return cx(C.boss['b'+i],k.name+' '+k.en,(M?M.name+' · ':'')+(C.boss['b'+i]?k.sub:'맵의 끝에서 조우'));}).join('');
-  h+='<h3>업적 '+cnt(meta.ach)+' / '+ACH.length+'</h3>'+ACH.map(a=>'<div class="cx'+(meta.ach[a.id]?'':' no')+'"><b>'+(meta.ach[a.id]?'✓ ':'○ ')+a.name+'</b><span>'+a.desc+'</span><em class="num" style="font-style:normal;color:#ffd98a">+'+a.pearl+'</em></div>').join('');
+  h+='<h3>수호자 '+cnt(C.guard)+' / '+MAPS.length*3+'</h3>'+MAPS.map((M,mi)=>M.guards.map((g,i)=>{const k=gkey(mi,i);return cx(C.guard[k],ko(g.n),(C.guard[k]?'':'')+M.name+' · '+M.zones[i].name+'의 끝');}).join('')).join('');
+  h+='<h3>보스 '+cnt(C.boss)+' / '+BOSS_KINDS.length+'</h3>'+BOSS_KINDS.map((k,i)=>{const M=MAPS.find(m=>m.bosses.indexOf(i)>=0);return cx(C.boss['b'+i],k.name,(M?M.name+' · ':'')+(C.boss['b'+i]?k.sub:'맵의 끝에서 조우'));}).join('');
+  h+='<h3>업적 '+cnt(meta.ach)+' / '+ACH.length+'</h3>'+ACH.map(a=>'<div class="cx'+(meta.ach[a.id]?'':' no')+'"><b>'+(meta.ach[a.id]?'✓ ':'○ ')+a.name+'</b><span>'+a.desc+'</span><em class="num" style="font-style:normal;color:var(--amb)">+'+a.pearl+'</em></div>').join('');
   h+='<div class="ctr"><button class="btn pri" data-a="title">타이틀로</button></div>';$('xPanel').innerHTML=h;setState('CODEX');}
 function uiTick(){if(S.state!=='RESULT'||S.resDone)return;const t=eOC((S.rt-S.resAt)/0.8);if(t>=1)S.resDone=true;
   const els=$('rPanel').querySelectorAll('.cu');for(let i=0;i<els.length;i++){const el=els[i],v=+el.dataset.v*t,f=el.dataset.f;el.textContent=f==='m'?MAP().depth(v):f==='t'?fmtTime(v):fmt(v);}}
@@ -80,7 +80,7 @@ function buildSkillHud(){const box=$('hSkills');box.innerHTML='';
     box.appendChild(el);return{el:el,cov:el.querySelector('.cov'),cdn:el.querySelector('.cdn'),chg:el.querySelector('.chg')};});}
 function hudUpdate(rdt){const st=S.state;if(st==='TITLE'||st==='MAPS'||st==='RESULT'||st==='SHOP'||st==='CODEX')return;const k=Math.min(1,rdt*10),B=CONFIG.BOSS;
   HD.depth+=(run.time*CONFIG.DEPTH_RATE-HD.depth)*k;HD.kills+=(run.kills-HD.kills)*k;if(run.kills-HD.kills<0.5)HD.kills=run.kills;
-  setT($('hDepth'),MAP().depth(HD.depth));setT($('hZone'),Z().name+' '+Z().en);setT($('hKills'),'처치 '+fmt(HD.kills));
+  setT($('hDepth'),MAP().depth(HD.depth));setT($('hZone'),Z().name+(run.endless?' · '+ENDZ.en.replace('ENDLESS · ',''):''));setT($('hKills'),'처치 '+fmt(HD.kills));
   setT($('hRelics'),RELICS.filter(r=>run.relics[r.id]).map(r=>'◆ '+r.name).concat(CURSES.filter(d=>run.curses[d.id]).map(d=>'✖ '+d.name)).join('  '));
   const hh=harmHud(),he=$('hHarm');if(he._h!==hh){he._h=hh;he.innerHTML=hh;}
   setT($('hLv'),'LV '+run.level);const lf=clamp(fin(run.lumens/need(run.level)),0,1);HD.lum=lf<HD.lum-0.25?lf:HD.lum+(lf-HD.lum)*Math.min(1,rdt*14);setW($('hLumFill'),HD.lum);
@@ -92,7 +92,7 @@ function hudUpdate(rdt){const st=S.state;if(st==='TITLE'||st==='MAPS'||st==='RES
     h.el.classList.toggle('cool',!rd);h.el.classList.toggle('ready',rd);h.el.classList.toggle('maxed',!s.fusion&&s.evo>=EVO_MAX);h.el.classList.toggle('blink',s.blink>0);h.el.classList.toggle('glow',s.glow>0);}
   const b=run.boss,gd=run.guard&&!run.guard.dead?run.guard:null,bt=b||gd;show($('hBoss'),!!bt);
   if(bt){const isB=bt===b,hue=isB?BOSS_KINDS[b.kind].hue:gd.color,f=clamp(fin(bt.hp/bt.maxHp),0,1);
-    if(HD.bT!==bt){HD.bT=bt;HD.bIn=0;HD.bLag=0;HD.bHold=0;HD.bDmg=0;HD.bDmgT=0;HD.bPrev=f;HD.bHit=0;$('hBoss').style.setProperty('--bh',hue);setT($('hBossName'),isB?BOSS_KINDS[b.kind].name+' '+BOSS_KINDS[b.kind].en+(run.endless?' ×'+(run.bossKills+1):''):MAP().guards[gd.gk].n);}
+    if(HD.bT!==bt){HD.bT=bt;HD.bIn=0;HD.bLag=0;HD.bHold=0;HD.bDmg=0;HD.bDmgT=0;HD.bPrev=f;HD.bHit=0;$('hBoss').style.setProperty('--bh',hue);setT($('hBossName'),isB?BOSS_KINDS[b.kind].name+(run.endless?' ×'+(run.bossKills+1):''):ko(MAP().guards[gd.gk].n));}
     HD.bIn=Math.min(1,HD.bIn+rdt*0.8);const shown=Math.min(f,eOC(HD.bIn));
     if(f<HD.bPrev-1e-7){HD.bDmg+=(HD.bPrev-f)*bt.maxHp;HD.bDmgT=1.4;HD.bHold=0.5;HD.bHit=0.08;}HD.bPrev=f;
     if(HD.bIn<1)HD.bLag=shown;else if(HD.bHold>0)HD.bHold-=rdt;else HD.bLag=Math.max(shown,HD.bLag-rdt*(0.06+(HD.bLag-shown)*2.2));if(HD.bLag<shown)HD.bLag=shown;

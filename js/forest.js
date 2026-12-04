@@ -119,4 +119,4 @@ function harmHud(){let h='';for(const el in HARM){const t=harmTier(el);if(!t)con
 function harmPause(){let h='';for(const el in HARM){const n=elCount(el);if(!n)continue;const E=ELEMENTS[el],t=harmTier(el);
     h+=HARM[el].map((d,i)=>'<div class="row'+(i<t?'':' off')+'"><span>'+elDot(el)+E.name+' '+harmAt(i)+'개</span><b>'+d+'</b></div>').join('');}
   if(run.spirits.length)h+=run.spirits.map(p=>{const S0=SPIRITS[p.k];return'<div class="row"><span><i class="eld" style="--ec:'+S0.col+'"></i>'+S0.name+(p.lv>=2?' II':'')+'</span><b>'+S0.desc+(p.lv>=2?' (×1.6)':'')+'</b></div>';}).join('');
-  return h?'<h3>원소 조화 HARMONY</h3>'+h:'';}
+  return h?'<h3>원소 조화</h3>'+h:'';}

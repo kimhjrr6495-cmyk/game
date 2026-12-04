@@ -213,7 +213,7 @@ function hurt(n){if(run.title||run.ended||run.dying>=0)return;n=forestHurt(n);if
 function checkLantern(){if(run.lantern>0)return;const L=CONFIG.LANTERN;
   if(tl('ember')&&!run.emberUsed){run.emberUsed=true;run.lantern=run.lanternMax*L.ember;flash(0.3);shake(0.6);sfx('chord');
     ring(S.mx,S.my,20,Math.max(W,H),0.6,COL.gold,2.5,{a:1});ring(S.mx,S.my,10,Math.max(W,H)*0.7,0.6,COL.pale,1.5,{a:0.8,delay:0.08});
-    banner('마지막 불씨 LAST EMBER','등불이 다시 타오른다',2);
+    banner('마지막 불씨','등불이 다시 타오른다',2);
     const d=L.emberDmg*calcP(),cs=run.creatures,n=cs.length;for(let i=0;i<n;i++){const c=cs[i];if(!c.dead&&onScreen(c))damage(c,d,'ember',null);}
     if(bossUp())damage(run.boss,d,'ember',null);}
   else{run.lantern=0;run.dying=L.deathFade;S.down=false;}}
@@ -223,7 +223,7 @@ function spawnDevourer(){const D=CONFIG.DEVOURER,z=Z(),r=Math.random();let tier=
   if(run.fusionReady&&!run.fusion)tier=4;else if(r<D.rainbow*abRainbow())tier=3;else if(r<D.rainbow*abRainbow()+D.gold)tier=2;
   const hp=Math.max(D.floor*z.hp,stDps()*D.focus)*D.hpMul[tier-1]*(tier===3?abRbHp():1)*(run.curses.pred?CONFIG.CURSE.predHp:1),tm=D.time+(tier-1)*D.extraTime;
   const c=mk('devourer',rnd(130,Math.max(131,W-130)),rnd(130,Math.max(131,H-150)),{ev:true,fade:D.appear,tm:tm,tm0:tm,hp:hp,tier:tier,color:DEV_COL[tier-1]});if(!c)return;sfx('buff');
-  entrance(c.x,c.y,c.color,{r:c.r*1.4,rainbow:tier===3,coins:tier<=2,rings:tier+1,shake:0.1+0.06*tier});if(!run.chestSeen){run.chestSeen=true;banner('보물상자 TREASURE','열면 스킬을 얻거나 강화한다',2.2);}}
+  entrance(c.x,c.y,c.color,{r:c.r*1.4,rainbow:tier===3,coins:tier<=2,rings:tier+1,shake:0.1+0.06*tier});if(!run.chestSeen){run.chestSeen=true;banner('보물상자','열면 스킬을 얻거나 강화한다',2.2);}}
 function devourerFail(c){c.dead=true;burst(c.x,c.y,c.color,12,90,0.5,2);ring(c.x,c.y,c.r,c.r*2,0.4,c.color,1.2,{a:0.6});}
 /* 등장 효과: 개체마다 고유 색의 빛기둥 + 수렴하는 고리 + 입자 */
 function entrance(x,y,col,o){o=o||{};const R=o.r||60,rb=!!o.rainbow;run.pillars.push({x:x,y:y,col:col,rainbow:rb,w:o.w||R*1.2,t:0,dur:o.dur||1.1,dead:false});
@@ -253,7 +253,7 @@ function prismKilled(c){const Pj=CONFIG.PRISMJ;run.hitstop=Math.max(run.hitstop,
   for(let i=0;i<12;i++)burst(c.x,c.y,HUES[i],3,220,0.6,2.5);
   rewardMotes(c.x,c.y,Z().lum*Pj.lum*lumMul(),COL.white);queueCard('prism');}
 function spawnClam(){const z=Z(),Cl=CONFIG.CLAM;const c=mk('clam',rnd(100,Math.max(101,W-100)),rnd(110,Math.max(111,H-140)),{ev:true,fade:0.6,life:Cl.life,hp:z.hp*Cl.hp});if(c)entrance(c.x,c.y,'#ffe9a8',{r:26,bubbles:true,rings:2,w:30});}
-const BUFF_TXT={bounty:['풍요 BOUNTY','경험치 획득 ×2'],overheat:['과열 OVERHEAT','모든 피해 ×1.5'],rapids:['급류 RAPIDS','스킬 쿨타임 회복 ×2.5'],purge:['정화 PURGE','등불 회복, 주변을 씻어낸다']};
+const BUFF_TXT={bounty:['풍요','경험치 획득 ×2'],overheat:['과열','모든 피해 ×1.5'],rapids:['급류','스킬 쿨타임 회복 ×2.5'],purge:['정화','등불 회복, 주변을 씻어낸다']};
 function clamKilled(c){const id=pick(BUFFS),Cl=CONFIG.CLAM;sfx('buff');ring(c.x,c.y,c.r,120,0.5,COL.pale,2,{a:1});burst(c.x,c.y,COL.pale,24,200,0.6,2.5);
   banner(BUFF_TXT[id][0],BUFF_TXT[id][1],1.6);
   if(id==='purge'){run.lantern=Math.min(run.lanternMax,run.lantern+Cl.purgeHeal);ring(S.mx,S.my,20,Math.max(W,H)*0.8,0.6,COL.pale,2,{a:0.8});
@@ -275,7 +275,7 @@ function spawnPace(){const Pc=CONFIG.PACE,z=Z(),cx=rnd(160,Math.max(161,W-160)),
   for(let i=0;i<Pc.count;i++)mk('gold',cx+rnd(-110,110),cy+rnd(-80,80),{ev:true,life:25,hp:Math.max(0.5,z.hp*0.5),lumAbs:v,ang:a+rnd(-0.5,0.5)});}
 function timeline(dt){if(run.ended)return;const t=run.time,B=CONFIG.BOSS,E=CONFIG.EVENT,ev=run.ev,G=CONFIG.GUARD;
   let z=0;for(let i=0;i<ZONES.length;i++)if(t>=ZONES[i].t)z=i;
-  if(z!==run.zone){run.prevZone=run.zone;run.zone=z;run.zoneT=0;banner(ZONES[z].name+' '+ZONES[z].en,MAP().depth(t*CONFIG.DEPTH_RATE),1.8);sfx('zone');queueCard('relic');abZone();}
+  if(z!==run.zone){run.prevZone=run.zone;run.zone=z;run.zoneT=0;banner(ZONES[z].name,MAP().depth(t*CONFIG.DEPTH_RATE),1.8);sfx('zone');queueCard('relic');abZone();}
   if(run.endless){const En=CONFIG.ENDLESS,tier=Math.floor((t-run.endT0)/En.tier),k=1+En.hpStep*tier;ENDZ.hp=ZONES[3].hp*k;ENDZ.lum=ZONES[3].lum*k;ENDZ.en='ENDLESS · 압력 '+tier;
     if(tier>0&&run.dying<0){run.lantern-=En.pressure*tier*dt*(run.relics.ward?CONFIG.RELIC.ward:1);checkLantern();if(run.dying>=0)return;}}
   while(run.mobIdx<MOB_INTRO.length&&t>=MOB_INTRO[run.mobIdx][1]){introMob(MOB_INTRO[run.mobIdx][0]);run.mobIdx++;}

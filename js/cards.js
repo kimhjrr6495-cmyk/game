@@ -1,22 +1,22 @@
 'use strict';
 /* ABYSS LANTERN — 카드 (레벨업 · 보물상자 · 유물) */
 /* ============ 15. 카드 시스템 ============ */
-const RARITY=[null,{k:'rare',name:'희귀 RARE',mul:1.5},{k:'legend',name:'전설 LEGENDARY',mul:2}];
+const RARITY=[null,{k:'rare',name:'희귀',mul:1.5},{k:'legend',name:'전설',mul:2}];
 function statOpt(d,tier){const cur=run.stats[d.id];let rt=tier||0,add=rt?RARITY[rt].mul:1;if(cur+add>d.max){add=Math.max(0.5,d.max-cur);if(add<1.5)rt=0;else if(add<2&&rt>1)rt=1;}
   if(arcOn('hermit'))add=Math.min(Math.round(add*CONFIG.MOON.hermitMul*10)/10,Math.max(0.5,d.max-cur));
-  return{key:'stat:'+d.id,cls:'stat'+(rt?' '+RARITY[rt].k:''),tag:'스탯 STAT',rar:rt?RARITY[rt].name:'',ic:'stat:'+d.id,icol:COL.gold,name:d.name,en:d.en,desc:d.desc+(rt?' · 효과 '+add+'배':''),delta:'총 '+statInfo(d.id,cur).t+' → '+statInfo(d.id,cur+add).t,color:rt===2?'#ffe9a8':'',
+  return{key:'stat:'+d.id,cls:'stat'+(rt?' '+RARITY[rt].k:''),tag:'스탯',rar:rt?RARITY[rt].name:'',ic:'stat:'+d.id,icol:COL.gold,name:d.name,en:d.en,desc:d.desc+(rt?' · 효과 '+add+'배':''),delta:'총 '+statInfo(d.id,cur).t+' → '+statInfo(d.id,cur+add).t,color:rt===2?'#ffe9a8':'',
     apply(){run.stats[d.id]+=add;if(d.id==='wick'){const v=CONFIG.LANTERN.wick*add;run.lanternMax+=v;run.lantern=Math.min(run.lanternMax,run.lantern+v);}}};}
 function techOpt(d){const l=tl(d.id);
-  return{key:'tech:'+d.id,cls:'tech',tag:'기술 TECH',el:d.el,ic:'tech:'+d.id,icol:d.color,name:d.name,en:d.en,desc:d.desc,delta:'LV '+l+' → '+(l+1)+' · '+(l>0&&d.max>1?d.v(l)+' → ':'')+d.v(l+1),color:d.color,
+  return{key:'tech:'+d.id,cls:'tech',tag:'기술',el:d.el,ic:'tech:'+d.id,icol:d.color,name:d.name,en:d.en,desc:d.desc,delta:'LV '+l+' → '+(l+1)+' · '+(l>0&&d.max>1?d.v(l)+' → ':'')+d.v(l+1),color:d.color,
     apply(){run.techs[d.id]=l+1;onTech(d.id);schedule(0.05,()=>{for(let i=0;i<l+2;i++)ring(S.mx,S.my,10,70+i*34,0.45,i%2?COL.white:d.color,1.8,{delay:i*0.06,a:1});burst(S.mx,S.my,d.color,10+4*l,200,0.5,2);sfx('buff');});}};}
 function skillOpt(id,key){const d=SKILLS[id];
-  return{key:'skill:'+id,cls:'skill',tag:'스킬 SKILL',el:d.el,ic:'skill:'+id,icol:d.color,name:d.name,en:d.en,desc:d.desc,delta:'쿨타임 '+CONFIG.SKILL[id].cd+'초 · ['+key+'] 키',color:d.color,
+  return{key:'skill:'+id,cls:'skill',tag:'스킬',el:d.el,ic:'skill:'+id,icol:d.color,name:d.name,en:d.en,desc:d.desc,delta:'쿨타임 '+CONFIG.SKILL[id].cd+'초 · ['+key+'] 키',color:d.color,
     apply(){run.skills.push(newSkill(id,key));sortSkills();buildSkillHud();}};}
 function evoOpt(s){const d=SKILLS[s.id],e=d.evo[s.evo];
   const c0=baseCd(s.id,s.evo),c1=baseCd(s.id,s.evo+1);
-  return{cls:'skill',tag:'진화 EVOLUTION · '+d.name,el:d.el,ic:'evo:'+s.id+':'+s.evo,icol:d.color,name:e.name+' '+ROMAN[s.evo+1],en:e.en,desc:e.desc,delta:d.name+' '+(ROMAN[s.evo]||'기본')+' → '+ROMAN[s.evo+1]+(c1!==c0?' · 쿨타임 '+c0+'초 → '+c1+'초':''),color:d.color,
+  return{cls:'skill',tag:'진화 · '+d.name,el:d.el,ic:'evo:'+s.id+':'+s.evo,icol:d.color,name:e.name+' '+ROMAN[s.evo+1],en:e.en,desc:e.desc,delta:d.name+' '+(ROMAN[s.evo]||'기본')+' → '+ROMAN[s.evo+1]+(c1!==c0?' · 쿨타임 '+c0+'초 → '+c1+'초':''),color:d.color,
     apply(){s.evo++;s.glow=1;if(s.evo>=EVO_MAX)s.viAt=run.time;buildSkillHud();if(!run.fusion&&!run.fusionReady&&fusePairs().length){run.fusionReady=true;schedule(0.6,()=>banner('두 스킬이 정점에 닿았다','다음 보물상자는 융합의 상자 — 열면 [T] 해금',3));}schedule(0.05,()=>{for(let i=0;i<3;i++)ring(S.mx,S.my,12,110+i*40,0.5,d.color,2,{delay:i*0.07,a:1});sfx('chord');});}};}
-function curseOpt(d){return{key:'curse:'+d.id,cls:'curse',tag:'저주 CURSE',ic:'curse:'+d.id,icol:CURSE_COL,name:d.name,en:d.en,desc:d.desc,delta:'강한 힘에는 대가가 따른다',color:CURSE_COL,apply(){run.curses[d.id]=true;discover('curse',d.id);if(d.on)d.on();}};}
+function curseOpt(d){return{key:'curse:'+d.id,cls:'curse',tag:'저주',ic:'curse:'+d.id,icol:CURSE_COL,name:d.name,en:d.en,desc:d.desc,delta:'강한 힘에는 대가가 따른다',color:CURSE_COL,apply(){run.curses[d.id]=true;discover('curse',d.id);if(d.on)d.on();}};}
 function statTier(){const r=Math.random(),L=CONFIG.LEVEL;let t=r<L.legend?2:r<L.legend+L.rare?1:0;if(run.relics.shard&&t<2&&Math.random()<CONFIG.SKY.shardCh)t++;if(arcOn('fool')&&t<2&&Math.random()<CONFIG.MOON.foolTier)t++;return t;}
 function rollLevel(techOnly){const L=CONFIG.LEVEL,C=CONFIG.CURSE,N=(run.relics.cassia?4:3)-(run.curses.void?1:0);
   const techs=wshuffle(TECHS.filter(d=>techOpen(d)&&tl(d.id)<d.max&&run.level>=(d.minLv||0)&&!cardOff('tech:'+d.id)),d=>homeW(d.el)),stats=shuffle(STATS.filter(d=>run.stats[d.id]<d.max&&!cardOff('stat:'+d.id))),out=[];
@@ -30,7 +30,7 @@ function rollLevel(techOnly){const L=CONFIG.LEVEL,C=CONFIG.CURSE,N=(run.relics.c
   if(ev.length&&out.length&&!arcOn('hermit')){if(Math.random()<Math.min(L.evoMax,L.evoBase+L.evoPity*run.evoDry)){run.evoDry=0;const o=evoOpt(pick(ev)),slots=out.map((c,i)=>c.cls==='curse'?-1:i).filter(i=>i>=0);
       o.cls+=' evo';o.rar='★ 스킬 강화';out[slots.length?pick(slots):0]=o;}else run.evoDry++;}
   return out;}
-function relicOpt(r){return{key:'relic:'+r.id,cls:'relic',tag:'유물 RELIC',ic:'relic:'+r.id,icol:RELIC_COL,name:r.name,en:r.en,desc:r.desc,delta:'이번 잠수 동안 유지',color:RELIC_COL,apply(){run.relics[r.id]=true;discover('relic',r.id);if(r.on)r.on();schedule(0.05,()=>{for(let i=0;i<3;i++)ring(S.mx,S.my,12,100+i*45,0.55,i%2?COL.white:RELIC_COL,2,{delay:i*0.07,a:1});sfx('chord');});}};}
+function relicOpt(r){return{key:'relic:'+r.id,cls:'relic',tag:'유물',ic:'relic:'+r.id,icol:RELIC_COL,name:r.name,en:r.en,desc:r.desc,delta:'이번 잠수 동안 유지',color:RELIC_COL,apply(){run.relics[r.id]=true;discover('relic',r.id);if(r.on)r.on();schedule(0.05,()=>{for(let i=0;i<3;i++)ring(S.mx,S.my,12,100+i*45,0.55,i%2?COL.white:RELIC_COL,2,{delay:i*0.07,a:1});sfx('chord');});}};}
 function rollCards(kind){const keys=Object.keys(SKILLS).filter(id=>skillOpen(id)&&!cardOff('skill:'+id)),wk=a=>wshuffle(a,id=>homeW(SKILLS[id].el));
   if(kind==='rope')return ropeOpts();
   if(kind==='curse')return abCurseCards();

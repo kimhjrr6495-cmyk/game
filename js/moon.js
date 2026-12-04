@@ -5,7 +5,7 @@
 HARM.moon=['치명타 확률 +5%','치명타 피해 +40%','치명타가 터질 때 10% 확률로 작은 초승달 칼날 (3P, 관통)'];
 CURSES.find(d=>d.id==='wolf').on=()=>{run.wolf0=run.time;};
 const MO={newA:0,full:0,ov:false};
-const PHASE_NAME=['초승달 CRESCENT','반달 HALF MOON','보름달 FULL MOON','그믐 NEW MOON'];
+const PHASE_NAME=['초승달','반달','보름달','그믐'];
 const PHASE_DESC=['스킬 쿨타임 −15% · 몬스터 수 −10%','치명타 확률 +10%','모든 피해 +25% · 치명타 피해 ×1.5 · 몬스터가 20% 빨라진다','경험치 +30% · 몬스터가 15% 느려지지만 등불 밖에서는 잘 보이지 않는다'];
 const PASSIVE_SRC={chain:1,after:1,firefly:1,spark:1,spore:1,beacon:1,overflow:1,depth:1,thorn:1,static:1,feather:1,refract:1,rush:1,ward:1};
 
@@ -133,14 +133,14 @@ function ropeWin(){const r=run.rope,b=ropeBottom(r);sfx('chord');moonSfx('signal
   queueCard('rope');}
 function ropeLose(){const r=run.rope,b=ropeBottom(r);moonSfx('glitch');burst(b.x,b.y,'#9fbcd8',14,140,0.5,1.6);}
 function ropeOpts(){const M=CONFIG.MOON;return[
-  {key:'rope:sun',cls:'relic',tag:'태양 코어 SOLAR',ic:'rope:sun',icol:'#ffd27a',name:'태양 코어',en:'SOLAR CORE',desc:M.sunT+'초 동안 모든 피해 +'+Math.round((M.sunMul-1)*100)+'%. 펄스가 황금빛으로 타오른다.',delta:'궤도 너머의 별이 잠시 힘을 빌려준다',color:'#ffd27a',
+  {key:'rope:sun',cls:'relic',tag:'태양 코어',ic:'rope:sun',icol:'#ffd27a',name:'태양 코어',en:'SOLAR CORE',desc:M.sunT+'초 동안 모든 피해 +'+Math.round((M.sunMul-1)*100)+'%. 펄스가 황금빛으로 타오른다.',delta:'궤도 너머의 별이 잠시 힘을 빌려준다',color:'#ffd27a',
     apply(){run.buffs.sun=M.sunT*spaceEvMul();run.buffMax.sun=run.buffs.sun;sfx('chord');for(let i=0;i<4;i++)ring(S.mx,S.my,12,110+i*40,0.55,i%2?'#ffffff':'#ffd27a',2.2,{a:1,delay:i*0.07});flash(0.12);}},
-  {key:'rope:moon',cls:'relic',tag:'월광 저장고 LUNAR',ic:'rope:moon',icol:'#cfe8ff',name:'월광 저장고',en:'LUNAR RESERVOIR',desc:'등불을 가득 채우고 최대 등불 +'+M.moonMax+'.',delta:'잠든 달이 모아 둔 빛을 내어준다',color:'#cfe8ff',
+  {key:'rope:moon',cls:'relic',tag:'월광 저장고',ic:'rope:moon',icol:'#cfe8ff',name:'월광 저장고',en:'LUNAR RESERVOIR',desc:'등불을 가득 채우고 최대 등불 +'+M.moonMax+'.',delta:'잠든 달이 모아 둔 빛을 내어준다',color:'#cfe8ff',
     apply(){run.lanternMax+=M.moonMax;run.lantern=run.lanternMax;sfx('chord');for(let i=0;i<4;i++)ring(S.mx,S.my,12,110+i*40,0.55,i%2?'#ffffff':'#9fefff',2.2,{a:1,delay:i*0.07});burst(S.mx,S.my,'#e6f8ff',20,200,0.6,2);}}];}
 
 /* ================= 아르카나 ================= */
 function arcOpen(id){if(!elOpen('moon'))return false;const d=ARCANA.find(a=>a.id===id);return!!d&&(!d.cond||CONFIG.MAPS_OPEN||!!meta.arcana.un[id]);}
-function arcUnlock(id){const A=meta.arcana;if(A.un[id])return;A.un[id]=1;saveMeta();const d=ARCANA.find(q=>q.id===id);if(d&&!CONFIG.MAPS_OPEN)toast('아르카나 해금 · '+d.num+' '+d.name+' '+d.en);}
+function arcUnlock(id){const A=meta.arcana;if(A.un[id])return;A.un[id]=1;saveMeta();const d=ARCANA.find(q=>q.id===id);if(d&&!CONFIG.MAPS_OPEN)toast('아르카나 해금 · '+d.num+' '+d.name);}
 function arcCheck(){if(run.title)return;const A=meta.arcana;
   if(TECHS.filter(d=>tl(d.id)>=d.max).length>=6)arcUnlock('hermit');
   if(run.kills>=CONFIG.MOON.deathKills)arcUnlock('death');
@@ -156,8 +156,8 @@ function renderArcana(){const row=$('arcRow'),ds=$('arcDesc');if(!row)return;con
   row.innerHTML=ARCANA.map((d,i)=>{const op=arcOpen(d.id);return'<div class="tarot ui'+(op?'':' lock')+(sel===d.id||arc2()&&meta.arcana.sel2===d.id?' on':'')+'" style="animation-delay:'+(i*40)+'ms"'+(op?' data-a="tarot:'+d.id+'"':'')+' data-h="'+d.id+'"><div class="tn num">'+d.num+'</div><div class="ta">'+(op?icon('arc:'+d.id):'<span class="tq">?</span>')+'</div><div class="tm">'+(op?d.short||d.name:'봉인')+'</div></div>';}).join('');
   arcDesc(sel);row.querySelectorAll('.tarot').forEach(el=>{el.addEventListener('pointerenter',()=>{sfx('hover');arcDesc(el.dataset.h);});el.addEventListener('pointerleave',()=>arcDesc(meta.arcana.sel));});}
 function arcDesc(id){const ds=$('arcDesc'),d=ARCANA.find(a=>a.id===id);
-  if(!d){ds.innerHTML='<b>아르카나 ARCANA</b> — 잠수 전에 한 장을 고르면 그 잠수의 규칙이 바뀐다. 고르지 않아도 된다.';return;}
-  const op=arcOpen(d.id);ds.innerHTML='<b>'+d.num+' · '+(op?d.name+' '+d.en:'봉인된 카드')+'</b> — '+(op?d.desc:'해금 조건: '+d.cond)+(op&&(meta.arcana.sel===d.id||arc2()&&meta.arcana.sel2===d.id)?'<i> · 선택됨 (다시 누르면 해제)</i>':'');}
+  if(!d){ds.innerHTML='<b>아르카나</b> — 잠수 전에 한 장을 고르면 그 잠수의 규칙이 바뀐다. 고르지 않아도 된다.';return;}
+  const op=arcOpen(d.id);ds.innerHTML='<b>'+d.num+' · '+(op?d.name:'봉인된 카드')+'</b> — '+(op?d.desc:'해금 조건: '+d.cond)+(op&&(meta.arcana.sel===d.id||arc2()&&meta.arcana.sel2===d.id)?'<i> · 선택됨 (다시 누르면 해제)</i>':'');}
 function tarotAct(a){const id=a.slice(6);if(!arcOpen(id))return;const A=meta.arcana;
   if(A.sel===id){A.sel=A.sel2||'';A.sel2='';}else if(A.sel2===id)A.sel2='';else if(!A.sel)A.sel=id;else if(arc2())A.sel2=id;else A.sel=id;saveMeta();moonSfx('arc');renderArcana();}
 /* 바보: 레벨업 카드를 고르지 않고 바로 받는다 (cards.js openCard에서) */
@@ -263,8 +263,8 @@ function moonMobOv(c,o,a){const t=run.clock;
     c.globalCompositeOperation='lighter';c.globalAlpha=a*MO.full*0.6;c.drawImage(glow('#ff4a4a'),ex-s*4,ey-s*4,s*8,s*8);c.globalCompositeOperation='source-over';}}
 /* ================= 일시정지 · HUD ================= */
 function moonPause(){let h='';const p=phaseI();
-  const al=arcList();if(al.length){h+='<h3>아르카나 ARCANA</h3>';for(const d of al)h+='<div class="row"><span><i class="eld" style="--ec:#e8e4ff"></i>'+d.num+' · '+d.name+' '+d.en+'</span><b>'+d.desc+'</b></div>';}
-  if(p>=0)h+='<h3>달의 위상 LUNAR PHASE</h3><div class="row"><span><i class="eld" style="--ec:#dfe4f6"></i>'+PHASE_NAME[p]+(run.boss&&!run.boss.dead?' · 보스전 동안 멈춤':'')+'</span><b>'+PHASE_DESC[p]+'</b></div>';
+  const al=arcList();if(al.length){h+='<h3>아르카나</h3>';for(const d of al)h+='<div class="row"><span><i class="eld" style="--ec:#e8e4ff"></i>'+d.num+' · '+d.name+'</span><b>'+d.desc+'</b></div>';}
+  if(p>=0)h+='<h3>달의 위상</h3><div class="row"><span><i class="eld" style="--ec:#dfe4f6"></i>'+PHASE_NAME[p]+(run.boss&&!run.boss.dead?' · 보스전 동안 멈춤':'')+'</span><b>'+PHASE_DESC[p]+'</b></div>';
   if(run.curses.wolf)h+='<div class="row"><span><i class="eld" style="--ec:#ff7d9c"></i>늑대의 시간</span><b>'+(wolfOn()?'지금 — 모든 피해 +60%, 펄스 간격 −20%':'아님 — 모든 피해 −20%')+'</b></div>';
   if(tl('ward'))h+='<div class="row"><span><i class="eld" style="--ec:#e0e8ff"></i>월광 보호막</span><b>'+run.ward.n+' / '+tl('ward')+'겹</b></div>';
   return h;}

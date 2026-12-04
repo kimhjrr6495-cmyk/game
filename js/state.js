@@ -29,7 +29,7 @@ function resetRun(title){
 function schedule(d,fn){run.sched.push({at:run.clock+d,fn:fn,sh:run.shK,done:false});}
 function runSched(){const s=run.sched,n=s.length;let any=false;for(let i=0;i<n;i++){const e=s[i];if(!e.done&&e.at<=run.clock){e.done=true;any=true;if(e.sh&&e.sh!==1)shCtx(e.sh,e.fn);else e.fn();}}if(any)run.sched=run.sched.filter(e=>!e.done);}
 function tl(id){return run.techs[id]||0;}
-function toast(t){S.toastQ.push(t);}
+function toast(t){S.toastQ.push(ko(t));}
 function toastTick(){if(S.rt<S.toastEnd||!S.toastQ.length)return;const el=$('toast');el.textContent=S.toastQ.shift();el.classList.remove('show');void el.offsetWidth;el.classList.add('show');S.toastEnd=S.rt+2.8;sfx('buff');}
 function checkAch(){let any=false;for(let i=0;i<ACH.length;i++){const a=ACH[i];if(meta.ach[a.id])continue;let ok=false;try{ok=!!a.ok();}catch(e){ok=false;}
     if(ok){meta.ach[a.id]=1;meta.pearls+=a.pearl;run.newAch.push(a);toast('업적 달성 · '+a.name+'  (+'+a.pearl+' 진주)');any=true;}}if(any)saveMeta();}

@@ -187,7 +187,7 @@ function drawSkyMid(c){const t=run.clock;drawSkySkills(c);c.globalCompositeOpera
 function drawSkyOver(c){if(MAP().id==='sky'&&run.wx)drawWeatherOver(c,run.clock);}
 
 /* ================= HUD · 일시정지 ================= */
-function skyPause(){let h='';if(skyMap()){const w=run.wx,d=WEATHER[w.cur];h+='<h3>날씨 WEATHER</h3><div class="row"><span><i class="eld" style="--ec:'+d.col+'"></i>'+d.name+' '+d.en+(run.boss&&!run.boss.dead?' · 보스전 고정':'')+'</span><b>'+d.desc+'</b></div>';}
+function skyPause(){let h='';if(skyMap()){const w=run.wx,d=WEATHER[w.cur];h+='<h3>날씨</h3><div class="row"><span><i class="eld" style="--ec:'+d.col+'"></i>'+d.name+(run.boss&&!run.boss.dead?' · 보스전 고정':'')+'</span><b>'+d.desc+'</b></div>';}
   if(elOpen('sky'))h+='<div class="row"><span>봉인 · 다시 뽑기</span><b>봉인 '+run.seals+'회 · 다시 뽑기 '+run.rerolls+'회 남음 · 건너뛰기 제한 없음</b></div>';
   return h;}
 
@@ -215,9 +215,9 @@ function arcLists(){return{s:Object.keys(SKILLS).filter(skillOpen),t:TECHS.filte
 function openArc(){if(!elOpen('sky'))return;S.arcMsg='';renderArc();setState('CODEX');}
 function renderArc(){const L=arcLists(),A=meta.arc,X=CONFIG.SKY,ns=L.s.filter(id=>!A.offS[id]).length,nt=L.t.filter(id=>!A.offT[id]).length;
   const item=(kind,id,name,el,col,ic,off)=>'<button class="arcI ui'+(off?' off':'')+'" data-a="arc:'+kind+':'+id+'" style="--cc:'+col+'"><span class="ai">'+icon(ic)+'</span><span class="an">'+elDot(el)+name+'</span></button>';
-  let h='<h2>서고 ARCHIVE</h2><div class="arcSub">이번 잠수에 나올 카드를 고릅니다. 끈 카드는 레벨업·보물상자에 나오지 않습니다. 스킬은 '+X.arcMinS+'종, 패시브는 '+X.arcMinT+'종 이상 켜 두어야 합니다.</div>';
-  h+='<h3>스킬 SKILLS <span class="num">'+ns+' / '+L.s.length+'</span></h3><div class="arcG">'+L.s.map(id=>{const d=SKILLS[id];return item('s',id,d.name,d.el,d.color,'skill:'+id,A.offS[id]);}).join('')+'</div>';
-  h+='<h3>패시브 PASSIVES <span class="num">'+nt+' / '+L.t.length+'</span></h3><div class="arcG">'+L.t.map(id=>{const d=TECHS.find(q=>q.id===id);return item('t',id,d.name,d.el,d.color,'tech:'+id,A.offT[id]);}).join('')+'</div>';
+  let h='<h2>서고</h2><div class="arcSub">이번 잠수에 나올 카드를 고릅니다. 끈 카드는 레벨업·보물상자에 나오지 않습니다. 스킬은 '+X.arcMinS+'종, 패시브는 '+X.arcMinT+'종 이상 켜 두어야 합니다.</div>';
+  h+='<h3>스킬 <span class="num">'+ns+' / '+L.s.length+'</span></h3><div class="arcG">'+L.s.map(id=>{const d=SKILLS[id];return item('s',id,d.name,d.el,d.color,'skill:'+id,A.offS[id]);}).join('')+'</div>';
+  h+='<h3>패시브 <span class="num">'+nt+' / '+L.t.length+'</span></h3><div class="arcG">'+L.t.map(id=>{const d=TECHS.find(q=>q.id===id);return item('t',id,d.name,d.el,d.color,'tech:'+id,A.offT[id]);}).join('')+'</div>';
   h+='<div class="arcMsg">'+(S.arcMsg||'')+'</div><div class="ctr"><button class="btn ui" data-a="arc:all">모두 켜기</button><button class="btn pri ui" data-a="title">타이틀로</button></div>';$('xPanel').innerHTML=h;}
 function arcAct(a){const p=a.split(':'),A=meta.arc,X=CONFIG.SKY,L=arcLists();S.arcMsg='';
   if(p[1]==='all'){A.offS={};A.offT={};}

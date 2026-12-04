@@ -3,7 +3,7 @@
 /* ============ 12. 기술(패시브) ============ */
 function onTech(id){
   if(id==='fire'){const n=T.fireN[tl('fire')-1];while(run.fireflies.length<n)run.fireflies.push({x:S.mx,y:S.my,t:rnd(T.fireCd)});}
-  SYNERGY.forEach(s=>{if(!run.syn[s.id]&&tl(s.a)&&tl(s.b)){run.syn[s.id]=true;discover('syn',s.id);schedule(0.2,()=>{banner('SYNERGY · '+s.name+' '+s.en,s.desc,2.2);sfx('syn');ring(S.mx,S.my,14,200,0.6,COL.white,2,{a:1});ring(S.mx,S.my,14,140,0.6,COL.teal,1.5,{a:0.9,delay:0.08});});}});
+  SYNERGY.forEach(s=>{if(!run.syn[s.id]&&tl(s.a)&&tl(s.b)){run.syn[s.id]=true;discover('syn',s.id);schedule(0.2,()=>{banner('시너지 · '+s.name,s.desc,2.2);sfx('syn');ring(S.mx,S.my,14,200,0.6,COL.white,2,{a:1});ring(S.mx,S.my,14,140,0.6,COL.teal,1.5,{a:0.9,delay:0.08});});}});
 }
 function densest(n){const cs=run.creatures,cand=[];if(cs.length){const tries=Math.min(T.denseSample,cs.length);
   for(let i=0;i<tries;i++){const c=cs[Math.floor(Math.random()*cs.length)];if(c.dead||!onScreen(c))continue;let k=0;inCircle(c.x,c.y,T.denseR,()=>{k++;});cand.push({x:c.x,y:c.y,k:k});}}

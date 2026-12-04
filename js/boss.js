@@ -5,7 +5,7 @@ function spawnBoss(){const B=CONFIG.BOSS,bk=1+CONFIG.ENDLESS.bossStep*run.bossKi
   {const L=MAP().bosses,bi=L.indexOf(run.bossKind);run.bossKind=bi<0?pick(L):L[(bi+1)%L.length];}const kd=BOSS_KINDS[run.bossKind];discover('boss','b'+run.bossKind);
   run.boss={isBoss:true,active:true,dead:false,kind:run.bossKind,mech:BOSS_KINDS[run.bossKind].mech,x:W/2,y:H+B.ry+60,r:B.ry,sc:1,hp:hp,maxHp:hp,t:0,flash:0,pop:0,biteT:3,sumT:7,wvT:3,ga:rnd(TAU),gt:0,chain:0,enr:false,fade:1,
     lure:{isLure:true,type:'lure',x:W/2,y:H,r:B.lureR,dead:false,inf:0,hp:1,maxHp:1}};
-  sfx('roar');shake(1);banner(kd.name+' '+kd.en,kd.sub,2.6);const hc=BOSS_KINDS[run.bossKind].hue;run.vign=1;
+  sfx('roar');shake(1);banner(kd.name,kd.sub,2.6);const hc=BOSS_KINDS[run.bossKind].hue;run.vign=1;
   for(let i=0;i<6;i++)ring(W/2,H+40,40,Math.max(W,H)*(0.45+i*0.12),1.2,i%2?COL.white:hc,3-i*0.3,{a:0.9,delay:i*0.14});for(let k=0;k<70;k++)part(rnd(W),H+10,rnd(-20,20),rnd(-280,-120),rnd(1,2.2),hc,rnd(2,3.5),0.4,0);}
 function addSnap(x,y,r,dmg){if(run.ended||run.dying>=0)return;run.bites.push({x:x,y:y,r:r,dmg:dmg,t:0,snap:false,dead:false});}
 function addBite(){if(!bossUp())return;addSnap(S.mx,S.my,CONFIG.BOSS.biteR,CONFIG.LANTERN.bite);}
@@ -50,7 +50,7 @@ function updBoss(dt){const b=run.boss;if(!b)return;const B=CONFIG.BOSS;b.t+=dt;i
     b.sumT-=dt;if(b.sumT<=0){b.sumT=B.choirSummon;for(let i=0;i<B.choirN;i++){const a=i/B.choirN*TAU;mk('phantom',b.x+Math.cos(a)*(B.rx+10),b.y+Math.sin(a)*(B.ry+10),{ang:a,fade:0.4});}
       ring(b.x,b.y,B.rx*0.8,B.rx*1.6,0.5,CREATURES.phantom.color,2,{a:0.8});}
   }
-  if(b.t-B.rise>=B.enrageAt){if(!b.enr){b.enr=true;banner('격노 ENRAGE','등불이 타들어 간다',2);sfx('roar');}
+  if(b.t-B.rise>=B.enrageAt){if(!b.enr){b.enr=true;banner('격노','등불이 타들어 간다',2);sfx('roar');}
     if(!run.ended&&run.dying<0){run.lantern-=CONFIG.LANTERN.enrage*dt*(run.relics.ward?CONFIG.RELIC.ward:1);checkLantern();}}
 }
 function bossDie(){const b=run.boss,B=CONFIG.BOSS;if(abShade(b))return;b.dead=true;b.hp=0;run.bossKills++;spaceBossDie();

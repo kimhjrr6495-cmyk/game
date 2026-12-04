@@ -153,10 +153,10 @@ function updCst(dt){const c=run.cst;if(!c)return;const SP=CONFIG.SPACE;c.t+=dt;
     else if(c.t>=c.life){c.st='fail';c.st0=c.t;moonSfx('glitch');}}
   else if(c.t-c.st0>(c.st==='done'?2.2:1.2))run.cst=null;}
 function cstWin(){const c=run.cst,SP=CONFIG.SPACE,d=c.d,T0=SP.cstT*spaceEvMul();run.buffs.cst=T0;run.buffMax.cst=T0;run.cstId=d.id;spaceSfx('cst');flash(0.1);shake(0.12);
-  const el=$('bf_cst');if(el)el.firstChild.textContent=d.name+' '+d.en+' · '+d.fx;
+  const el=$('bf_cst');if(el)el.firstChild.textContent=d.name+' · '+d.fx;
   if(d.id==='ursa'){run.lantern=Math.min(run.lanternMax,run.lantern+SP.ursaHeal);}
   const dn=Math.round(SP.dust*abRew());if(elOpen('star')){meta.stardust=(meta.stardust||0)+dn;run.dustGot+=dn;saveMeta();}
-  banner('별자리 완성 · '+d.name+' '+d.en,d.fx+' ('+Math.round(T0)+'초)'+(elOpen('star')?' · 별가루 +'+dn:''),2.4);
+  banner('별자리 완성 · '+d.name,d.fx+' ('+Math.round(T0)+'초)'+(elOpen('star')?' · 별가루 +'+dn:''),2.4);
   for(const p of c.pts){ring(p.x,p.y,6,70,0.6,'#ffe9a8',2,{a:1});burst(p.x,p.y,'#fff4d0',8,160,0.6,1.6);}}
 
 /* ================= 런 시작 · 매 프레임 ================= */
@@ -254,7 +254,7 @@ function renderChart(){const SP=CONFIG.SPACE,ch=meta.chart,cx=0,cy=0,R0=34,step=
       nodes+='<g class="cn'+(on?' on':'')+(can?' can':'')+(can&&afford?' ok':'')+'" style="--ec:'+E.col+'" data-a="chart:'+el+':'+i+'" data-h="'+el+':'+i+'" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+
         '<circle r="'+(i===4?13:10)+'" class="ch"/>'+(i===4?'<path d="M0 -9L2.6 -2.6L9 0L2.6 2.6L0 9L-2.6 2.6L-9 0L-2.6 -2.6Z" class="cs"/>':'<circle r="3.6" class="cs"/>')+'</g>';px=x;py=y;}
     const lx=cx+Math.cos(an)*(R0+4*step+42),ly=cy+Math.sin(an)*(R0+4*step+42);nodes+='<text x="'+lx.toFixed(1)+'" y="'+(ly+4).toFixed(1)+'" class="ct" style="--ec:'+E.col+'">'+E.name+' '+l+'/5</text>';});
-  const h='<h2>성좌 STAR CHART</h2><div id="chDust" class="num">별가루 '+fmt(meta.stardust||0)+'</div>'+
+  const h='<h2>성좌</h2><div id="chDust" class="num">별가루 '+fmt(meta.stardust||0)+'</div>'+
     '<div id="chWrap"><svg id="chSvg" viewBox="-300 -290 600 580"><circle r="18" class="cc"/><path d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z" class="ccs"/>'+svg+nodes+'</svg></div>'+
     '<div id="chDesc"></div><div class="ctr">'+(CONFIG.DEV?'<button class="btn sm" data-a="chart:dev">DEV 별가루 +100</button>':'')+'<button class="btn" data-a="chart:reset">되돌리기 (무료)</button><button class="btn pri" data-a="chart:back">돌아가기</button></div>'+
     '<div class="chNote">별가루는 우주 맵의 별자리와 보스에서 가장 많이 얻고, 다른 맵 보스에서도 조금 얻는다. 갈래마다 앞 별을 켜야 다음 별을 켤 수 있다.</div>';
@@ -280,5 +280,5 @@ function fusePairs(){const vi=run.skills.filter(s=>s.evo>=EVO_MAX),m={};
     const t=Math.min(vi[i].viAt||0,vi[j].viAt||0);if(m[k]===undefined||t>m[k])m[k]=t;}
   return Object.keys(m).sort((a,b)=>m[b]-m[a]);}
 function fusePause(){const ps=fusePairs();if(ps.length<2)return'';const cur=fusionKey();
-  return'<h3>융합 쌍 FUSION PAIR</h3><div class="dev"><div class="dvr">'+ps.map(k=>'<button class="btn sm'+(k===cur?' on':'')+'" data-a="fuse:'+k+'">'+FUSIONS[k].name+'</button>').join('')+'</div></div>';}
+  return'<h3>융합 쌍</h3><div class="dev"><div class="dvr">'+ps.map(k=>'<button class="btn sm'+(k===cur?' on':'')+'" data-a="fuse:'+k+'">'+FUSIONS[k].name+'</button>').join('')+'</div></div>';}
 function fuseAct(a){const k=a.slice(5);if(!fusePairs().includes(k))return;run.fusePick=k;if(run.fusion){run.fusion.id=k;buildSkillHud();}renderPause();}

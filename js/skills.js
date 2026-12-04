@@ -19,7 +19,7 @@ function hudSkills(){return run.fusion?run.skills.concat([run.fusion]):run.skill
 function fusionKey(){const ps=fusePairs();if(run.fusePick&&ps.includes(run.fusePick))return run.fusePick;return ps[0]||run.skills.map(s=>s.id).sort().join('+');}
 function checkFusion(){if(run.fusion||!fusePairs().length)return;const id=fusionKey(),d=FUSIONS[id];if(!d)return;
   discover('fusion',id);run.fusion={id:id,key:'T',fusion:true,evo:0,cd:0,max:1,ch:1,blink:0,glow:3,auto:0};buildSkillHud();
-  schedule(0.5,()=>{banner('융합 스킬 해금 · '+d.name+' '+d.en,'[T] 키로 시전 — '+d.desc,3.2);sfx('syn');for(let i=0;i<4;i++)ring(S.mx,S.my,14,140+i*50,0.7,i%2?d.color:COL.white,2.2,{a:1,delay:i*0.08});flash(0.2);});}
+  schedule(0.5,()=>{banner('융합 스킬 해금 · '+d.name,'[T] 키로 시전 — '+d.desc,3.2);sfx('syn');for(let i=0;i<4;i++)ring(S.mx,S.my,14,140+i*50,0.7,i%2?d.color:COL.white,2.2,{a:1,delay:i*0.08});flash(0.2);});}
 function castFusion(){const f=run.fusion;if(!f||f.ch<=0||S.state!=='PLAYING'||run.ended||run.dying>=0)return;spendCharge(f);shake(0.3);FUSION_CAST[f.id](S.mx,S.my);skyOnCast(f);moonOnCast(f);}
 function fuseVortex(x,y,r,cr,dur,f){run.vortex.push({x:x,y:y,r:r,cr:cr,dur:dur,t:0,evo:0,mult:1,seen:new Set(),tick:9,sub:null,dead:false,st:0,ba:rnd(TAU),bt:0,f:f});}
 function fuseStorm(x,y){const F=CONFIG.FUSION.storm,K=CONFIG.SKILL.flare;sfx('flareDrop');run.flares.push({x:x,y:y,t:K.delay,max:K.delay,dead:false});

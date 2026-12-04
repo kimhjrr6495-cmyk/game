@@ -7,7 +7,7 @@
 Object.assign(CONFIG.SKILL.prism,{g:{kill:1.2,cap:4.5,idle:0.9,boss:2.6,drain:16,min:8,tick:0.1,dmg:1.75,ramp:2,w0:30,w1:70,finR:300,fin:50}});
 Object.assign(CONFIG.SKILL.seed,{pat:2.2,pPetal:0.8,pSonic:1.3,pThorn:2,pSpore:1.6});
 Object.assign(CONFIG.SKILL.wisp,{legionN:6,legionMax:12,emberT:3,splashR:55,splash:0.4,recallR:190,recall:5,recallPer:0.08});
-Object.assign(EF.ygg,{pat:1.1,pPetal:4,pSonic:6,pThorn:10,pSpore:7});
+Object.assign(EF.ygg,{pat:1.1,pPetal:4,pSonic:6,pThorn:10,pSpore:7});efDescs();/* 세계수 설명은 위 수치가 들어간 뒤에 다시 만든다 */
 const PG=CONFIG.SKILL.prism.g;
 
 /* ================= 1. 프리즘 분광 폭주 — 렌즈 포대 =================
